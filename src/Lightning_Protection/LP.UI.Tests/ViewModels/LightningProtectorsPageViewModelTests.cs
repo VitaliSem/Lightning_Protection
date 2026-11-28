@@ -111,7 +111,7 @@ public class LightningProtectorsPageViewModelTests
         _repository.SetEntries(Entry(1));
         var page = CreateLoaded();
         page.SelectedItem = page.Items[0];
-        page.EditCommand.Execute(null);
+        page.DeleteCommand.Execute(null);
         string message = page.StatusMessage;
 
         page.Refresh();
@@ -213,7 +213,7 @@ public class LightningProtectorsPageViewModelTests
 
         page.AddCommand.Execute(null);
 
-        var dialog = Assert.Single(_dialogs.AddDialogs);
+        var dialog = Assert.Single(_dialogs.Dialogs);
         Assert.Contains("#5", dialog.NumberHintText);
     }
 
@@ -234,7 +234,7 @@ public class LightningProtectorsPageViewModelTests
     public void AddCommand_Confirmed_ReloadsSelectsAndReportsNewProtector()
     {
         _repository.SetEntries(Entry(1), Entry(2));
-        _dialogs.OnAdd = FakeDialogService.FillAndConfirm;
+        _dialogs.OnShow = FakeDialogService.FillAndConfirm;
         var page = CreateLoaded();
 
         page.AddCommand.Execute(null);
@@ -248,7 +248,7 @@ public class LightningProtectorsPageViewModelTests
     [Fact]
     public void AddCommand_ConfirmedButReloadFails_ShowsLoadError()
     {
-        _dialogs.OnAdd = dialog =>
+        _dialogs.OnShow = dialog =>
         {
             bool confirmed = FakeDialogService.FillAndConfirm(dialog);
             _repository.GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Fail("Read failed.");
@@ -259,5 +259,78 @@ public class LightningProtectorsPageViewModelTests
         page.AddCommand.Execute(null);
 
         Assert.Equal("Read failed.", page.StatusMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Edit
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void EditCommand_CannotExecuteWithoutSelection()
+    {
+        _repository.SetEntries(Entry(1));
+        var page = CreateLoaded();
+
+        Assert.False(page.EditCommand.CanExecute(null));
+
+        page.SelectedItem = page.Items[0];
+
+        Assert.True(page.EditCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void EditCommand_OpensDialogInEditModeForSelectedProtector()
+    {
+        _repository.SetEntries(Entry(1), Entry(2, x: 15, y: 25));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.EditCommand.Execute(null);
+
+        var dialog = Assert.Single(_dialogs.Dialogs);
+        Assert.True(dialog.IsEditMode);
+        Assert.Equal("MP-2", dialog.Name);
+        Assert.Equal("15", dialog.XText);
+        Assert.Equal("25", dialog.YText);
+    }
+
+    [Fact]
+    public void EditCommand_Cancelled_UpdatesNothingAndKeepsStatus()
+    {
+        _repository.SetEntries(Entry(1));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.EditCommand.Execute(null);
+
+        Assert.Empty(_repository.Updated);
+        Assert.True(page.Items[0].IsActive);
+        Assert.False(page.HasStatus);
+    }
+
+    [Fact]
+    public void EditCommand_Confirmed_ReloadsKeepsSelectionAndReports()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        _dialogs.OnShow = dialog =>
+        {
+            var closed = false;
+            dialog.CloseRequested += (_, result) => closed = result;
+            dialog.Name = "MP-20";
+            dialog.IsActive = false;
+            dialog.ConfirmCommand.Execute(null);
+            return closed;
+        };
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.EditCommand.Execute(null);
+
+        Assert.Equal(2, Assert.Single(_repository.Updated).Number);
+        Assert.Equal(2, page.SelectedItem?.Number);
+        Assert.Equal("MP-20", page.SelectedItem?.Name);
+        Assert.False(page.SelectedItem?.IsActive);
+        Assert.Equal("2 total · 1 active", page.Summary);
+        Assert.Equal("Lightning protector #2 updated.", page.StatusMessage);
     }
 }

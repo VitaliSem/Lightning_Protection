@@ -5,17 +5,17 @@ namespace LP.UI.Tests.Fakes;
 
 internal class FakeDialogService : IDialogService
 {
-    public Func<AddLightningProtectorViewModel, bool> OnAdd { get; set; } = _ => false;
+    public Func<LightningProtectorDialogViewModel, bool> OnShow { get; set; } = _ => false;
 
-    public List<AddLightningProtectorViewModel> AddDialogs { get; } = [];
+    public List<LightningProtectorDialogViewModel> Dialogs { get; } = [];
 
-    public bool ShowAddLightningProtector(AddLightningProtectorViewModel viewModel)
+    public bool ShowLightningProtectorDialog(LightningProtectorDialogViewModel viewModel)
     {
-        AddDialogs.Add(viewModel);
-        return OnAdd(viewModel);
+        Dialogs.Add(viewModel);
+        return OnShow(viewModel);
     }
 
-    public static bool FillAndConfirm(AddLightningProtectorViewModel dialog)
+    public static bool FillAndConfirm(LightningProtectorDialogViewModel dialog)
     {
         var closed = false;
         dialog.CloseRequested += (_, result) => closed = result;
@@ -23,7 +23,7 @@ internal class FakeDialogService : IDialogService
         dialog.HeightText = "25";
         dialog.XText = "10";
         dialog.YText = "20";
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         return closed;
     }

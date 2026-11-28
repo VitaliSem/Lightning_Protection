@@ -3,9 +3,9 @@ using LP.UI.ViewModels;
 
 namespace LP.UI.Views;
 
-public partial class AddLightningProtectorDialog : Window
+public partial class LightningProtectorDialog : Window
 {
-    public AddLightningProtectorDialog(AddLightningProtectorViewModel viewModel)
+    public LightningProtectorDialog(LightningProtectorDialogViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

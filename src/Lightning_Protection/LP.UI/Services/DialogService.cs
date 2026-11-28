@@ -9,14 +9,14 @@ public class DialogService(Window owner) : IDialogService
     private readonly Window _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     /// <summary>
-    /// Shows the add dialog modally. Picking the position closes the dialog and hides the owner window,
+    /// Shows the add or edit dialog modally. Picking the position (add only) closes the dialog and hides the owner window,
     /// so the drawing is free for the pick, then reopens the dialog with the entered values.
     /// </summary>
-    public bool ShowAddLightningProtector(AddLightningProtectorViewModel viewModel)
+    public bool ShowLightningProtectorDialog(LightningProtectorDialogViewModel viewModel)
     {
         while (true)
         {
-            var dialog = new AddLightningProtectorDialog(viewModel) { Owner = _owner };
+            var dialog = new LightningProtectorDialog(viewModel) { Owner = _owner };
 
             if (dialog.ShowDialog() == true)
                 return true;

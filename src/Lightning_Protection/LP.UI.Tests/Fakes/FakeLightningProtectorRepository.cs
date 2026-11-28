@@ -19,6 +19,10 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
     public List<LightningProtectorInsertDto> Inserted { get; } = [];
 
+    public OperationResult<LightningProtectorBlockData>? UpdateResult { get; set; }
+
+    public List<(int Number, LightningProtectorBlockUpdateDto Dto)> Updated { get; } = [];
+
     public OperationResult<Point3D> PickResult { get; set; } = OperationResult<Point3D>.Fail("No position was picked.");
 
     public int PickCount { get; private set; }
@@ -37,6 +41,27 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
             entries.Select(e => e.Data.Number).DefaultIfEmpty(0).Max() + 1,
             dto.Name, dto.Type, dto.HeightM, true, dto.BaseHeightM, dto.Description, dto.Title);
         entries.Add(new LightningProtectorListEntry(data, dto.Position));
+        GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
+
+        return OperationResult<LightningProtectorBlockData>.Ok(data);
+    }
+
+    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    {
+        Updated.Add((number, dto));
+
+        if (UpdateResult is not null)
+            return UpdateResult;
+
+        List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
+        var index = entries.FindIndex(e => e.Data.Number == number);
+
+        if (index < 0)
+            return OperationResult<LightningProtectorBlockData>.Fail($"Lightning protector #{number} not found.");
+
+        var data = new LightningProtectorBlockData(
+            number, dto.Name, dto.Type, dto.HeightM, dto.IsActive, dto.BaseHeightM, dto.Description, dto.Title);
+        entries[index] = new LightningProtectorListEntry(data, entries[index].Position, entries[index].LayoutName);
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
         return OperationResult<LightningProtectorBlockData>.Ok(data);

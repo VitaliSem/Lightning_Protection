@@ -14,6 +14,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
 {
     private const string NotAvailableMessage = "{0} lightning protectors from this window is not available yet.";
     private const string InsertedMessage = "Lightning protector #{0} added to the drawing.";
+    private const string UpdatedMessage = "Lightning protector #{0} updated.";
 
     private readonly ILightningProtectorRepository _repository;
     private readonly IDialogService _dialogService;
@@ -28,9 +29,9 @@ public class LightningProtectorsPageViewModel : PageViewModel
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
 
         AddCommand = new RelayCommand(Add);
+        EditCommand = new RelayCommand(Edit, () => SelectedItem is not null);
 
         // The other actions on the list come in follow-up tasks.
-        EditCommand = new RelayCommand(() => ReportNotAvailable("Editing"), () => SelectedItem is not null);
         DeleteCommand = new RelayCommand(() => ReportNotAvailable("Deleting"), () => SelectedItem is not null);
         ToggleActiveCommand = new RelayCommand(() => ReportNotAvailable("Switching the status of"), () => SelectedItem is not null);
         FocusCommand = new RelayCommand<LightningProtectorItemViewModel>(Focus);
@@ -125,18 +126,30 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var nextNumber = LightningProtectorBlockService.GetNextNumber(
             Items.Select(i => i.Number.ToString(CultureInfo.InvariantCulture)));
 
-        var dialog = new AddLightningProtectorViewModel(_repository, nextNumber);
+        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);
 
-        if (!_dialogService.ShowAddLightningProtector(dialog) || dialog.Inserted is null)
+        if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
+            ReloadAndReport(dialog.Saved.Number, InsertedMessage);
+    }
+
+    private void Edit()
+    {
+        if (SelectedItem is null)
             return;
 
-        var number = dialog.Inserted.Number;
+        var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry);
 
+        if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
+            ReloadAndReport(dialog.Saved.Number, UpdatedMessage);
+    }
+
+    private void ReloadAndReport(int number, string message)
+    {
         Refresh();
         SelectedItem = Items.FirstOrDefault(i => i.Number == number);
 
         if (!_isStatusLoadError)
-            SetStatus(string.Format(CultureInfo.InvariantCulture, InsertedMessage, number), isLoadError: false);
+            SetStatus(string.Format(CultureInfo.InvariantCulture, message, number), isLoadError: false);
     }
 
     private void Focus(LightningProtectorItemViewModel item)

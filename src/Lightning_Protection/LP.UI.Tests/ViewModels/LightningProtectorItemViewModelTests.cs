@@ -60,9 +60,22 @@ public class LightningProtectorItemViewModelTests
     }
 
     [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("Isolated terminal", true)]
+    public void HasType_IsTrueOnlyForNonBlankType(string? type, bool expected)
+    {
+        var item = Create(new LightningProtectorBlockData(1, "", type, 10, true));
+
+        Assert.Equal(expected, item.HasType);
+    }
+
+    [Theory]
     [InlineData(1012.75, 2491.6, "1012.75; 2491.6")]
     [InlineData(-5, 0, "-5; 0")]
-    [InlineData(1.004, 2.3333, "1; 2.33")]
+    [InlineData(1.0004, 2.3333, "1; 2.333")]
+    [InlineData(1000.12345, -0.0005, "1000.123; -0.001")]
     public void PositionText_FormatsXAndY(double x, double y, string expected)
     {
         var item = Create(new LightningProtectorBlockData(1, "", "", 10, true), new Point3D(x, y));
