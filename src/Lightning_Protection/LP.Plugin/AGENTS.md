@@ -39,7 +39,7 @@ Methods that would take more than 3 parameters take a DTO instead.
 ## UI window
 
 - `lightning_protection_ui` (`Commands/UserInterfaceCommands`) opens the LP.UI `MainWindow` as a modeless window (`Application.ShowModelessWindow`, AcMgd). One window per session: running the command again restores and activates it.
-- The window gets a `Drawing/AcadLightningProtectorRepository`, which always works on the *active* document. The window is modeless, so every drawing access takes `doc.LockDocument()`.
+- The window gets a `Drawing/AcadLightningProtectorRepository`, which always works on the *active* document. The window is modeless, so every drawing access takes `doc.LockDocument()`, and AutoCAD does not redraw after a change made from it: `Insert`, `Update` and `Delete` go through `ChangeDrawing`, which commits on success and then flushes the graphics and updates the screen.
   - `GetAll` reads all protector references (model space and layouts) with `LightningProtectorFinder.FindAll` and `LightningProtectorBlockService.FromAttributeValues`, ordered by number. A required attribute (number, height) is assumed valid; a reference that still cannot be read is left out so it cannot break the table. Optional attributes that are not set come back as empty values.
   - `Focus` runs `LightningProtectorFocus.Focus` and then hands the keyboard to the drawing view (`Autodesk.AutoCAD.Internal.Utils.SetFocusToDwgView`).
   - `Insert` runs `LightningProtectorInsert.Insert` under the document lock (the add dialog); the position is a WCS point of the current space.
