@@ -1,0 +1,55 @@
+CLAUDE.md
+  s_927ce78c2a20e1::t_9e765d7da98dab 96
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_927ce78c2a20e1::t_876c26dce90b3a 37,65
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_927ce78c2a20e1::t_0c8d2d859bada6 32,47-48
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDialogService.cs
+  s_927ce78c2a20e1::t_958ab694d2e44f 8,10,12,14-15,18,26
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorDialogViewModelTests.cs
+  s_927ce78c2a20e1::t_c7924cb8ca67be 8,13,15,20,40,64,94,100,113,125,137,149,165,179,195,209,229,244,255,273,285,293,304,306,316,327,332,340,343,376,393-609
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_927ce78c2a20e1::t_9727dd01a85cc1 13,28-29,47,50,52,54-57,59-64,67-74
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_927ce78c2a20e1::t_68ea013d9db647 12,15,19
+src/Lightning_Protection/LP.UI/Services/IDialogService.cs
+  s_927ce78c2a20e1::t_f1f346a67d45e0 8-9
+src/Lightning_Protection/LP.UI/Views/LightningProtectorDialog.xaml.cs
+  s_927ce78c2a20e1::t_ff103dbd3d7e75 6,8
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_927ce78c2a20e1::t_a30741037b0d9d 21-23
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_927ce78c2a20e1::t_dfab4400418b48 129-145
+src/Lightning_Protection/LP.Plugin/Drawing/AcadLightningProtectorRepository.cs
+  s_927ce78c2a20e1::t_51dcfac425f85b 146-177
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectorUpdate.cs
+  s_927ce78c2a20e1::t_e743b6916d459d 1-44
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_927ce78c2a20e1::t_47b785f8c2c475 47-62,77
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_927ce78c2a20e1::t_b9e88b03248c6b 22-25,49-69
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_927ce78c2a20e1::t_eeeedd311effed 114,216,237,251,263-335
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectorDialogViewModel.cs
+  s_927ce78c2a20e1::t_e2cac8c652bd25 13-14,16,19-23,26,36,39,46,49,51-52,54-96,101-107,111-112,122,149-158,172,174,192-193,215-230,235,237,241-242,244-251,253,263-264,274,341-343
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectorsPageViewModel.cs
+  s_927ce78c2a20e1::t_c477092c42d420 17,32,129,131-137,140,142-147,152
+src/Lightning_Protection/LP.UI/Views/LightningProtectorDialog.xaml
+  s_927ce78c2a20e1::t_b5b3e20dd50645 1,8,39-40,42-44,129,132,143,152-154,156,161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3d608cbc47b86d1c9e17aa1d7b603a2b36f8b90d",
+  "prompts": {},
+  "sessions": {
+    "s_927ce78c2a20e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "354ba376-aa32-4cbf-a04c-2cef2c9131ab",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
