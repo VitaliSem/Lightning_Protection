@@ -15,6 +15,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
     private const string NotAvailableMessage = "{0} lightning protectors from this window is not available yet.";
     private const string InsertedMessage = "Lightning protector #{0} added to the drawing.";
     private const string UpdatedMessage = "Lightning protector #{0} updated.";
+    private const string DeletedMessage = "Lightning protector #{0} deleted.";
 
     private readonly ILightningProtectorRepository _repository;
     private readonly IDialogService _dialogService;
@@ -30,9 +31,9 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         AddCommand = new RelayCommand(Add);
         EditCommand = new RelayCommand(Edit, () => SelectedItem is not null);
+        DeleteCommand = new RelayCommand(Delete, () => SelectedItem is not null);
 
-        // The other actions on the list come in follow-up tasks.
-        DeleteCommand = new RelayCommand(() => ReportNotAvailable("Deleting"), () => SelectedItem is not null);
+        // Switching the status from the list comes in a follow-up task.
         ToggleActiveCommand = new RelayCommand(() => ReportNotAvailable("Switching the status of"), () => SelectedItem is not null);
         FocusCommand = new RelayCommand<LightningProtectorItemViewModel>(Focus);
     }
@@ -141,6 +142,26 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
             ReloadAndReport(dialog.Saved.Number, UpdatedMessage);
+    }
+
+    private void Delete()
+    {
+        if (SelectedItem is null)
+            return;
+
+        var confirmation = new DeleteConfirmationViewModel(SelectedItem);
+
+        if (!_dialogService.ConfirmDelete(confirmation))
+            return;
+
+        OperationResult<int> deleted = _repository.Delete(confirmation.Number);
+
+        Refresh();
+
+        if (!_isStatusLoadError)
+            SetStatus(deleted.IsSuccess
+                ? string.Format(CultureInfo.InvariantCulture, DeletedMessage, confirmation.Number)
+                : deleted.Message ?? "", isLoadError: false);
     }
 
     private void ReloadAndReport(int number, string message)

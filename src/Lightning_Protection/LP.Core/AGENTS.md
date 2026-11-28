@@ -62,7 +62,7 @@ Other services (`Services/`):
 ## Key Interfaces (`Interfaces/`)
 
 - `ILightningProtectionService` — main service contract (single rod, single wire, double rod, double wire)
-- `ILightningProtectorRepository` — source of lightning protectors for the UI: the source name, `GetAll` (protectors ordered by number), `Focus` (show one protector by number; the message describes the outcome), `Insert` (add a protector from a `LightningProtectorInsertDto`, numbered and active), `Update` (change the values of a protector by number from a `LightningProtectorBlockUpdateDto`, never its position) and `PickPosition` (let the user pick a position); deleting comes in a follow-up task. Implemented by LP.Plugin for the active drawing and by LP.UI.App without a drawing
+- `ILightningProtectorRepository` — source of lightning protectors for the UI: the source name, `GetAll` (protectors ordered by number), `Focus` (show one protector by number; the message describes the outcome), `Insert` (add a protector from a `LightningProtectorInsertDto`, numbered and active), `Update` (change the values of a protector by number from a `LightningProtectorBlockUpdateDto`, never its position), `Delete` (remove a protector by number) and `PickPosition` (let the user pick a position). Implemented by LP.Plugin for the active drawing and by LP.UI.App without a drawing
 - `IAcadDocument` — document abstraction (Name, ExecuteInTransaction, GetModelSpace, Regen)
 - `IAcadTransaction` — transaction abstraction (GetObject, AddEntity, IDisposable)
 

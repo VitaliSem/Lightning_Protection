@@ -21,6 +21,9 @@ namespace LP.Core.Interfaces
         /// <summary>Changes the values of the lightning protector with the given number; returns its new data.</summary>
         OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto);
 
+        /// <summary>Deletes the lightning protector with the given number; returns its number.</summary>
+        OperationResult<int> Delete(int number);
+
         /// <summary>Lets the user pick a position on the source; fails when no position is picked.</summary>
         OperationResult<Point3D> PickPosition();
     }

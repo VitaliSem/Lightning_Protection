@@ -37,4 +37,7 @@ public class DialogService(Window owner) : IDialogService
             }
         }
     }
+
+    public bool ConfirmDelete(DeleteConfirmationViewModel viewModel) =>
+        new DeleteConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
 }

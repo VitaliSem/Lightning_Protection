@@ -23,6 +23,10 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
     public List<(int Number, LightningProtectorBlockUpdateDto Dto)> Updated { get; } = [];
 
+    public OperationResult<int>? DeleteResult { get; set; }
+
+    public List<int> Deleted { get; } = [];
+
     public OperationResult<Point3D> PickResult { get; set; } = OperationResult<Point3D>.Fail("No position was picked.");
 
     public int PickCount { get; private set; }
@@ -65,6 +69,23 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
         return OperationResult<LightningProtectorBlockData>.Ok(data);
+    }
+
+    public OperationResult<int> Delete(int number)
+    {
+        Deleted.Add(number);
+
+        if (DeleteResult is not null)
+            return DeleteResult;
+
+        List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
+
+        if (entries.RemoveAll(e => e.Data.Number == number) == 0)
+            return OperationResult<int>.Fail($"Lightning protector #{number} not found.");
+
+        GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
+
+        return OperationResult<int>.Ok(number);
     }
 
     public OperationResult<Point3D> PickPosition()
