@@ -5,19 +5,19 @@ using LP.UI.ViewModels;
 
 namespace LP.UI.Tests.ViewModels;
 
-public class AddLightningProtectorViewModelTests
+public class LightningProtectorDialogViewModelTests
 {
     private readonly FakeLightningProtectorRepository _repository = new();
     private readonly List<bool> _closeResults = [];
 
-    private AddLightningProtectorViewModel Create(int nextNumber = 1)
+    private LightningProtectorDialogViewModel Create(int nextNumber = 1)
     {
-        var dialog = new AddLightningProtectorViewModel(_repository, nextNumber);
+        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);
         dialog.CloseRequested += (_, result) => _closeResults.Add(result);
         return dialog;
     }
 
-    private AddLightningProtectorViewModel CreateValid()
+    private LightningProtectorDialogViewModel CreateValid()
     {
         var dialog = Create();
         dialog.HeightText = "25";
@@ -37,7 +37,7 @@ public class AddLightningProtectorViewModelTests
 
         Assert.Equal(["None", "Air rod", "Air mast", "Isolated terminal", "Combined mast", "Suspension point"],
             dialog.Types.Select(t => t.Name));
-        Assert.Same(AddLightningProtectorViewModel.NoType, dialog.Types[0]);
+        Assert.Same(LightningProtectorDialogViewModel.NoType, dialog.Types[0]);
         Assert.Equal(LightningProtectorTypeOption.All, dialog.Types.Skip(1));
         Assert.Equal(
             "A vertical spike-type element mounted directly onto a roof, facade, pipe stand, tripod, or substation gantry.",
@@ -61,7 +61,7 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = Create(7);
 
-        Assert.Same(AddLightningProtectorViewModel.NoType, dialog.SelectedType);
+        Assert.Same(LightningProtectorDialogViewModel.NoType, dialog.SelectedType);
         Assert.True(dialog.IsActive);
         Assert.False(dialog.SaveAsTemplate);
         Assert.False(dialog.CanSaveAsTemplate);
@@ -91,13 +91,13 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = Create();
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("Enter the height.", dialog.GetError(nameof(dialog.HeightText)));
         Assert.Equal("Enter X and Y or pick the position on the drawing.", dialog.ErrorMessage);
         Assert.Empty(_repository.Inserted);
         Assert.Empty(_closeResults);
-        Assert.Null(dialog.Inserted);
+        Assert.Null(dialog.Saved);
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public class AddLightningProtectorViewModelTests
         var dialog = CreateValid();
         dialog.HeightText = height;
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal(expected, dialog.GetError(nameof(dialog.HeightText)));
         Assert.Empty(_repository.Inserted);
@@ -122,7 +122,7 @@ public class AddLightningProtectorViewModelTests
         var dialog = CreateValid();
         dialog.BaseHeightText = "1..5";
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("The base height must be a number.", dialog.GetError(nameof(dialog.BaseHeightText)));
         Assert.Empty(_repository.Inserted);
@@ -134,7 +134,7 @@ public class AddLightningProtectorViewModelTests
         var dialog = CreateValid();
         dialog.YText = "north";
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("X and Y must be numbers.", dialog.ErrorMessage);
         Assert.Empty(_repository.Inserted);
@@ -146,7 +146,7 @@ public class AddLightningProtectorViewModelTests
         var dialog = CreateValid();
         dialog.XText = "";
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         const string expected = "Enter X and Y or pick the position on the drawing.";
         Assert.Equal(expected, dialog.GetError(nameof(dialog.XText)));
@@ -162,7 +162,7 @@ public class AddLightningProtectorViewModelTests
         var changed = new List<string?>();
         dialog.ErrorsChanged += (_, e) => changed.Add(e.PropertyName);
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.True(dialog.HasErrors);
         Assert.Equal(["Enter the height."], dialog.GetErrors(nameof(dialog.HeightText)).Cast<string>());
@@ -176,7 +176,7 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = CreateValid();
         dialog.XText = "";
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         dialog.XText = "100";
 
@@ -192,7 +192,7 @@ public class AddLightningProtectorViewModelTests
         _repository.PickResult = OperationResult<Point3D>.Fail("No position was picked on the drawing.");
         var dialog = Create();
         dialog.HeightText = "25";
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         dialog.PickPosition();
 
@@ -206,7 +206,7 @@ public class AddLightningProtectorViewModelTests
         var dialog = CreateValid();
         dialog.Name = new string('N', 101);
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("Name must not exceed 100 characters (entered 101).", dialog.GetError(nameof(dialog.Name)));
         Assert.Empty(_repository.Inserted);
@@ -226,7 +226,7 @@ public class AddLightningProtectorViewModelTests
     public void Errors_FollowChangesAfterTheFirstConfirmation()
     {
         var dialog = Create();
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         dialog.HeightText = "12";
 
@@ -241,7 +241,7 @@ public class AddLightningProtectorViewModelTests
     [InlineData("-3.25", -3.25)]
     public void TryParseNumber_AcceptsDotOrCommaSeparator(string text, double expected)
     {
-        Assert.True(AddLightningProtectorViewModel.TryParseNumber(text, out double value));
+        Assert.True(LightningProtectorDialogViewModel.TryParseNumber(text, out double value));
         Assert.Equal(expected, value);
     }
 
@@ -252,7 +252,7 @@ public class AddLightningProtectorViewModelTests
     [InlineData("12 m")]
     public void TryParseNumber_RejectsNonFiniteOrText(string text)
     {
-        Assert.False(AddLightningProtectorViewModel.TryParseNumber(text, out _));
+        Assert.False(LightningProtectorDialogViewModel.TryParseNumber(text, out _));
     }
 
     // -------------------------------------------------------------------------
@@ -270,7 +270,7 @@ public class AddLightningProtectorViewModelTests
         dialog.BaseHeightText = "-1.2";
         dialog.Description = "East facade";
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         LightningProtectorInsertDto dto = Assert.Single(_repository.Inserted);
         Assert.Equal("MP-7", dto.Name);
@@ -282,7 +282,7 @@ public class AddLightningProtectorViewModelTests
         Assert.Equal(100, dto.Position.X);
         Assert.Equal(200, dto.Position.Y);
         Assert.Equal([true], _closeResults);
-        Assert.Equal(1, dialog.Inserted?.Number);
+        Assert.Equal(1, dialog.Saved?.Number);
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = CreateValid();
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("", Assert.Single(_repository.Inserted).Type);
         Assert.Equal([true], _closeResults);
@@ -301,9 +301,9 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = CreateValid();
         dialog.SelectedType = dialog.Types[1];
-        dialog.SelectedType = AddLightningProtectorViewModel.NoType;
+        dialog.SelectedType = LightningProtectorDialogViewModel.NoType;
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("", Assert.Single(_repository.Inserted).Type);
     }
@@ -313,7 +313,7 @@ public class AddLightningProtectorViewModelTests
     {
         var dialog = CreateValid();
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Null(Assert.Single(_repository.Inserted).BaseHeightM);
     }
@@ -324,12 +324,12 @@ public class AddLightningProtectorViewModelTests
         _repository.InsertResult = OperationResult<LightningProtectorBlockData>.Fail("No drawing is open.");
         var dialog = CreateValid();
 
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("No drawing is open.", dialog.ErrorMessage);
         Assert.True(dialog.HasErrorMessage);
         Assert.Empty(_closeResults);
-        Assert.Null(dialog.Inserted);
+        Assert.Null(dialog.Saved);
     }
 
     [Fact]
@@ -337,10 +337,10 @@ public class AddLightningProtectorViewModelTests
     {
         _repository.InsertResult = OperationResult<LightningProtectorBlockData>.Fail("No drawing is open.");
         var dialog = CreateValid();
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         _repository.InsertResult = null;
-        dialog.AddCommand.Execute(null);
+        dialog.ConfirmCommand.Execute(null);
 
         Assert.False(dialog.HasErrorMessage);
         Assert.Equal([true], _closeResults);
@@ -373,7 +373,7 @@ public class AddLightningProtectorViewModelTests
         dialog.PickPosition();
 
         Assert.False(dialog.IsPickRequested);
-        Assert.Equal("1234.5679", dialog.XText);
+        Assert.Equal("1234.568", dialog.XText);
         Assert.Equal("-20.5", dialog.YText);
         Assert.False(dialog.HasErrorMessage);
     }
@@ -389,5 +389,222 @@ public class AddLightningProtectorViewModelTests
         Assert.Equal("100", dialog.XText);
         Assert.Equal("200", dialog.YText);
         Assert.Equal("No position was picked on the drawing.", dialog.ErrorMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Edit mode
+    // -------------------------------------------------------------------------
+
+    private static LightningProtectorListEntry EditedEntry(string type = "Air mast", string? layoutName = null) =>
+        new(new LightningProtectorBlockData(4, "MP-4", type, 32.5, true, 1.25, "On the roof", "Mast MM-30"),
+            new Point3D(1234.56789, -20.5), layoutName);
+
+    private LightningProtectorDialogViewModel CreateEdit(LightningProtectorListEntry? entry = null)
+    {
+        entry ??= EditedEntry();
+        _repository.SetEntries(entry);
+
+        var dialog = new LightningProtectorDialogViewModel(_repository, entry);
+        dialog.CloseRequested += (_, result) => _closeResults.Add(result);
+        return dialog;
+    }
+
+    [Fact]
+    public void Edit_FillsCurrentValues()
+    {
+        var dialog = CreateEdit();
+
+        Assert.True(dialog.IsEditMode);
+        Assert.False(dialog.IsAddMode);
+        Assert.Equal("Edit lightning protector — #4 MP-4", dialog.WindowTitle);
+        Assert.Equal("Save", dialog.ConfirmText);
+        Assert.Equal("Number #4 cannot be changed.", dialog.NumberHintText);
+        Assert.Equal("MP-4", dialog.Name);
+        Assert.Equal("Mast MM-30", dialog.Title);
+        Assert.Same(LightningProtectorTypeOption.All[1], dialog.SelectedType);
+        Assert.Equal("32.5", dialog.HeightText);
+        Assert.Equal("1.25", dialog.BaseHeightText);
+        Assert.Equal("1234.568", dialog.XText);
+        Assert.Equal("-20.5", dialog.YText);
+        Assert.Equal("On the roof", dialog.Description);
+        Assert.True(dialog.IsActive);
+        Assert.False(dialog.HasErrors);
+        Assert.False(dialog.HasErrorMessage);
+    }
+
+    [Fact]
+    public void Add_IsNotEditMode()
+    {
+        var dialog = Create();
+
+        Assert.False(dialog.IsEditMode);
+        Assert.True(dialog.IsAddMode);
+        Assert.Equal("Add lightning protector", dialog.WindowTitle);
+        Assert.Equal("Add", dialog.ConfirmText);
+    }
+
+    [Fact]
+    public void Edit_WithoutName_TitleShowsNumber()
+    {
+        var entry = new LightningProtectorListEntry(new LightningProtectorBlockData(9, "", "", 20, true), new Point3D(0, 0));
+
+        var dialog = CreateEdit(entry);
+
+        Assert.Equal("Edit lightning protector — #9", dialog.WindowTitle);
+        Assert.Same(LightningProtectorDialogViewModel.NoType, dialog.SelectedType);
+        Assert.Equal("", dialog.BaseHeightText);
+    }
+
+    [Fact]
+    public void Edit_TypeMatchesIgnoringCase()
+    {
+        var dialog = CreateEdit(EditedEntry(type: "air ROD"));
+
+        Assert.Same(LightningProtectorTypeOption.All[0], dialog.SelectedType);
+        Assert.Equal(6, dialog.Types.Count);
+    }
+
+    [Fact]
+    public void Edit_UnknownType_IsKeptAsOwnOption()
+    {
+        var dialog = CreateEdit(EditedEntry(type: "Rod"));
+
+        Assert.Equal(["None", "Rod", "Air rod", "Air mast", "Isolated terminal", "Combined mast", "Suspension point"],
+            dialog.Types.Select(t => t.Name));
+        Assert.Same(dialog.Types[1], dialog.SelectedType);
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Equal("Rod", Assert.Single(_repository.Updated).Dto.Type);
+    }
+
+    [Fact]
+    public void Edit_PositionCannotBePicked()
+    {
+        Assert.False(CreateEdit().PickCommand.CanExecute(null));
+        Assert.True(Create().PickCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Edit_PositionHint_SaysPositionIsLocked()
+    {
+        Assert.Contains("cannot be changed", CreateEdit().PositionHintText);
+        Assert.StartsWith("World coordinates", Create().PositionHintText);
+    }
+
+    [Fact]
+    public void Edit_PaperSpace_PositionHintNamesLayout()
+    {
+        var dialog = CreateEdit(EditedEntry(layoutName: "Layout1"));
+
+        Assert.StartsWith("Paper-space coordinates (layout \"Layout1\").", dialog.PositionHintText);
+    }
+
+    [Fact]
+    public void Edit_ActiveCanBeSwitched_ButNotOnAdd()
+    {
+        var edit = CreateEdit();
+        var add = Create();
+
+        edit.IsActive = false;
+        add.IsActive = false;
+
+        Assert.False(edit.IsActive);
+        Assert.True(add.IsActive);
+    }
+
+    [Fact]
+    public void Edit_Confirm_UpdatesProtectorByNumberWithChangedValues()
+    {
+        var dialog = CreateEdit();
+        dialog.Name = "MP-40";
+        dialog.Title = "";
+        dialog.SelectedType = LightningProtectorDialogViewModel.NoType;
+        dialog.HeightText = "40,5";
+        dialog.BaseHeightText = "";
+        dialog.Description = "Moved to the yard";
+        dialog.IsActive = false;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        var (number, dto) = Assert.Single(_repository.Updated);
+        Assert.Equal(4, number);
+        Assert.Equal("MP-40", dto.Name);
+        Assert.Equal("", dto.Title);
+        Assert.Equal("", dto.Type);
+        Assert.Equal(40.5, dto.HeightM);
+        Assert.Null(dto.BaseHeightM);
+        Assert.Equal("Moved to the yard", dto.Description);
+        Assert.False(dto.IsActive);
+        Assert.Empty(_repository.Inserted);
+        Assert.Equal([true], _closeResults);
+        Assert.Equal(4, dialog.Saved?.Number);
+        Assert.False(dialog.Saved?.IsActive);
+    }
+
+    [Fact]
+    public void Edit_Confirm_Unchanged_KeepsValues()
+    {
+        var dialog = CreateEdit();
+
+        dialog.ConfirmCommand.Execute(null);
+
+        var (_, dto) = Assert.Single(_repository.Updated);
+        Assert.Equal("MP-4", dto.Name);
+        Assert.Equal("Mast MM-30", dto.Title);
+        Assert.Equal("Air mast", dto.Type);
+        Assert.Equal(32.5, dto.HeightM);
+        Assert.Equal(1.25, dto.BaseHeightM);
+        Assert.Equal("On the roof", dto.Description);
+        Assert.True(dto.IsActive);
+    }
+
+    [Fact]
+    public void Edit_InvalidHeight_DoesNotUpdate()
+    {
+        var dialog = CreateEdit();
+        dialog.HeightText = "200";
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Empty(_repository.Updated);
+        Assert.Empty(_closeResults);
+        Assert.Equal("The height must not exceed 150 m.", dialog.GetError(nameof(dialog.HeightText)));
+    }
+
+    [Fact]
+    public void Edit_PositionIsNotValidated()
+    {
+        var dialog = CreateEdit();
+        dialog.XText = "";
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Equal("", dialog.GetError(nameof(dialog.XText)));
+        Assert.Single(_repository.Updated);
+    }
+
+    [Fact]
+    public void Edit_Failure_KeepsDialogOpenWithMessage()
+    {
+        _repository.UpdateResult = OperationResult<LightningProtectorBlockData>.Fail("Lightning protector #4 not found.");
+        var dialog = CreateEdit();
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Empty(_closeResults);
+        Assert.Null(dialog.Saved);
+        Assert.Equal("Lightning protector #4 not found.", dialog.ErrorMessage);
+    }
+
+    [Fact]
+    public void Edit_FailureWithoutMessage_ShowsDefaultMessage()
+    {
+        _repository.UpdateResult = OperationResult<LightningProtectorBlockData>.Fail("");
+        var dialog = CreateEdit();
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Equal("The lightning protector was not updated.", dialog.ErrorMessage);
     }
 }

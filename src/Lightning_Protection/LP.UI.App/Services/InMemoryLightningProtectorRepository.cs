@@ -44,6 +44,22 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
         return result;
     }
 
+    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    {
+        var index = _entries.FindIndex(e => e.Data.Number == number);
+
+        if (index < 0)
+            return OperationResult<LightningProtectorBlockData>.Fail($"Lightning protector #{number} not found.");
+
+        LightningProtectorListEntry entry = _entries[index];
+        OperationResult<LightningProtectorBlockData> result = LightningProtectorBlockService.Update(entry.Data, dto);
+
+        if (result.IsSuccess)
+            _entries[index] = new LightningProtectorListEntry(result.Result, entry.Position, entry.LayoutName);
+
+        return result;
+    }
+
     public OperationResult<Point3D> PickPosition() =>
         OperationResult<Point3D>.Fail("Not connected to a drawing: enter X and Y instead of picking the position.");
 
@@ -58,7 +74,7 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
             var data = new LightningProtectorBlockData(
                 number,
                 withOptionals ? $"MP-{number}" : "",
-                withOptionals ? "Rod" : "",
+                withOptionals ? "Air rod" : "",
                 20 + number % 7 * 2.5,
                 number % 5 != 0,
                 withOptionals ? number % 4 * 0.5 : null,

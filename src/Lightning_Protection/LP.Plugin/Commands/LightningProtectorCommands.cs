@@ -104,8 +104,6 @@ public class LightningProtectorCommands
                 return;
             }
 
-            ObjectId refId = found.Result.Id;
-
             OperationResult<LightningProtectorBlockData> current =
                 LightningProtectorBlockService.FromAttributeValues(found.Result.AttributeValues);
 
@@ -126,32 +124,25 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditDescription(data.Description), out string description)) return;
             if (!PromptHelper.TryGetYesNo(ed, LightningProtectorPrompts.IsActive, ref isActive)) return;
 
-            OperationResult<LightningProtectorBlockData> result = LightningProtectorBlockService.Update(data,
-                new LightningProtectorBlockUpdateDto
-                {
-                    Name = name,
-                    Title = title,
-                    Type = type,
-                    HeightM = height,
-                    BaseHeightM = baseHeight,
-                    Description = description,
-                    IsActive = isActive,
-                });
-
-            if (!result.IsSuccess)
-            {
-                ed.WriteMessage("\n" + result.Message);
-                return;
-            }
-
-            IDictionary<string, string> newValues = LightningProtectorBlockService.ToAttributeValues(result.Result);
-
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                var br = (BlockReference)tr.GetObject(refId, OpenMode.ForRead);
+                OperationResult<LightningProtectorBlockData> result = LightningProtectorUpdate.Update(tr, db, number,
+                    new LightningProtectorBlockUpdateDto
+                    {
+                        Name = name,
+                        Title = title,
+                        Type = type,
+                        HeightM = height,
+                        BaseHeightM = baseHeight,
+                        Description = description,
+                        IsActive = isActive,
+                    });
 
-                BlockAttributeHelper.SetAttributeValues(tr, br, LightningProtectorAttributes.EditableTags
-                    .ToDictionary(tag => tag, tag => newValues[tag], StringComparer.OrdinalIgnoreCase));
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
 
                 tr.Commit();
             }

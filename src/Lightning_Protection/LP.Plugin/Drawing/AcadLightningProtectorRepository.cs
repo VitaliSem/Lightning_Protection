@@ -143,6 +143,38 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         }
     }
 
+    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<LightningProtectorBlockData>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                OperationResult<LightningProtectorBlockData> result = LightningProtectorUpdate.Update(tr, doc.Database, number, dto);
+
+                if (result.IsSuccess)
+                    tr.Commit();
+
+                return result;
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<LightningProtectorBlockData>.Fail(
+                $"AutoCAD error while updating the lightning protector: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<LightningProtectorBlockData>.Fail(
+                "Error while updating the lightning protector: " + ex.Message, ex);
+        }
+    }
+
     public OperationResult<Point3D> PickPosition()
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

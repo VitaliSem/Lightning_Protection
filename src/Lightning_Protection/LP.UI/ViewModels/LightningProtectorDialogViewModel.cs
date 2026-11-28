@@ -10,14 +10,20 @@ using LP.UI.Infrastructure;
 namespace LP.UI.ViewModels;
 
 /// <summary>
-/// The add dialog: collects the protector values, validates them and inserts the protector through the repository.
-/// Picking the position closes the dialog for the pick; the dialog service reopens it with the same view model.
+/// The add and edit dialog: collects the protector values, validates them and inserts a new protector
+/// or updates the edited one through the repository.
 /// </summary>
-public class AddLightningProtectorViewModel : ValidatableViewModel
+public class LightningProtectorDialogViewModel : ValidatableViewModel
 {
     private const string NumberHint = "Number #{0} is assigned automatically.";
+    private const string EditTitle = "Edit lightning protector — {0}";
+    private const string AddPositionHint = "World coordinates of the current space (model space or the current layout).";
+    private const string EditPositionHint = "The position cannot be changed in edit mode.";
+    private const string PaperSpacePositionHint = "Paper-space coordinates (layout \"{0}\"). ";
+    private const string UnknownTypeDescription = "Type stored on the drawing; it is not in the list of types.";
 
     private readonly ILightningProtectorRepository _repository;
+    private readonly int? _editedNumber;
 
     private string _name = "";
     private string _title = "";
@@ -27,29 +33,82 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
     private string _xText = "";
     private string _yText = "";
     private string _description = "";
+    private bool _isActive = true;
 
     // Shown together in the box at the bottom of the form: the error shared by several fields
-    // (the coordinates) and the outcome of a failed insert or pick.
+    // (the coordinates) and the outcome of a failed save or pick.
     private string _formError = "";
     private string _outcomeMessage = "";
 
     // Errors are shown from the first confirmation on and then follow every change.
     private bool _showErrors;
 
-    public AddLightningProtectorViewModel(ILightningProtectorRepository repository, int nextNumber)
+    public LightningProtectorDialogViewModel(ILightningProtectorRepository repository, int nextNumber)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        WindowTitle = "Add lightning protector";
         NumberHintText = string.Format(CultureInfo.InvariantCulture, NumberHint, nextNumber);
+        PositionHintText = AddPositionHint;
+        Types = [NoType, .. LightningProtectorTypeOption.All];
 
-        AddCommand = new RelayCommand(Confirm);
-        PickCommand = new RelayCommand(RequestPick);
+        ConfirmCommand = new RelayCommand(Confirm);
+        PickCommand = new RelayCommand(RequestPick, () => IsAddMode);
+    }
+
+    /// <summary>Opens the dialog in edit mode, filled with the current values of the protector.</summary>
+    public LightningProtectorDialogViewModel(ILightningProtectorRepository repository, LightningProtectorListEntry entry)
+        : this(repository, (entry ?? throw new ArgumentNullException(nameof(entry))).Data.Number)
+    {
+        LightningProtectorBlockData data = entry.Data;
+        var numberText = "#" + data.Number.ToString(CultureInfo.InvariantCulture);
+
+        _editedNumber = data.Number;
+        WindowTitle = string.Format(CultureInfo.InvariantCulture, EditTitle,
+            string.IsNullOrWhiteSpace(data.Name) ? numberText : $"{numberText} {data.Name}");
+        NumberHintText = string.Format(CultureInfo.InvariantCulture, NumberHint, data.Number);
+        PositionHintText = string.IsNullOrEmpty(entry.LayoutName)
+            ? EditPositionHint
+            : string.Format(CultureInfo.InvariantCulture, PaperSpacePositionHint, entry.LayoutName) + EditPositionHint;
+
+        _name = data.Name ?? "";
+        _title = data.Title ?? "";
+        _heightText = FormatNumber(data.HeightM);
+        _baseHeightText = data.BaseHeightM.HasValue ? FormatNumber(data.BaseHeightM.Value) : "";
+        _xText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.X ?? 0);
+        _yText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.Y ?? 0);
+        _description = data.Description ?? "";
+        _isActive = data.IsActive;
+
+        var type = (data.Type ?? "").Trim();
+
+        if (type.Length == 0)
+            return;
+
+        LightningProtectorTypeOption? known = LightningProtectorTypeOption.All
+            .FirstOrDefault(t => string.Equals(t.Name, type, StringComparison.OrdinalIgnoreCase));
+
+        if (known is null)
+        {
+            known = new LightningProtectorTypeOption(type, UnknownTypeDescription);
+            Types = [NoType, known, .. LightningProtectorTypeOption.All];
+        }
+
+        _selectedType = known;
     }
 
     public event EventHandler<bool>? CloseRequested;
 
-    public string WindowTitle => "Add lightning protector";
+    public bool IsEditMode => _editedNumber.HasValue;
+
+    public bool IsAddMode => !IsEditMode;
+
+    public string WindowTitle { get; }
+
+    public string ConfirmText => IsEditMode ? "Save" : "Add";
 
     public string NumberHintText { get; }
+
+    public string PositionHintText { get; }
 
     public int MaxNameLength => LightningProtectorBlockService.MaxNameLength;
 
@@ -60,7 +119,7 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
     public static LightningProtectorTypeOption NoType { get; } =
         new("None", "No type: the type of the lightning protector stays empty.");
 
-    public IReadOnlyList<LightningProtectorTypeOption> Types { get; } = [NoType, .. LightningProtectorTypeOption.All];
+    public IReadOnlyList<LightningProtectorTypeOption> Types { get; }
 
     public string Name { get => _name; set => SetInput(ref _name, value); }
 
@@ -87,7 +146,16 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
 
     public string Description { get => _description; set => SetInput(ref _description, value); }
 
-    public bool IsActive => true;
+    // A new protector is always added as active; only an edited one can be switched.
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            if (IsEditMode)
+                SetProperty(ref _isActive, value);
+        }
+    }
 
     // Saving templates to the database comes in a follow-up task.
     public bool SaveAsTemplate => false;
@@ -101,9 +169,9 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
 
     public bool IsPickRequested { get; private set; }
 
-    public LightningProtectorBlockData? Inserted { get; private set; }
+    public LightningProtectorBlockData? Saved { get; private set; }
 
-    public ICommand AddCommand { get; }
+    public ICommand ConfirmCommand { get; }
 
     public ICommand PickCommand { get; }
 
@@ -121,8 +189,8 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
         }
 
         SetOutcome("");
-        XText = FormatCoordinate(picked.Result.X);
-        YText = FormatCoordinate(picked.Result.Y);
+        XText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.X);
+        YText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.Y);
     }
 
     /// <summary>
@@ -144,26 +212,45 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
         if (!Validate())
             return;
 
-        OperationResult<LightningProtectorBlockData> result = _repository.Insert(new LightningProtectorInsertDto
+        OperationResult<LightningProtectorBlockData> result = _editedNumber.HasValue ? Update(_editedNumber.Value) : Insert();
+
+        if (!result.IsSuccess || result.Result is null)
+        {
+            SetOutcome(!string.IsNullOrEmpty(result.Message) ? result.Message
+                : IsEditMode ? "The lightning protector was not updated."
+                : "The lightning protector was not added.");
+            return;
+        }
+
+        Saved = result.Result;
+        CloseRequested?.Invoke(this, true);
+    }
+
+    private OperationResult<LightningProtectorBlockData> Insert() =>
+        _repository.Insert(new LightningProtectorInsertDto
         {
             Position = new Point3D(ParseNumber(XText), ParseNumber(YText)),
             Name = Name,
             Title = Title,
-            Type = SelectedType == NoType ? "" : SelectedType.Name,
+            Type = SelectedTypeName,
             HeightM = ParseNumber(HeightText),
-            BaseHeightM = string.IsNullOrWhiteSpace(BaseHeightText) ? null : ParseNumber(BaseHeightText),
+            BaseHeightM = ParseOptionalNumber(BaseHeightText),
             Description = Description,
         });
 
-        if (!result.IsSuccess || result.Result is null)
+    private OperationResult<LightningProtectorBlockData> Update(int number) =>
+        _repository.Update(number, new LightningProtectorBlockUpdateDto
         {
-            SetOutcome(string.IsNullOrEmpty(result.Message) ? "The lightning protector was not added." : result.Message);
-            return;
-        }
+            Name = Name,
+            Title = Title,
+            Type = SelectedTypeName,
+            HeightM = ParseNumber(HeightText),
+            BaseHeightM = ParseOptionalNumber(BaseHeightText),
+            Description = Description,
+            IsActive = IsActive,
+        });
 
-        Inserted = result.Result;
-        CloseRequested?.Invoke(this, true);
-    }
+    private string SelectedTypeName => SelectedType == NoType ? "" : SelectedType.Name;
 
     private void RequestPick()
     {
@@ -173,7 +260,8 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
 
     /// <summary>
     /// Updates the error of every field and the shared coordinate error; true when the form is valid.
-    /// The coordinates are marked on both boxes, while their message goes to the bottom of the form.
+    /// The coordinates are marked on both boxes, while their message goes to the bottom of the form;
+    /// in edit mode they cannot be changed and are not validated.
     /// </summary>
     private bool Validate()
     {
@@ -183,7 +271,7 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
         SetError(nameof(HeightText), ValidateHeight(HeightText));
         SetError(nameof(BaseHeightText), ValidateOptionalNumber(BaseHeightText, "The base height"));
 
-        var positionError = ValidatePosition(XText, YText) ?? "";
+        var positionError = IsEditMode ? "" : ValidatePosition(XText, YText) ?? "";
         SetError(nameof(XText), positionError);
         SetError(nameof(YText), positionError);
         SetFormError(positionError);
@@ -250,5 +338,7 @@ public class AddLightningProtectorViewModel : ValidatableViewModel
 
     private static double ParseNumber(string text) => TryParseNumber(text, out var value) ? value : 0;
 
-    private static string FormatCoordinate(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+    private static double? ParseOptionalNumber(string text) => string.IsNullOrWhiteSpace(text) ? null : ParseNumber(text);
+
+    private static string FormatNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

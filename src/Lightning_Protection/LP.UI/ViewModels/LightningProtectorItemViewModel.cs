@@ -7,7 +7,7 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 {
     private const string PaperSpaceToolTip = "Paper-space coordinates (layout \"{0}\").";
 
-    private LightningProtectorListEntry Entry { get; } = entry ?? throw new ArgumentNullException(nameof(entry));
+    public LightningProtectorListEntry Entry { get; } = entry ?? throw new ArgumentNullException(nameof(entry));
 
     private LightningProtectorBlockData Data => Entry.Data;
 
@@ -20,6 +20,8 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
     public string Title => Data.Title ?? "";
 
     public string Type => Data.Type ?? "";
+
+    public bool HasType => !string.IsNullOrWhiteSpace(Data.Type);
 
     public double HeightM => Data.HeightM;
 
@@ -43,7 +45,7 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 
     public double Y => Entry.Position?.Y ?? 0;
 
-    public string PositionText => FormatMeters(X) + "; " + FormatMeters(Y);
+    public string PositionText => FormatCoordinate(X) + "; " + FormatCoordinate(Y);
 
     public bool IsInPaperSpace => !string.IsNullOrEmpty(Entry.LayoutName);
 
@@ -53,4 +55,6 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
     public string FocusToolTip => $"Show {NumberText} on the drawing";
 
     public static string FormatMeters(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    public static string FormatCoordinate(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }
