@@ -1,0 +1,21 @@
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_1164bf46ab49cd::t_52f6f1702ea071 42
+src/Lightning_Protection/LP.Plugin/Drawing/AcadLightningProtectorRepository.cs
+  s_1164bf46ab49cd::t_a520f97bac1f7e 123,146,169,183-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a3bf9e935e5a0e43782f380ab0af4c603216273a",
+  "prompts": {},
+  "sessions": {
+    "s_1164bf46ab49cd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61bd0b03-4fcc-4f1f-a658-70ca29dc462c",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
