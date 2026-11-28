@@ -9,10 +9,20 @@ internal class FakeDialogService : IDialogService
 
     public List<LightningProtectorDialogViewModel> Dialogs { get; } = [];
 
+    public Func<DeleteConfirmationViewModel, bool> OnConfirmDelete { get; set; } = _ => false;
+
+    public List<DeleteConfirmationViewModel> DeleteConfirmations { get; } = [];
+
     public bool ShowLightningProtectorDialog(LightningProtectorDialogViewModel viewModel)
     {
         Dialogs.Add(viewModel);
         return OnShow(viewModel);
+    }
+
+    public bool ConfirmDelete(DeleteConfirmationViewModel viewModel)
+    {
+        DeleteConfirmations.Add(viewModel);
+        return OnConfirmDelete(viewModel);
     }
 
     public static bool FillAndConfirm(LightningProtectorDialogViewModel dialog)

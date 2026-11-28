@@ -25,14 +25,14 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 ## Folder layout
 
 - `Infrastructure/` — `ObservableObject` (INotifyPropertyChanged), `RelayCommand`, `RelayCommand<T>` (takes the `CommandParameter`, e.g. a grid row), `ValidatableViewModel` (`ObservableObject` with per-property errors through `INotifyDataErrorInfo`: `SetError`, `GetError`, `HasErrors`).
-- `ViewModels/` — `MainViewModel` (sidebar pages, selected page, source name, refresh), `PageViewModel` (base for sidebar pages: title, subtitle, icon path, refresh), `LightningProtectorsPageViewModel`, `LightningProtectorItemViewModel` (grid row), `LightningProtectorDialogViewModel` (add and edit dialog).
-- `Views/` — `LightningProtectorsPage` (user control, mapped to its view model by a `DataTemplate` in `MainWindow`), `LightningProtectorDialog` (modal window for adding and editing).
-- `Services/` — `IDialogService` (opens modal dialogs; replaced by a fake in the tests) and its implementation `DialogService` (created by `MainWindow`, which owns the dialogs).
+- `ViewModels/` — `MainViewModel` (sidebar pages, selected page, source name, refresh), `PageViewModel` (base for sidebar pages: title, subtitle, icon path, refresh), `LightningProtectorsPageViewModel`, `LightningProtectorItemViewModel` (grid row), `LightningProtectorDialogViewModel` (add and edit dialog), `DeleteConfirmationViewModel` (delete confirmation).
+- `Views/` — `LightningProtectorsPage` (user control, mapped to its view model by a `DataTemplate` in `MainWindow`), `LightningProtectorDialog` (modal window for adding and editing), `DeleteConfirmationDialog` (modal delete confirmation).
+- `Services/` — `IDialogService` (opens modal dialogs: `ShowLightningProtectorDialog`, `ConfirmDelete`; replaced by a fake in the tests) and its implementation `DialogService` (created by `MainWindow`, which owns the dialogs).
 - `Themes/` — resources from the design, split by type. `Styles.xaml` is the single entry point that views merge; it only merges the files below:
   - `Colors.xaml` — palette brushes.
   - `Icons.xaml` — icon geometries (16×16 box), `AppIcon`, `IconPath` style.
   - `Typography.xaml` — `HintText`, `PageHeader`, `FieldLabel`.
-  - `Controls/Buttons.xaml` — `Btn`, `BtnPrimary`, `BtnGhostIcon`, `BtnToggleActive`.
+  - `Controls/Buttons.xaml` — `Btn`, `BtnPrimary`, `BtnDanger` (confirms a destructive action), `BtnGhostIcon`, `BtnToggleActive`.
   - `Controls/Inputs.xaml` — `Input`, `UnitInput` (suffix in `Tag`), `Select`, `Check`; validation: `FieldErrorTemplate` (default `Validation.ErrorTemplate` of `Input`: red border and the message under the field), `GroupErrorTemplate` (red border only) and `ValidatedFieldMargin`.
   - `Controls/Containers.xaml` — `Card`, `InfoBox`, `ErrorBox`.
   - `Controls/Navigation.xaml` — `NavItem` (sidebar).
@@ -47,7 +47,7 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 - Columns: Status, No., Name, Title (the description is its tooltip), Type, h, Base, X; Y and the go-to-drawing button. Coordinates show up to 3 decimals (`LightningProtectorItemViewModel.FormatCoordinate`, also used for X / Y in the protector dialog). The type is also its tooltip (always, when set), so a long type cut off with an ellipsis can be read in full. Optional values that are not set show as empty cells. For a protector in paper space, X; Y are paper-space coordinates and an info icon says so (with the layout name).
 - The go-to-drawing button (`FocusCommand`, takes the row) selects the row and calls `ILightningProtectorRepository.Focus`; the outcome is shown in the strip under the grid.
 - The window is 960 px wide so all columns fit without horizontal scrolling; the grid scrolls vertically with a fixed header.
-- Toolbar: Add, then Edit, Delete and the active/inactive switch acting on the selected row. **Add** and **Edit** open the protector dialog (below); Delete and the switch are stubs that report "not available yet" in the strip under the grid — those actions are follow-up tasks.
+- Toolbar: Add, then Edit, Delete and the active/inactive switch acting on the selected row. **Add** and **Edit** open the protector dialog, **Delete** the delete confirmation (both below); the switch is a stub that reports "not available yet" in the strip under the grid — a follow-up task.
 
 ## Protector dialog (add and edit)
 
@@ -71,6 +71,12 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 - The **Active** checkbox is enabled and switches the protector's status.
 - A stored type that is not in the list (e.g. typed in the `lightning_protector_edit` command) is kept as its own entry after **None**, matched by name ignoring case otherwise, so saving does not lose it.
 - Valid input goes to `ILightningProtectorRepository.Update` with the protector's number; only attribute values change, the block is never moved.
+
+## Delete confirmation
+
+- **Delete** (selected row) opens `Views/DeleteConfirmationDialog` (modal, owned by the main window) with `ViewModels/DeleteConfirmationViewModel`, through `IDialogService.ConfirmDelete`. It names the protector ("Delete lightning protector #N Name?"), says that only this block is removed, and has **Cancel** (default focus, Esc) and a red **Delete** (`BtnDanger`).
+- The dialog only confirms and never deletes itself. Cancel, Esc or the close button change nothing (the strip is kept).
+- On confirmation the page calls `ILightningProtectorRepository.Delete` with the protector's number, then reloads the list either way (it may be out of date, e.g. the block was erased in the drawing meanwhile) and reports "Lightning protector #N deleted." or the failure message in the strip; a failed reload shows its own message instead.
 
 ## Tests
 

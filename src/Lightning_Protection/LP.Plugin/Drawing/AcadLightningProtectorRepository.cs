@@ -175,6 +175,38 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         }
     }
 
+    public OperationResult<int> Delete(int number)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<int>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                OperationResult<int> result = LightningProtectorDelete.Delete(tr, doc.Database, number);
+
+                if (result.IsSuccess)
+                    tr.Commit();
+
+                return result;
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<int>.Fail(
+                $"AutoCAD error while deleting the lightning protector: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<int>.Fail(
+                "Error while deleting the lightning protector: " + ex.Message, ex);
+        }
+    }
+
     public OperationResult<Point3D> PickPosition()
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

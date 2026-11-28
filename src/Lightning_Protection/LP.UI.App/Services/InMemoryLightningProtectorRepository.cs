@@ -60,6 +60,14 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
         return result;
     }
 
+    public OperationResult<int> Delete(int number)
+    {
+        if (_entries.RemoveAll(e => e.Data.Number == number) == 0)
+            return OperationResult<int>.Fail($"Lightning protector #{number} not found.");
+
+        return OperationResult<int>.Ok(number);
+    }
+
     public OperationResult<Point3D> PickPosition() =>
         OperationResult<Point3D>.Fail("Not connected to a drawing: enter X and Y instead of picking the position.");
 

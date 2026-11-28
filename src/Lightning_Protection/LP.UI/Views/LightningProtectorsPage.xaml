@@ -194,7 +194,10 @@
         <!-- Outcome of the last action -->
         <Border Grid.Row="3" Margin="0,8,0,0" Style="{StaticResource InfoBox}"
                 Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" TextWrapping="Wrap" />
+            <TextBlock FontSize="11.5" TextWrapping="Wrap">
+                <Run Text="Last action result:" FontWeight="SemiBold" />
+                <Run Text="{Binding StatusMessage, Mode=OneWay}" />
+            </TextBlock>
         </Border>
     </Grid>
 </UserControl>

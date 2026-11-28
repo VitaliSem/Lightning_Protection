@@ -250,11 +250,17 @@ public class LightningProtectorCommands
                 ed.WriteMessage(string.Format(LightningProtectorPrompts.DeleteCancelled, number));
                 return;
             }
-            
+
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                var br = (BlockReference)tr.GetObject(found.Result.Id, OpenMode.ForWrite);
-                br.Erase();
+                OperationResult<int> result = LightningProtectorDelete.Delete(tr, db, number);
+
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
+
                 tr.Commit();
             }
 

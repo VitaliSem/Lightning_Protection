@@ -111,7 +111,7 @@ public class LightningProtectorsPageViewModelTests
         _repository.SetEntries(Entry(1));
         var page = CreateLoaded();
         page.SelectedItem = page.Items[0];
-        page.DeleteCommand.Execute(null);
+        page.ToggleActiveCommand.Execute(null);
         string message = page.StatusMessage;
 
         page.Refresh();
@@ -332,5 +332,104 @@ public class LightningProtectorsPageViewModelTests
         Assert.False(page.SelectedItem?.IsActive);
         Assert.Equal("2 total · 1 active", page.Summary);
         Assert.Equal("Lightning protector #2 updated.", page.StatusMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Delete
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void DeleteCommand_CannotExecuteWithoutSelection()
+    {
+        _repository.SetEntries(Entry(1));
+        var page = CreateLoaded();
+
+        Assert.False(page.DeleteCommand.CanExecute(null));
+
+        page.SelectedItem = page.Items[0];
+
+        Assert.True(page.DeleteCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void DeleteCommand_AsksToConfirmForSelectedProtector()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.DeleteCommand.Execute(null);
+
+        var confirmation = Assert.Single(_dialogs.DeleteConfirmations);
+        Assert.Equal(2, confirmation.Number);
+        Assert.Equal("Delete lightning protector #2 MP-2?", confirmation.Message);
+    }
+
+    [Fact]
+    public void DeleteCommand_Cancelled_DeletesNothingAndKeepsStatus()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.DeleteCommand.Execute(null);
+
+        Assert.Empty(_repository.Deleted);
+        Assert.Equal([1, 2], page.Items.Select(i => i.Number));
+        Assert.Equal(2, page.SelectedItem?.Number);
+        Assert.False(page.HasStatus);
+    }
+
+    [Fact]
+    public void DeleteCommand_Confirmed_DeletesOnlySelectedProtectorAndReports()
+    {
+        _repository.SetEntries(Entry(1), Entry(2), Entry(3));
+        _dialogs.OnConfirmDelete = _ => true;
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.DeleteCommand.Execute(null);
+
+        Assert.Equal(2, Assert.Single(_repository.Deleted));
+        Assert.Equal([1, 3], page.Items.Select(i => i.Number));
+        Assert.Null(page.SelectedItem);
+        Assert.Equal("2 total · 2 active", page.Summary);
+        Assert.Equal("Lightning protector #2 deleted.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void DeleteCommand_Failure_ShowsMessageAndReloads()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        _dialogs.OnConfirmDelete = _ =>
+        {
+            // The protector was removed in the drawing while the window was open
+            _repository.SetEntries(Entry(1));
+            return true;
+        };
+        _repository.DeleteResult = OperationResult<int>.Fail("Lightning protector #2 not found.");
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.DeleteCommand.Execute(null);
+
+        Assert.Equal([1], page.Items.Select(i => i.Number));
+        Assert.Equal("Lightning protector #2 not found.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void DeleteCommand_ConfirmedButReloadFails_ShowsLoadError()
+    {
+        _repository.SetEntries(Entry(1));
+        _dialogs.OnConfirmDelete = _ => true;
+        _repository.DeleteResult = OperationResult<int>.Ok(1);
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+        _repository.GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Fail("Read failed.");
+
+        page.DeleteCommand.Execute(null);
+
+        Assert.Empty(page.Items);
+        Assert.Equal("Read failed.", page.StatusMessage);
     }
 }
