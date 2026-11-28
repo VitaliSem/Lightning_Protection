@@ -120,16 +120,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            using (doc.LockDocument())
-            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
-            {
-                OperationResult<LightningProtectorBlockData> result = LightningProtectorInsert.Insert(tr, doc.Database, dto);
-
-                if (result.IsSuccess)
-                    tr.Commit();
-
-                return result;
-            }
+            return ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, dto));
         }
         catch (AcException ex)
         {
@@ -152,16 +143,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            using (doc.LockDocument())
-            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
-            {
-                OperationResult<LightningProtectorBlockData> result = LightningProtectorUpdate.Update(tr, doc.Database, number, dto);
-
-                if (result.IsSuccess)
-                    tr.Commit();
-
-                return result;
-            }
+            return ChangeDrawing(doc, tr => LightningProtectorUpdate.Update(tr, doc.Database, number, dto));
         }
         catch (AcException ex)
         {
@@ -184,16 +166,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            using (doc.LockDocument())
-            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
-            {
-                OperationResult<int> result = LightningProtectorDelete.Delete(tr, doc.Database, number);
-
-                if (result.IsSuccess)
-                    tr.Commit();
-
-                return result;
-            }
+            return ChangeDrawing(doc, tr => LightningProtectorDelete.Delete(tr, doc.Database, number));
         }
         catch (AcException ex)
         {
@@ -204,6 +177,35 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         {
             return OperationResult<int>.Fail(
                 "Error while deleting the lightning protector: " + ex.Message, ex);
+        }
+    }
+
+    /// <summary>
+    /// Applies a change to the drawing in one transaction under the document lock, committing it on success.
+    /// The window is modeless, so AutoCAD does not redraw on its own: a committed change is flushed to the screen.
+    /// </summary>
+    private static OperationResult<T> ChangeDrawing<T>(Document doc, Func<Transaction, OperationResult<T>> change)
+    {
+        using (doc.LockDocument())
+        {
+            OperationResult<T> result;
+
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                result = change(tr);
+
+                if (result.IsSuccess)
+                    tr.Commit();
+            }
+
+            if (result.IsSuccess)
+            {
+                doc.TransactionManager.QueueForGraphicsFlush();
+                doc.TransactionManager.FlushGraphics();
+                doc.Editor.UpdateScreen();
+            }
+
+            return result;
         }
     }
 
