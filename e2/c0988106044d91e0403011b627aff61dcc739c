@@ -1,0 +1,39 @@
+CLAUDE.md
+  s_365754e27ebd9c::t_e07b8c87889641 96
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_365754e27ebd9c::t_c34c43f8260658 27-29
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_365754e27ebd9c::t_0797d3edf14e92 33,42,49
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_365754e27ebd9c::t_4394f4377c5c85 179
+src/Lightning_Protection/LP.Plugin/Drawing/AcadLightningProtectorRepository.cs
+  s_365754e27ebd9c::t_1c6b9156102a80 183-205
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectorToggleActive.cs
+  s_365754e27ebd9c::t_b09dfd00951208 1-38
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_365754e27ebd9c::t_fcb7ebe94be47f 71-82
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_365754e27ebd9c::t_a129ea6fdc0b6f 30-33,95-116
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_365754e27ebd9c::t_170edfb450ddd9 118,434-523
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_365754e27ebd9c::t_debe7f6dd978d4 50,81-85
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectorsPageViewModel.cs
+  s_365754e27ebd9c::t_a47382a28d534e 18-19,36,166-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e2c0988106044d91e0403011b627aff61dcc739c",
+  "prompts": {},
+  "sessions": {
+    "s_365754e27ebd9c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2be93bc8-629e-4935-894d-a94011437cb8",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
