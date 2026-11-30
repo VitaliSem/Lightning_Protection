@@ -1,8 +1,10 @@
 using System.Globalization;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
 using LP.Core.Constants;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
+using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Models.LightningProtectors.SingleRod;
 using LP.Core.Services;
@@ -17,7 +19,7 @@ namespace LP.Plugin.Drawing.ProtectionAreas;
 public static class SingleRodProtectionAreaBuild
 {
     /// <summary>
-    /// Calculates the protection area of the protector with the given number by the chosen method and draws it in
+    /// Calculates the protection area of the protector with the given number by the chosen method and draws it with its label in
     /// model space on the protection area layer, first removing the protector's previous areas when asked.
     /// Returns the protection radius in metres; the message carries a warning when the drawing has no units.
     /// The caller commits the transaction on success.
@@ -88,7 +90,22 @@ public static class SingleRodProtectionAreaBuild
         var modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
         TypedValue[] xdata = ProtectionAreaXData.Create(reference.Id.Handle.ToString(), dto);
 
-        foreach (Entity entity in entities.Result)
+        ProtectionPoint circle = area.Result.Points[0];
+        var radius = circle.Radius ?? 0;
+
+        MText label = ProtectionAreaLabel.ToMText(
+            new Point3d(circle.Point.X, circle.Point.Y, circle.Point.Z),
+            radius * metersToUnits,
+            new ProtectionAreaLabelDto
+            {
+                MethodName = CalculationMethodOption.All.First(o => o.Method == dto.Method).Name,
+                ProtectorName = string.IsNullOrWhiteSpace(data.Result.Name) ? "#" + dto.Number : data.Result.Name,
+                Reliability = dto.Reliability,
+                HxM = dto.HxM,
+                RxM = radius,
+            });
+
+        foreach (Entity entity in entities.Result.Append(label))
         {
             entity.SetDatabaseDefaults(db);
             entity.LayerId = layerId;
@@ -100,7 +117,7 @@ public static class SingleRodProtectionAreaBuild
             XDataHelper.SetValues(entity, AcadConstants.ProtectionAreaAppName, xdata);
         }
 
-        double radius = area.Result.Points[0].Radius ?? 0;
+        ProtectionAreaLabel.MakeAnnotative(db, label);
 
         return OperationResult<double>.Ok(radius, isUnitless
             ? "The drawing has no insertion units (INSUNITS = 0); the area is drawn in metres."

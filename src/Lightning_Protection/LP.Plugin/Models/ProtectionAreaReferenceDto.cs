@@ -9,4 +9,5 @@ public class ProtectionAreaReferenceDto
     public double HxM { get; set; }
     public string Reliability { get; set; } = string.Empty;
     public string Method { get; set; } = string.Empty;
+    public bool IsLabel { get; set; }
 }
