@@ -10,7 +10,6 @@ public static class LightningProtectorPrompts
     public const string InsertionPoint = "\nInsertion point: ";
     public const string BaseHeight = "\nBase height, m <none>: ";
     public const string Number = "\nLightning protector number: ";
-    public const string IsActive = "\nIs active: ";
 
     public const string Inserted = "\nLightning protector #{0} inserted.";
     public const string Updated ="\nLightning protector #{0} updated.";
@@ -93,10 +92,13 @@ public static class LightningProtectorPrompts
 
     private static string ToTypeKeyword(string typeName) => typeName.Replace(" ", "_");
 
-    public static string ConfirmDelete(int number, string name) =>
+    public static KeywordPromptDto ConfirmDelete(int number, string name) => CommonPrompts.YesNoPrompt(
         string.IsNullOrWhiteSpace(name)
-            ? $"\nDelete lightning protector #{number}? "
-            : $"\nDelete lightning protector #{number} ({name})? ";
+            ? $"\nDelete lightning protector #{number}?"
+            : $"\nDelete lightning protector #{number} ({name})?",
+        defaultValue: false);
+
+    public static KeywordPromptDto IsActive(bool current) => CommonPrompts.YesNoPrompt("\nIs active", current);
 
     private static TextPromptDto EditText(TextPromptDto source, string label, string current) => new()
     {

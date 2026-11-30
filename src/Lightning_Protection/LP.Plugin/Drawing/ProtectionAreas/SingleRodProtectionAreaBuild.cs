@@ -16,11 +16,9 @@ namespace LP.Plugin.Drawing.ProtectionAreas;
 /// <summary>Builds the protection area of a single-rod lightning protector; shared by the command and, later, the UI window.</summary>
 public static class SingleRodProtectionAreaBuild
 {
-    private const double HxTolerance = 1e-6;
-
     /// <summary>
     /// Calculates the protection area of the protector with the given number by the chosen method and draws it in
-    /// model space on the protection area layer, replacing the area previously built for the same protector and hx.
+    /// model space on the protection area layer, first removing the protector's previous areas when asked.
     /// Returns the protection radius in metres; the message carries a warning when the drawing has no units.
     /// The caller commits the transaction on success.
     /// </summary>
@@ -81,19 +79,14 @@ public static class SingleRodProtectionAreaBuild
 
         XDataHelper.EnsureRegApp(tr, db, AcadConstants.ProtectionAreaAppName);
 
+        if (dto.RemoveExisting)
+        {
+            foreach (ProtectionAreaReferenceDto existing in ProtectionAreaFinder.FindByProtector(tr, db, reference.Id))
+                tr.GetObject(existing.Id, OpenMode.ForWrite).Erase();
+        }
+
         var modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
-        string handle = reference.Id.Handle.ToString();
-
-        EraseExisting(tr, modelSpace, handle, dto.HxM);
-
-        TypedValue[] xdata =
-        [
-            new((int)DxfCode.ExtendedDataHandle, handle),
-            new((int)DxfCode.ExtendedDataInteger32, dto.Number),
-            new((int)DxfCode.ExtendedDataReal, dto.HxM),
-            new((int)DxfCode.ExtendedDataAsciiString, dto.Reliability.ToString()),
-            new((int)DxfCode.ExtendedDataAsciiString, dto.Method.ToString()),
-        ];
+        TypedValue[] xdata = ProtectionAreaXData.Create(reference.Id.Handle.ToString(), dto);
 
         foreach (Entity entity in entities.Result)
         {
@@ -112,27 +105,5 @@ public static class SingleRodProtectionAreaBuild
         return OperationResult<double>.Ok(radius, isUnitless
             ? "The drawing has no insertion units (INSUNITS = 0); the area is drawn in metres."
             : null);
-    }
-
-    private static void EraseExisting(Transaction tr, BlockTableRecord modelSpace, string handle, double hx)
-    {
-        foreach (ObjectId id in modelSpace)
-        {
-            var entity = (Entity)tr.GetObject(id, OpenMode.ForRead);
-
-            if (!string.Equals(entity.Layer, LayerConstants.ProtectionAreas, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            TypedValue[]? values = XDataHelper.GetValues(entity, AcadConstants.ProtectionAreaAppName);
-
-            if (values is not { Length: >= 3 }
-                || values[0].Value as string != handle
-                || values[2].Value is not double storedHx
-                || Math.Abs(storedHx - hx) >= HxTolerance)
-                continue;
-
-            entity.UpgradeOpen();
-            entity.Erase();
-        }
     }
 }
