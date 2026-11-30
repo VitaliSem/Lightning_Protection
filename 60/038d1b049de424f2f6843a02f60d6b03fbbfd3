@@ -1,0 +1,29 @@
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_219819bfd74493::t_5e334321b33e69 24,46
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_219819bfd74493::t_03ca490fe6d986 66,69,71,101-102
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/ProtectionAreaFinder.cs
+  s_219819bfd74493::t_cfc43ff9becad8 7
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreaLabelDto.cs
+  s_219819bfd74493::t_e1d93778793423 1-12
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/ProtectionAreaXData.cs
+  s_219819bfd74493::t_cfe92ed56ccf71 44
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreaReferenceDto.cs
+  s_219819bfd74493::t_e5e371b6b1b1d1 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "60038d1b049de424f2f6843a02f60d6b03fbbfd3",
+  "prompts": {},
+  "sessions": {
+    "s_219819bfd74493": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "463be18b-6d8c-4ae8-9928-baa7b53d9a11",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
