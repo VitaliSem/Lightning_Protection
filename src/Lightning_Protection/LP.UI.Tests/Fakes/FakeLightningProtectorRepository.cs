@@ -27,6 +27,10 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
     public List<int> Deleted { get; } = [];
 
+    public OperationResult<bool>? ToggleActiveResult { get; set; }
+
+    public List<int> Toggled { get; } = [];
+
     public OperationResult<Point3D> PickResult { get; set; } = OperationResult<Point3D>.Fail("No position was picked.");
 
     public int PickCount { get; private set; }
@@ -86,6 +90,28 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
         return OperationResult<int>.Ok(number);
+    }
+
+    public OperationResult<bool> ToggleActive(int number)
+    {
+        Toggled.Add(number);
+
+        if (ToggleActiveResult is not null)
+            return ToggleActiveResult;
+
+        List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
+        var index = entries.FindIndex(e => e.Data.Number == number);
+
+        if (index < 0)
+            return OperationResult<bool>.Fail($"Lightning protector #{number} not found.");
+
+        LightningProtectorBlockData old = entries[index].Data;
+        var data = new LightningProtectorBlockData(
+            number, old.Name, old.Type, old.HeightM, !old.IsActive, old.BaseHeightM, old.Description, old.Title);
+        entries[index] = new LightningProtectorListEntry(data, entries[index].Position, entries[index].LayoutName);
+        GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
+
+        return OperationResult<bool>.Ok(data.IsActive);
     }
 
     public OperationResult<Point3D> PickPosition()

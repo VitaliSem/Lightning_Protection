@@ -176,28 +176,13 @@ public class LightningProtectorCommands
 
             using Transaction tr = db.TransactionManager.StartTransaction();
 
-            OperationResult<LightningProtectorReferenceDto> found = LightningProtectorFinder.FindByNumber(tr, db, number);
-
-            if (!found.IsSuccess)
-            {
-                ed.WriteMessage("\n" + found.Message);
-                return;
-            }
-
-            OperationResult<bool> toggled = LightningProtectorBlockService.ToggleActive(found.Result.AttributeValues);
+            OperationResult<bool> toggled = LightningProtectorToggleActive.Toggle(tr, db, number);
 
             if (!toggled.IsSuccess)
             {
                 ed.WriteMessage("\n" + toggled.Message);
                 return;
             }
-
-            var br = (BlockReference)tr.GetObject(found.Result.Id, OpenMode.ForRead);
-
-            BlockAttributeHelper.SetAttributeValues(tr, br, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                { LightningProtectorAttributes.IsActive, LightningProtectorBlockService.FormatIsActive(toggled.Result) },
-            });
 
             tr.Commit();
             ed.WriteMessage(string.Format(toggled.Result ? LightningProtectorPrompts.Activated : LightningProtectorPrompts.Deactivated, number));

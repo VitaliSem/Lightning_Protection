@@ -68,6 +68,18 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
         return OperationResult<int>.Ok(number);
     }
 
+    public OperationResult<bool> ToggleActive(int number)
+    {
+        LightningProtectorListEntry? entry = _entries.Find(e => e.Data.Number == number);
+
+        if (entry is null)
+            return OperationResult<bool>.Fail($"Lightning protector #{number} not found.");
+
+        entry.Data.IsActive = !entry.Data.IsActive;
+
+        return OperationResult<bool>.Ok(entry.Data.IsActive);
+    }
+
     public OperationResult<Point3D> PickPosition() =>
         OperationResult<Point3D>.Fail("Not connected to a drawing: enter X and Y instead of picking the position.");
 

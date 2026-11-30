@@ -47,7 +47,7 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 - Columns: Status, No., Name, Title (the description is its tooltip), Type, h, Base, X; Y and the go-to-drawing button. Coordinates show up to 3 decimals (`LightningProtectorItemViewModel.FormatCoordinate`, also used for X / Y in the protector dialog). The type is also its tooltip (always, when set), so a long type cut off with an ellipsis can be read in full. Optional values that are not set show as empty cells. For a protector in paper space, X; Y are paper-space coordinates and an info icon says so (with the layout name).
 - The go-to-drawing button (`FocusCommand`, takes the row) selects the row and calls `ILightningProtectorRepository.Focus`; the outcome is shown in the strip under the grid.
 - The window is 960 px wide so all columns fit without horizontal scrolling; the grid scrolls vertically with a fixed header.
-- Toolbar: Add, then Edit, Delete and the active/inactive switch acting on the selected row. **Add** and **Edit** open the protector dialog, **Delete** the delete confirmation (both below); the switch is a stub that reports "not available yet" in the strip under the grid — a follow-up task.
+- Toolbar: Add, then Edit, Delete and the active/inactive switch acting on the selected row. **Add** and **Edit** open the protector dialog, **Delete** the delete confirmation, the switch toggles the active status (all below).
 
 ## Protector dialog (add and edit)
 
@@ -77,6 +77,11 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 - **Delete** (selected row) opens `Views/DeleteConfirmationDialog` (modal, owned by the main window) with `ViewModels/DeleteConfirmationViewModel`, through `IDialogService.ConfirmDelete`. It names the protector ("Delete lightning protector #N Name?"), says that only this block is removed, and has **Cancel** (default focus, Esc) and a red **Delete** (`BtnDanger`).
 - The dialog only confirms and never deletes itself. Cancel, Esc or the close button change nothing (the strip is kept).
 - On confirmation the page calls `ILightningProtectorRepository.Delete` with the protector's number, then reloads the list either way (it may be out of date, e.g. the block was erased in the drawing meanwhile) and reports "Lightning protector #N deleted." or the failure message in the strip; a failed reload shows its own message instead.
+
+## Active switch
+
+- The toolbar switch (`ToggleActiveCommand`, `BtnToggleActive`) shows the selected protector's status (`IsSelectedActive`, `ToggleText`) and, on click, calls `ILightningProtectorRepository.ToggleActive` with its number right away — no confirmation. The new status is the opposite of the *stored* one (not of the grid's), so a stale row cannot write the wrong value.
+- The page then reloads the list either way (selection kept by number), so the grid, the summary and the switch show the saved status, and reports "Lightning protector #N is now active/inactive." or the failure message in the strip; a failed reload shows its own message instead.
 
 ## Tests
 

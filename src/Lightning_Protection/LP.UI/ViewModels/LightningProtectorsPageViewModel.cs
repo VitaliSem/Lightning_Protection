@@ -12,10 +12,11 @@ namespace LP.UI.ViewModels;
 
 public class LightningProtectorsPageViewModel : PageViewModel
 {
-    private const string NotAvailableMessage = "{0} lightning protectors from this window is not available yet.";
     private const string InsertedMessage = "Lightning protector #{0} added to the drawing.";
     private const string UpdatedMessage = "Lightning protector #{0} updated.";
     private const string DeletedMessage = "Lightning protector #{0} deleted.";
+    private const string ActivatedMessage = "Lightning protector #{0} is now active.";
+    private const string DeactivatedMessage = "Lightning protector #{0} is now inactive.";
 
     private readonly ILightningProtectorRepository _repository;
     private readonly IDialogService _dialogService;
@@ -32,9 +33,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         AddCommand = new RelayCommand(Add);
         EditCommand = new RelayCommand(Edit, () => SelectedItem is not null);
         DeleteCommand = new RelayCommand(Delete, () => SelectedItem is not null);
-
-        // Switching the status from the list comes in a follow-up task.
-        ToggleActiveCommand = new RelayCommand(() => ReportNotAvailable("Switching the status of"), () => SelectedItem is not null);
+        ToggleActiveCommand = new RelayCommand(ToggleActive, () => SelectedItem is not null);
         FocusCommand = new RelayCommand<LightningProtectorItemViewModel>(Focus);
     }
 
@@ -164,6 +163,23 @@ public class LightningProtectorsPageViewModel : PageViewModel
                 : deleted.Message ?? "", isLoadError: false);
     }
 
+    private void ToggleActive()
+    {
+        if (SelectedItem is null)
+            return;
+
+        int number = SelectedItem.Number;
+
+        OperationResult<bool> toggled = _repository.ToggleActive(number);
+
+        Refresh();
+
+        if (!_isStatusLoadError)
+            SetStatus(toggled.IsSuccess
+                ? string.Format(CultureInfo.InvariantCulture, toggled.Result ? ActivatedMessage : DeactivatedMessage, number)
+                : toggled.Message ?? "", isLoadError: false);
+    }
+
     private void ReloadAndReport(int number, string message)
     {
         Refresh();
@@ -181,9 +197,6 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         SetStatus(focused.Message ?? "", isLoadError: false);
     }
-
-    private void ReportNotAvailable(string action) =>
-        SetStatus(string.Format(CultureInfo.InvariantCulture, NotAvailableMessage, action), isLoadError: false);
 
     private void SetStatus(string message, bool isLoadError)
     {
