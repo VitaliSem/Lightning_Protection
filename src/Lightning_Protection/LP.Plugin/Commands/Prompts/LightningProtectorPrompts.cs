@@ -3,7 +3,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Commands;
+namespace LP.Plugin.Commands.Prompts;
 
 public static class LightningProtectorPrompts
 {
@@ -45,7 +45,7 @@ public static class LightningProtectorPrompts
     public static readonly IReadOnlyList<string> TypeKeywords =
         LightningProtectorTypeOption.All.Select(t => ToTypeKeyword(t.Name)).ToList();
 
-    public static readonly string TypeChoice = "\nType [" + string.Join("/", TypeKeywords) + "] <none>: ";
+    public static readonly KeywordPromptDto TypeChoice = CommonPrompts.KeywordPrompt("\nType", TypeKeywords);
 
     public static readonly NumberPromptDto Height = new()
     {

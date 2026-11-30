@@ -14,7 +14,6 @@ namespace LP.Core.Services
     public static class LightningProtectorBlockService
     {
         public const string BlockName = "B_LP_Lightning_Protector";
-        public const string LayerName = "L_LP_Lightning_Protectors";
 
         public const double MaxProtectorHeight = 150;
 
@@ -197,6 +196,14 @@ namespace LP.Core.Services
         }
 
         public static string FormatIsActive(bool isActive) => isActive ? "true" : "false";
+
+        public static double GetProtectorHeight(LightningProtectorBlockData data)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            return data.HeightM + (data.BaseHeightM ?? 0);
+        }
 
         private static string Validate(LightningProtectorBlockData data)
         {

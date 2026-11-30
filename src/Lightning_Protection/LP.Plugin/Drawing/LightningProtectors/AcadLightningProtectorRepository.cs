@@ -6,14 +6,14 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.Plugin.Acad;
-using LP.Plugin.Commands;
+using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Models;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using AcException = Autodesk.AutoCAD.Runtime.Exception;
 // SetFocusToDwgView lives in AcMgd, referenced through the AutoCAD.NET package
 using AcUtils = Autodesk.AutoCAD.Internal.Utils;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>
 /// Lightning protectors of the active drawing for the UI window.

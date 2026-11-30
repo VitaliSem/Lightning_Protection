@@ -594,4 +594,15 @@ public class LightningProtectorBlockServiceTests
         Assert.DoesNotContain(LightningProtectorAttributes.Number, LightningProtectorAttributes.EditableTags);
         Assert.Contains(LightningProtectorAttributes.Type, LightningProtectorAttributes.EditableTags);
     }
+
+    [Theory]
+    [InlineData(30.0, null, 30.0)]
+    [InlineData(12.5, 7.5, 20.0)]
+    [InlineData(12.0, -2.0, 10.0)]
+    public void GetProtectorHeight_AddsOptionalBaseHeight(double heightM, double? baseHeightM, double expected)
+    {
+        var data = new LightningProtectorBlockData(1, "", "", heightM, true, baseHeightM);
+
+        Assert.Equal(expected, LightningProtectorBlockService.GetProtectorHeight(data), 9);
+    }
 }

@@ -11,6 +11,11 @@ public static class CommandNames
         public const string Focus = "lightning_protector_focus";
     }
 
+    public static class ProtectionArea
+    {
+        public const string SingleRod = "lightning_protection_area_single_rod";
+    }
+
     public static class UserInterface
     {
         public const string Show = "lightning_protection_ui";

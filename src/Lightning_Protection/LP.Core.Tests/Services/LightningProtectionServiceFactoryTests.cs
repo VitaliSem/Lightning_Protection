@@ -1,0 +1,38 @@
+using LP.Core.Enums;
+using LP.Core.Models.Calculation;
+using LP.Core.Services;
+
+namespace LP.Core.Tests.Services;
+
+public class LightningProtectionServiceFactoryTests
+{
+    [Fact]
+    public void Create_SN_4_04_03_ReturnsService()
+    {
+        var result = LightningProtectionServiceFactory.Create(CalculationMethod.SN_4_04_03);
+
+        Assert.True(result.IsSuccess);
+        Assert.IsType<LP.Core.Services.SN_4_04_03.LightningProtectionService>(result.Result);
+    }
+
+    [Fact]
+    public void Create_UnknownMethod_ReturnsFail()
+    {
+        var result = LightningProtectionServiceFactory.Create((CalculationMethod)999);
+
+        Assert.False(result.IsSuccess);
+        Assert.NotNull(result.Message);
+    }
+
+    [Fact]
+    public void CalculationMethodOption_All_EveryMethodIsSupportedByFactory()
+    {
+        Assert.NotEmpty(CalculationMethodOption.All);
+
+        foreach (var option in CalculationMethodOption.All)
+        {
+            Assert.True(LightningProtectionServiceFactory.Create(option.Method).IsSuccess);
+            Assert.NotEmpty(option.Reliabilities);
+        }
+    }
+}

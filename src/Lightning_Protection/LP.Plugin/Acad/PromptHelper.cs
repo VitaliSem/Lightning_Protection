@@ -156,27 +156,36 @@ public static class PromptHelper
         return res.Status is PromptStatus.OK or PromptStatus.None;
     }
 
-    /// <summary>Prompts for one of the keywords, which the message lists itself; an empty input chooses none.</summary>
-    public static bool TryGetOptionalKeyword(Editor ed, string message, IEnumerable<string> keywords, out string? keyword)
+    /// <summary>
+    /// Prompts for one of the keywords, which the message lists itself; an empty input chooses the default keyword,
+    /// or none when the prompt has no default.
+    /// </summary>
+    public static bool TryGetKeyword(Editor ed, KeywordPromptDto prompt, out string? keyword)
     {
-        var pko = new PromptKeywordOptions(message) { AllowNone = true, AppendKeywordsToMessage = false };
+        var pko = new PromptKeywordOptions(prompt.Message) { AllowNone = true, AppendKeywordsToMessage = false };
 
-        foreach (string kw in keywords)
+        foreach (string kw in prompt.Keywords)
             pko.Keywords.Add(kw);
 
+        if (prompt.DefaultKeyword is not null)
+            pko.Keywords.Default = prompt.DefaultKeyword;
+
         PromptResult res = ed.GetKeywords(pko);
-        keyword = res.Status == PromptStatus.OK && !string.IsNullOrEmpty(res.StringResult) ? res.StringResult : null;
+        keyword = res.Status == PromptStatus.OK && !string.IsNullOrEmpty(res.StringResult) ? res.StringResult : prompt.DefaultKeyword;
 
         return res.Status is PromptStatus.OK or PromptStatus.None;
     }
 
-    /// <summary>Prompts for a required positive number, repeating the prompt until the value is within the limit.</summary>
-    public static bool TryGetPositiveDouble(Editor ed, NumberPromptDto prompt, out double value)
+    /// <summary>
+    /// Prompts for a required positive number, or zero when the prompt allows it,
+    /// repeating the prompt until the value is within the limit.
+    /// </summary>
+    public static bool TryGetDouble(Editor ed, NumberPromptDto prompt, out double value)
     {
         var pdo = new PromptDoubleOptions(prompt.Message)
         {
             AllowNone = false,
-            AllowZero = false,
+            AllowZero = prompt.AllowZero,
             AllowNegative = false,
         };
 

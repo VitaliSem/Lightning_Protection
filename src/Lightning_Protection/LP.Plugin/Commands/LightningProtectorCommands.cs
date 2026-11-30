@@ -8,8 +8,9 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.Plugin.Acad;
+using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
-using LP.Plugin.Drawing;
+using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Models;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -37,8 +38,8 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetPoint(ed, LightningProtectorPrompts.InsertionPoint, out Point3d position)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Name, out string name)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Title, out string title)) return;
-            if (!PromptHelper.TryGetOptionalKeyword(ed, LightningProtectorPrompts.TypeChoice, LightningProtectorPrompts.TypeKeywords, out string? typeKeyword)) return;
-            if (!PromptHelper.TryGetPositiveDouble(ed, LightningProtectorPrompts.Height, out double height)) return;
+            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.TypeChoice, out string? typeKeyword)) return;
+            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.Height, out double height)) return;
             if (!PromptHelper.TryGetOptionalDouble(ed, LightningProtectorPrompts.BaseHeight, out double? baseHeight)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Description, out string description)) return;
 
@@ -119,7 +120,7 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditName(data.Name), out string name)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditTitle(data.Title), out string title)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditType(data.Type), out string type)) return;
-            if (!PromptHelper.TryGetPositiveDouble(ed, LightningProtectorPrompts.EditHeight(data.HeightM), out double height)) return;
+            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.EditHeight(data.HeightM), out double height)) return;
             if (!PromptHelper.TryGetClearableDouble(ed, LightningProtectorPrompts.EditBaseHeight(data.BaseHeightM), out double? baseHeight)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditDescription(data.Description), out string description)) return;
             if (!PromptHelper.TryGetYesNo(ed, LightningProtectorPrompts.IsActive, ref isActive)) return;

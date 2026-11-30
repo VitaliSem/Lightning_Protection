@@ -5,7 +5,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>Switches the active status of a lightning protector block; shared by the toggle command and the UI window.</summary>
 public static class LightningProtectorToggleActive

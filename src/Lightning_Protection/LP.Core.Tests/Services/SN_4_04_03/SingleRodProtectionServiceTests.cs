@@ -226,4 +226,25 @@ public class SingleRodProtectionServiceTests
         Assert.True(resultLow.IsSuccess && resultHigh.IsSuccess);
         Assert.True(resultLow.Result.Radius > resultHigh.Result.Radius);
     }
+
+    // -------------------------------------------------------------------------
+    // Table 10.1 range boundaries (values worked out by hand from the table)
+    // -------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(LightningProtectionReliability.P0_900, 30, 25.5, 36.0)]
+    [InlineData(LightningProtectionReliability.P0_900, 100, 85.0, 120.0)]
+    [InlineData(LightningProtectionReliability.P0_900, 150, 127.5, 172.5)]
+    [InlineData(LightningProtectionReliability.P0_990, 30, 24.0, 24.0)]
+    [InlineData(LightningProtectionReliability.P0_990, 100, 80.0, 69.99)]
+    [InlineData(LightningProtectionReliability.P0_990, 150, 112.5, 105.0)]
+    [InlineData(LightningProtectionReliability.P0_999, 30, 21.0, 18.0)]
+    [InlineData(LightningProtectionReliability.P0_999, 100, 65.002, 49.99)]
+    [InlineData(LightningProtectionReliability.P0_999, 150, 90.0, 60.0)]
+    public void ConeParameters_RangeBoundaries_MatchTable10_1(
+        LightningProtectionReliability reliability, double h, double expectedH0, double expectedR0)
+    {
+        Assert.Equal(expectedH0, SingleRodProtectionService.CalculateConeHeight(h, reliability), precision: 6);
+        Assert.Equal(expectedR0, SingleRodProtectionService.CalculateConeBaseRadius(h, reliability), precision: 6);
+    }
 }

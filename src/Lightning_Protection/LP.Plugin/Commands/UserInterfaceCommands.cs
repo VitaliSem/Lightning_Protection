@@ -1,7 +1,7 @@
 using System.Windows;
 using Autodesk.AutoCAD.Runtime;
 using LP.Plugin.Constants;
-using LP.Plugin.Drawing;
+using LP.Plugin.Drawing.LightningProtectors;
 using LP.UI;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 // ShowModelessWindow lives in the full Application (AcMgd), referenced through the AutoCAD.NET package

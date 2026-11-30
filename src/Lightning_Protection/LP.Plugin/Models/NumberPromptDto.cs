@@ -7,4 +7,5 @@ public class NumberPromptDto
     public string FieldName { get; set; } = string.Empty;
     public string Unit { get; set; } = string.Empty;
     public double? DefaultValue { get; set; }
+    public bool AllowZero { get; set; }
 }
