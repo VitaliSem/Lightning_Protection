@@ -93,11 +93,11 @@ public static class SingleRodProtectionAreaBuild
         ProtectionPoint circle = area.Result.Points[0];
         var radius = circle.Radius ?? 0;
 
-        MText label = ProtectionAreaLabel.ToMText(
-            new Point3d(circle.Point.X, circle.Point.Y, circle.Point.Z),
-            radius * metersToUnits,
+        MText label = ProtectionAreaLabel.ToMText(db,
             new ProtectionAreaLabelDto
             {
+                CircleCenter = new Point3d(circle.Point.X, circle.Point.Y, circle.Point.Z),
+                CircleRadius = radius * metersToUnits,
                 MethodName = CalculationMethodOption.All.First(o => o.Method == dto.Method).Name,
                 ProtectorName = string.IsNullOrWhiteSpace(data.Result.Name) ? "#" + dto.Number : data.Result.Name,
                 Reliability = dto.Reliability,
