@@ -1,0 +1,47 @@
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_219819bfd74493::t_c06c0627c1a80b 24-25,45-46
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_160c90e51fc403::t_8189b2b599583a 11,37,42-43,47-48,50,52,54-60,62,66-95,100-102
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/ProtectionAreaFinder.cs
+  s_219819bfd74493::t_eca3cc3c62a7c6 1-31
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/ProtectionAreaXData.cs
+  s_219819bfd74493::t_59f30e31533f19 1-46
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreaReferenceDto.cs
+  s_219819bfd74493::t_aeb532b9f64e63 1-12
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_219819bfd74493::t_3e3de569d8d915 39-44,119-127,233-234
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/CommonPrompts.cs
+  s_219819bfd74493::t_b0e08daf2b9748 7-14
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/LightningProtectorPrompts.cs
+  s_219819bfd74493::t_a962eee26b74f0 95,97-101
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_219819bfd74493::t_b57aea716dc849 16-17,44-62
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/SingleRodProtectionAreaBuild.cs
+  s_219819bfd74493::t_a53284e8c5c822 21,82-86,88-89
+src/Lightning_Protection/LP.Plugin/Models/SingleRodProtectionAreaDto.cs
+  s_219819bfd74493::t_f8b6356e3dd9a4 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "348ce03c3f50e5afb3acef205c1595ea4522efe8",
+  "prompts": {},
+  "sessions": {
+    "s_160c90e51fc403": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4007f09b-296e-4b40-9704-14a3f18b2dfd",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_219819bfd74493": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "463be18b-6d8c-4ae8-9928-baa7b53d9a11",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
