@@ -63,11 +63,12 @@ public class ProtectionAreaCommands
                 return;
             }
 
+            var areas = existing.Where(a => !a.IsLabel).ToList();
             var removeExisting = false;
 
-            if (existing.Count > 0)
+            if (areas.Count > 0)
             {
-                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemove(number, existing), out var removeKeyword)) return;
+                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemove(number, areas), out var removeKeyword)) return;
 
                 removeExisting = CommonPrompts.IsYes(removeKeyword);
             }
@@ -97,8 +98,8 @@ public class ProtectionAreaCommands
             if (!string.IsNullOrEmpty(result.Message))
                 ed.WriteMessage("\n" + result.Message);
 
-            if (removeExisting && existing.Count > 0)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Removed, existing.Count, number));
+            if (removeExisting && areas.Count > 0)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Removed, areas.Count, number));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuilt(number, hx, result.Result, reliability, method));
         }

@@ -41,6 +41,7 @@ public static class ProtectionAreaXData
             HxM = hx,
             Reliability = values[ReliabilityIndex].Value as string ?? "",
             Method = values[MethodIndex].Value as string ?? "",
+            IsLabel = entity is MText,
         };
     }
 }

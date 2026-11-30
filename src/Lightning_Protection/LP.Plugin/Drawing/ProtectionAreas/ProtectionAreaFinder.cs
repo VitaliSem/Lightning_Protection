@@ -4,7 +4,7 @@ using LP.Plugin.Models;
 
 namespace LP.Plugin.Drawing.ProtectionAreas;
 
-/// <summary>Locates protection area entities in model space by the protector they belong to.</summary>
+/// <summary>Locates protection area entities (areas and their labels) in model space by the protector they belong to.</summary>
 public static class ProtectionAreaFinder
 {
     public static List<ProtectionAreaReferenceDto> FindByProtector(Transaction tr, Database db, ObjectId protectorId)
