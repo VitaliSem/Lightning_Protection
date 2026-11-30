@@ -36,12 +36,12 @@ public class LightningProtectorCommands
         try
         {
             if (!PromptHelper.TryGetPoint(ed, LightningProtectorPrompts.InsertionPoint, out Point3d position)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Name, out string name)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Title, out string title)) return;
-            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.TypeChoice, out string? typeKeyword)) return;
-            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.Height, out double height)) return;
-            if (!PromptHelper.TryGetOptionalDouble(ed, LightningProtectorPrompts.BaseHeight, out double? baseHeight)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Description, out string description)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Name, out var name)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Title, out var title)) return;
+            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.TypeChoice, out var typeKeyword)) return;
+            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.Height, out var height)) return;
+            if (!PromptHelper.TryGetOptionalDouble(ed, LightningProtectorPrompts.BaseHeight, out var baseHeight)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Description, out var description)) return;
 
             using Transaction tr = db.TransactionManager.StartTransaction();
 
@@ -115,15 +115,16 @@ public class LightningProtectorCommands
             }
 
             LightningProtectorBlockData data = current.Result;
-            var isActive = data.IsActive;
 
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditName(data.Name), out string name)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditTitle(data.Title), out string title)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditType(data.Type), out string type)) return;
-            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.EditHeight(data.HeightM), out double height)) return;
-            if (!PromptHelper.TryGetClearableDouble(ed, LightningProtectorPrompts.EditBaseHeight(data.BaseHeightM), out double? baseHeight)) return;
-            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditDescription(data.Description), out string description)) return;
-            if (!PromptHelper.TryGetYesNo(ed, LightningProtectorPrompts.IsActive, ref isActive)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditName(data.Name), out var name)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditTitle(data.Title), out var title)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditType(data.Type), out var type)) return;
+            if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.EditHeight(data.HeightM), out var height)) return;
+            if (!PromptHelper.TryGetClearableDouble(ed, LightningProtectorPrompts.EditBaseHeight(data.BaseHeightM), out var baseHeight)) return;
+            if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.EditDescription(data.Description), out var description)) return;
+            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.IsActive(data.IsActive), out var isActiveKeyword)) return;
+
+            var isActive = CommonPrompts.IsYes(isActiveKeyword);
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -229,9 +230,8 @@ public class LightningProtectorCommands
 
             found.Result.AttributeValues.TryGetValue(LightningProtectorAttributes.Name, out var name);
 
-            var confirmed = false;
-
-            if (!PromptHelper.TryGetYesNo(ed, LightningProtectorPrompts.ConfirmDelete(number, name ?? ""), ref confirmed) || !confirmed)
+            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.ConfirmDelete(number, name ?? ""), out var confirmKeyword)
+                || !CommonPrompts.IsYes(confirmKeyword))
             {
                 ed.WriteMessage(string.Format(LightningProtectorPrompts.DeleteCancelled, number));
                 return;

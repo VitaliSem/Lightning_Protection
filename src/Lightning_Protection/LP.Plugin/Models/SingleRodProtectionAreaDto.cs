@@ -8,4 +8,5 @@ public class SingleRodProtectionAreaDto
     public double HxM { get; set; }
     public LightningProtectionReliability Reliability { get; set; }
     public CalculationMethod Method { get; set; }
+    public bool RemoveExisting { get; set; }
 }

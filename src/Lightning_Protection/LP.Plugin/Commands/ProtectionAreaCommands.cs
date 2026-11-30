@@ -8,6 +8,7 @@ using LP.Core.Models.Calculation;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
+using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Drawing.ProtectionAreas;
 using LP.Plugin.Models;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
@@ -33,36 +34,71 @@ public class ProtectionAreaCommands
 
         try
         {
-            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out string? methodKeyword)) return;
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out var methodKeyword)) return;
 
             CalculationMethodOption method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
 
             if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.Number, out var number)) return;
-            if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out double hx)) return;
-            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out string? reliabilityKeyword)) return;
+            if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
 
             LightningProtectionReliability reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
-            using Transaction tr = db.TransactionManager.StartTransaction();
+            OperationResult<LightningProtectorReferenceDto> found;
+            List<ProtectionAreaReferenceDto> existing = [];
 
-            OperationResult<double> result = SingleRodProtectionAreaBuild.Build(tr, db, new SingleRodProtectionAreaDto
+            using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                Number = number,
-                HxM = hx,
-                Reliability = reliability,
-                Method = method.Method,
-            });
+                found = LightningProtectorFinder.FindByNumber(tr, db, number);
 
-            if (!result.IsSuccess)
+                if (found.IsSuccess)
+                    existing = ProtectionAreaFinder.FindByProtector(tr, db, found.Result.Id);
+
+                tr.Commit();
+            }
+
+            if (!found.IsSuccess)
             {
-                ed.WriteMessage("\n" + result.Message);
+                ed.WriteMessage("\n" + found.Message);
                 return;
             }
 
-            tr.Commit();
+            var removeExisting = false;
+
+            if (existing.Count > 0)
+            {
+                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemove(number, existing), out var removeKeyword)) return;
+
+                removeExisting = CommonPrompts.IsYes(removeKeyword);
+            }
+
+            OperationResult<double> result;
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                result = SingleRodProtectionAreaBuild.Build(tr, db, new SingleRodProtectionAreaDto
+                {
+                    Number = number,
+                    HxM = hx,
+                    Reliability = reliability,
+                    Method = method.Method,
+                    RemoveExisting = removeExisting,
+                });
+
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
+
+                tr.Commit();
+            }
 
             if (!string.IsNullOrEmpty(result.Message))
                 ed.WriteMessage("\n" + result.Message);
+
+            if (removeExisting && existing.Count > 0)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Removed, existing.Count, number));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuilt(number, hx, result.Result, reliability, method));
         }

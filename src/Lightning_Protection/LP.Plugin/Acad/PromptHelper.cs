@@ -19,9 +19,6 @@ public static class PromptHelper
 
     public const string ClearTextInput = ".";
 
-    private const string YesKeyword = "Yes";
-    private const string NoKeyword = "No";
-
     /// <summary>
     /// Prompts for optional text, repeating the prompt until the input is valid.
     /// When the prompt has a default value, an empty input keeps it and the clear input empties it.
@@ -137,23 +134,6 @@ public static class PromptHelper
         value = res.Status == PromptStatus.OK ? res.Value : 0;
 
         return res.Status == PromptStatus.OK;
-    }
-
-    /// <summary>Prompts for a Yes/No choice; the incoming value is the default and an empty input keeps it.</summary>
-    public static bool TryGetYesNo(Editor ed, string message, ref bool value)
-    {
-        var pko = new PromptKeywordOptions(message) { AllowNone = true };
-
-        pko.Keywords.Add(YesKeyword);
-        pko.Keywords.Add(NoKeyword);
-        pko.Keywords.Default = value ? YesKeyword : NoKeyword;
-
-        PromptResult res = ed.GetKeywords(pko);
-
-        if (res.Status == PromptStatus.OK)
-            value = string.Equals(res.StringResult, YesKeyword, StringComparison.OrdinalIgnoreCase);
-
-        return res.Status is PromptStatus.OK or PromptStatus.None;
     }
 
     /// <summary>
