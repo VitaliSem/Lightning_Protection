@@ -24,15 +24,6 @@ public static class ScaleHelper
         return true;
     }
 
-    public static void AddAllScalesToObject(Database db, DBObject obj)
-    {
-        foreach (ObjectContext ctx in GetScaleCollection(db))
-        {
-            if (!obj.HasContext(ctx))
-                obj.AddContext(ctx);
-        }
-    }
-
     public static List<string> GetObjectScales(Database db, DBObject obj)
     {
         var result = new List<string>();
