@@ -5,7 +5,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>
 /// Annotative lightning protector block: a Ø10 circle crossed by two 15-unit lines (X shape) at 1:1,
@@ -24,7 +24,7 @@ public static class LightningProtectorBlock
     {
         LayerHelper.EnsureLayer(tr, db, new LayerDto
         {
-            Name = LightningProtectorBlockService.LayerName,
+            Name = LayerConstants.LightningProtectors,
             ColorIndex = 5,
             Description = "Lightning protectors",
         });
@@ -66,7 +66,7 @@ public static class LightningProtectorBlock
             if (e is not AttributeDefinition)
                 e.SetDatabaseDefaults(db);
 
-            e.Layer = LightningProtectorBlockService.LayerName;
+            e.Layer = LayerConstants.LightningProtectors;
             e.ColorIndex = 256;
         }
 

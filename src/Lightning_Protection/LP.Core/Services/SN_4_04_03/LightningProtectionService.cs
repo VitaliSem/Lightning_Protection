@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LP.Core.Enums;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
@@ -21,6 +22,11 @@ namespace LP.Core.Services.SN_4_04_03
 
             if (!calculationResult.IsSuccess)
                 return OperationResult<ProtectionArea>.Fail(calculationResult.Message, calculationResult.Exception);
+
+            if (calculationResult.Result.Radius <= 0)
+                return OperationResult<ProtectionArea>.Fail(string.Format(CultureInfo.InvariantCulture,
+                    "At hx = {0:0.##} m the protection cone (h0 = {1:0.##} m) gives no protection area.",
+                    hx, SingleRodProtectionService.CalculateConeHeight(protector.Height, reliability)));
 
             return OperationResult<ProtectionArea>.Ok(new ProtectionArea
             {

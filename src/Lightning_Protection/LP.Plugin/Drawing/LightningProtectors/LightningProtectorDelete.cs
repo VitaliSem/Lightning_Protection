@@ -2,7 +2,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using LP.Core.Models.Base;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>Erases a lightning protector block reference; shared by the delete command and the UI window.</summary>
 public static class LightningProtectorDelete

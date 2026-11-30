@@ -12,9 +12,9 @@ Project-specific guidance for `LP.Core`. Cross-project rules (build/test command
 - `Models/` — domain models (see below).
 - `Services/` — calculation and block-data services.
 - `Interfaces/` — service contract and AutoCAD abstractions.
-- `Constants/` — names that must not be hard-coded elsewhere: `LightningProtectorAttributes` (attribute tags, height text prefixes, editable-tag list), `ViewFocusConstants` (fill fraction and minimum view height used when focusing the view).
-- `Helpers/` — generic helpers: `AttributeValueHelper` (`Clean`, `GetValue`, `TryParseNumber`).
-- `Enums/` — e.g. `LightningProtectionReliability`.
+- `Constants/` — names that must not be hard-coded elsewhere: `LightningProtectorAttributes` (attribute tags, height text prefixes, editable-tag list), `ViewFocusConstants` (fill fraction and minimum view height used when focusing the view), `LayerConstants` (drawing layers: `LightningProtectors` = `L_LP_Lightning_Protectors`, `ProtectionAreas` = `L_LP_Lightning_Protection_Areas`).
+- `Helpers/` — generic helpers: `AttributeValueHelper` (`Clean`, `GetValue`, `TryParseNumber`), `ReliabilityHelper` (`ToValue`: 0.900 / 0.990 / 0.999).
+- `Enums/` — `LightningProtectionReliability`, `CalculationMethod` (calculation methodologies; `SN_4_04_03` only so far).
 
 ## Domain Models
 
@@ -36,6 +36,9 @@ Protector models in `Models/LightningProtectors/<Type>/` (namespace `LP.Core.Mod
 - `DoubleWire/DoubleWireLightningProtector` — two SingleWireLightningProtectors (composite)
 - `Block/` — lightning protector block data: `LightningProtectorBlockData`, `LightningProtectorBlockCreateDto`, `LightningProtectorBlockUpdateDto` (input of `LightningProtectorBlockService.Update` and `ILightningProtectorRepository.Update`), `LightningProtectorInsertDto` (create values plus the position, input of `ILightningProtectorRepository.Insert`), `LightningProtectorTypeOption` (name and description of a protector type; `All` is the fixed list of five types, hard-coded until the types come from the database, used by the UI protector dialog and the insert command), `LightningProtectorListEntry` (block data with its insertion point and, for paper space, its layout name; one row of the UI table)
 
+Calculation models in `Models/Calculation/` (namespace `LP.Core.Models.Calculation`):
+- `CalculationMethodOption` — a methodology offered to the user: `Method`, `Name`, `Description` and the `Reliabilities` it supports; `All` is the fixed list (SN 4.04.03 only). A new methodology adds a `CalculationMethod` value, an entry here and a case in `LightningProtectionServiceFactory`.
+
 `ProtectionArea` convention: `Radius == null` → straight segment starts at the point; `Radius` set → arc of that radius starts at the point; `IsLastPoint == true` closes the outline; a single point with a radius is a circle. The double-rod non-combined result is two points with radii = two separate circles (point = centre).
 
 ## Calculation Pipeline (SN 4.04.03)
@@ -52,12 +55,12 @@ Service implementations (`Services/SN_4_04_03/`):
 - `SingleRodProtectionService` — Table 10.1: single rod (fully implemented). `CalculateConeHeight` / `CalculateConeBaseRadius` are reused by the double-rod service.
 - `SingleWireProtectionService` — Table 10.2: single wire (fully implemented). Also has `GetProtectionArea()` that computes external tangent lines between two circles.
 - `DoubleRodProtectionService` — double rod (implemented). `Calculate()` derives averaged `h0`/`r0`, `Lmax`, `Lc`, `hc` and decides combined vs separate zones; `GetProtectionArea()` returns two circles (L > Lmax) or a 6-point closed outline (separate `hx >= hc` and `hx < hc` builders).
-- `LightningProtectionService` — orchestrator implementing `ILightningProtectionService`. Wraps the static services; the double wire method throws `NotImplementedException`.
-
+- `LightningProtectionService` — orchestrator implementing `ILightningProtectionService`. Wraps the static services; `GetSingleRodProtectionArea` fails when hx is at or above the cone height `h0` (radius 0 — no area to draw), while `SingleRodProtectionService.Calculate` still returns radius 0 there for the double-rod service; the double wire method throws `NotImplementedException`.
 Other services (`Services/`):
+- `LightningProtectionServiceFactory` — `Create(CalculationMethod)` returns the `ILightningProtectionService` of a methodology (`OperationResult`, fails for an unsupported one).
 - `GeometryService` — static 2D helpers: Get2DDistance, GetAngleToHorizontal, GetTangentDeviationAngle (Z is ignored).
 - `ViewFocusService` — `CalculateFocusWindow`: a view window centred on given extents, sized so they fill a fixed share of the view at the view's aspect ratio (validated `OperationResult<ViewWindow>`).
-- `LightningProtectorBlockService` — data rules of the lightning protector block: block/layer names, validation limits, numbering (`GetNextNumber`), `Create` / `Update` (validated `OperationResult<LightningProtectorBlockData>`), and conversion to/from attribute values (`ToAttributeValues` / `FromAttributeValues`).
+- `LightningProtectorBlockService` — data rules of the lightning protector block: block name (its layer is in `LayerConstants`), validation limits, numbering (`GetNextNumber`), protector height above ground for calculations (`GetProtectorHeight` = height + optional base height), `Create` / `Update` (validated `OperationResult<LightningProtectorBlockData>`), and conversion to/from attribute values (`ToAttributeValues` / `FromAttributeValues`).
 
 ## Key Interfaces (`Interfaces/`)
 

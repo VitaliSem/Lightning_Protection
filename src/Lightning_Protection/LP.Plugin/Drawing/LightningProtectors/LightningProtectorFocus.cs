@@ -7,7 +7,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>Brings a lightning protector into view; shared by the focus command and the UI window.</summary>
 public static class LightningProtectorFocus

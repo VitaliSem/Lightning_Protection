@@ -6,7 +6,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models;
 
-namespace LP.Plugin.Drawing;
+namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>Changes the attributes of an existing lightning protector block; shared by the edit command and the UI window.</summary>
 public static class LightningProtectorUpdate
