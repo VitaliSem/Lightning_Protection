@@ -112,11 +112,10 @@ public class LightningProtectorsPageViewModelTests
         var page = CreateLoaded();
         page.SelectedItem = page.Items[0];
         page.ToggleActiveCommand.Execute(null);
-        string message = page.StatusMessage;
 
         page.Refresh();
 
-        Assert.Equal(message, page.StatusMessage);
+        Assert.Equal("Lightning protector #1 is now inactive.", page.StatusMessage);
     }
 
     // -------------------------------------------------------------------------
@@ -428,6 +427,96 @@ public class LightningProtectorsPageViewModelTests
         _repository.GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Fail("Read failed.");
 
         page.DeleteCommand.Execute(null);
+
+        Assert.Empty(page.Items);
+        Assert.Equal("Read failed.", page.StatusMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Toggle active
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void ToggleActiveCommand_CannotExecuteWithoutSelection()
+    {
+        _repository.SetEntries(Entry(1));
+        var page = CreateLoaded();
+
+        Assert.False(page.ToggleActiveCommand.CanExecute(null));
+
+        page.SelectedItem = page.Items[0];
+
+        Assert.True(page.ToggleActiveCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void ToggleActiveCommand_ActiveProtector_DeactivatesKeepsSelectionAndReports()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[1];
+
+        page.ToggleActiveCommand.Execute(null);
+
+        Assert.Equal(2, Assert.Single(_repository.Toggled));
+        Assert.Equal(2, page.SelectedItem?.Number);
+        Assert.False(page.SelectedItem!.IsActive);
+        Assert.False(page.IsSelectedActive);
+        Assert.True(page.Items[0].IsActive);
+        Assert.Equal("2 total · 1 active", page.Summary);
+        Assert.Equal("Lightning protector #2 is now inactive.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void ToggleActiveCommand_InactiveProtector_Activates()
+    {
+        _repository.SetEntries(Entry(1, isActive: false));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.ToggleActiveCommand.Execute(null);
+
+        Assert.True(page.IsSelectedActive);
+        Assert.Equal("Lightning protector #1 is now active.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void ToggleActiveCommand_DoesNotOpenAnyDialog()
+    {
+        _repository.SetEntries(Entry(1));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.ToggleActiveCommand.Execute(null);
+
+        Assert.Empty(_dialogs.Dialogs);
+        Assert.Empty(_dialogs.DeleteConfirmations);
+    }
+
+    [Fact]
+    public void ToggleActiveCommand_Failure_ShowsMessageAndKeepsStoredStatus()
+    {
+        _repository.SetEntries(Entry(1));
+        _repository.ToggleActiveResult = OperationResult<bool>.Fail("The active status of protector #1 ('maybe') cannot be interpreted.");
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.ToggleActiveCommand.Execute(null);
+
+        Assert.True(page.IsSelectedActive);
+        Assert.Equal("The active status of protector #1 ('maybe') cannot be interpreted.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void ToggleActiveCommand_ToggledButReloadFails_ShowsLoadError()
+    {
+        _repository.SetEntries(Entry(1));
+        _repository.ToggleActiveResult = OperationResult<bool>.Ok(false);
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+        _repository.GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Fail("Read failed.");
+
+        page.ToggleActiveCommand.Execute(null);
 
         Assert.Empty(page.Items);
         Assert.Equal("Read failed.", page.StatusMessage);

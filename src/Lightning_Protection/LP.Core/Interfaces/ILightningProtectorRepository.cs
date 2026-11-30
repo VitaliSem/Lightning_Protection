@@ -24,6 +24,9 @@ namespace LP.Core.Interfaces
         /// <summary>Deletes the lightning protector with the given number; returns its number.</summary>
         OperationResult<int> Delete(int number);
 
+        /// <summary>Switches the lightning protector with the given number between active and inactive; returns its new status.</summary>
+        OperationResult<bool> ToggleActive(int number);
+
         /// <summary>Lets the user pick a position on the source; fails when no position is picked.</summary>
         OperationResult<Point3D> PickPosition();
     }

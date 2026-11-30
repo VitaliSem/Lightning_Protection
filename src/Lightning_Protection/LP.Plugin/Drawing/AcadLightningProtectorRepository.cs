@@ -180,6 +180,29 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         }
     }
 
+    public OperationResult<bool> ToggleActive(int number)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<bool>.Fail(NoDrawingMessage);
+
+        try
+        {
+            return ChangeDrawing(doc, tr => LightningProtectorToggleActive.Toggle(tr, doc.Database, number));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<bool>.Fail(
+                $"AutoCAD error while switching the status of the lightning protector: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<bool>.Fail(
+                "Error while switching the status of the lightning protector: " + ex.Message, ex);
+        }
+    }
+
     /// <summary>
     /// Applies a change to the drawing in one transaction under the document lock, committing it on success.
     /// The window is modeless, so AutoCAD does not redraw on its own: a committed change is flushed to the screen.
