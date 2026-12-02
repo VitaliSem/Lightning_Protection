@@ -1,7 +1,7 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
-using LP.Plugin.Models;
+using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Acad;
 

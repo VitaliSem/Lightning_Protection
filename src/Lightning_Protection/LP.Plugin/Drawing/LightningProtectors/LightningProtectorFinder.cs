@@ -5,7 +5,7 @@ using LP.Core.Helpers;
 using LP.Core.Models.Base;
 using LP.Core.Services;
 using LP.Plugin.Acad;
-using LP.Plugin.Models;
+using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 

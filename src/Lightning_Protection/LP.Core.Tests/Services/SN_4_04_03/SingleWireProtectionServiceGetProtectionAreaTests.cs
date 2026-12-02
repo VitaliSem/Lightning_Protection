@@ -48,31 +48,27 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     }
 
     // -------------------------------------------------------------------------
-    // Zero-radius degenerate cases
+    // Zero radius: a wire area needs both arcs
     // -------------------------------------------------------------------------
 
     [Fact]
-    public void GetProtectionArea_Radius1Zero_ReturnsSinglePointWithRadius2()
+    public void GetProtectionArea_Radius1Zero_ReturnsFail()
     {
         var area = MakeArea(0, 0, 0, 10, 0, 5);
 
         var result = SingleWireProtectionService.GetProtectionArea(area);
 
-        Assert.True(result.IsSuccess);
-        Assert.Single(result.Result.Points);
-        Assert.Equal(5, result.Result.Points[0].Radius);
+        Assert.False(result.IsSuccess);
     }
 
     [Fact]
-    public void GetProtectionArea_Radius2Zero_ReturnsSinglePointWithRadius1()
+    public void GetProtectionArea_Radius2Zero_ReturnsFail()
     {
         var area = MakeArea(0, 0, 5, 10, 0, 0);
 
         var result = SingleWireProtectionService.GetProtectionArea(area);
 
-        Assert.True(result.IsSuccess);
-        Assert.Single(result.Result.Points);
-        Assert.Equal(5, result.Result.Points[0].Radius);
+        Assert.False(result.IsSuccess);
     }
 
     // -------------------------------------------------------------------------

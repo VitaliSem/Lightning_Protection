@@ -244,20 +244,23 @@ public class SingleWireProtectionServiceTests
     }
 
     [Fact]
-    public void Calculate_HxExceedsConeHeightForOnePoint_ReturnsZeroForThatPoint()
+    public void Calculate_HxExceedsConeHeightForFirstPoint_ReturnsFail()
     {
-        // h1=20 (h0=17.4), h2=50 (h0=43.5), hx=18
-        // => Radius1=0, Radius2>0
-        double h2 = 50, hx = 18;
-        double h0_2 = 0.87 * h2;
-        double r0_2 = 1.5 * h2;
-        double expectedR2 = r0_2 * (h0_2 - hx) / h0_2;
+        // h1=20 (h0=17.4), h2=50 (h0=43.5), hx=18 => Radius1=0: no wire area
+        var result = SingleWireProtectionService.Calculate(MakeProtector(20, 50), LightningProtectionReliability.P0_900, 18);
 
-        var result = SingleWireProtectionService.Calculate(MakeProtector(20, h2), LightningProtectionReliability.P0_900, hx);
+        Assert.False(result.IsSuccess);
+        Assert.Contains("pinning point 1", result.Message);
+    }
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(0.0, result.Result.Radius1, precision: 5);
-        Assert.Equal(expectedR2, result.Result.Radius2, precision: 5);
+    [Fact]
+    public void Calculate_HxExceedsConeHeightForSecondPoint_ReturnsFail()
+    {
+        // h1=50 (h0=43.5), h2=20 (h0=17.4), hx=18 => Radius2=0: no wire area
+        var result = SingleWireProtectionService.Calculate(MakeProtector(50, 20), LightningProtectionReliability.P0_900, 18);
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains("pinning point 2", result.Message);
     }
 
     // -------------------------------------------------------------------------

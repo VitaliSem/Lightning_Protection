@@ -10,7 +10,8 @@ using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Drawing.ProtectionAreas;
-using LP.Plugin.Models;
+using LP.Plugin.Models.Blocks;
+using LP.Plugin.Models.ProtectionAreas;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using AcException = Autodesk.AutoCAD.Runtime.Exception;
@@ -36,13 +37,13 @@ public class ProtectionAreaCommands
         {
             if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out var methodKeyword)) return;
 
-            CalculationMethodOption method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
+            var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
 
             if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.Number, out var number)) return;
             if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
             if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
 
-            LightningProtectionReliability reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
+            var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
             OperationResult<LightningProtectorReferenceDto> found;
             List<ProtectionAreaReferenceDto> existing = [];
@@ -102,6 +103,111 @@ public class ProtectionAreaCommands
                 ed.WriteMessage(string.Format(ProtectionAreaPrompts.Removed, areas.Count, number));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuilt(number, hx, result.Result, reliability, method));
+        }
+        catch (AcException ex)
+        {
+            ed.WriteMessage($"\nAutoCAD error: {ex.ErrorStatus} - {ex.Message}");
+        }
+        catch (System.Exception ex)
+        {
+            ed.WriteMessage("\nError: " + ex.Message);
+        }
+    }
+
+    [CommandMethod(CommandNames.ProtectionArea.SingleWire)]
+    public void BuildSingleWireProtectionArea()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return;
+
+        Database db = doc.Database;
+        Editor ed = doc.Editor;
+
+        try
+        {
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out var methodKeyword)) return;
+
+            var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
+
+            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.FirstSuspensionPoint, out var number1)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.SecondSuspensionPoint, out var number2)) return;
+
+            if (number1 == number2)
+            {
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SameSuspensionPoints, number1));
+                return;
+            }
+
+            if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
+
+            var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
+
+            OperationResult<LightningProtectorReferenceDto> found1;
+            OperationResult<LightningProtectorReferenceDto> found2;
+            List<ProtectionAreaReferenceDto> existing = [];
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
+                found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
+
+                if (found1.IsSuccess && found2.IsSuccess)
+                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id);
+
+                tr.Commit();
+            }
+
+            if (!found1.IsSuccess || !found2.IsSuccess)
+            {
+                ed.WriteMessage("\n" + (found1.IsSuccess ? found2.Message : found1.Message));
+                return;
+            }
+
+            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var removeExisting = false;
+
+            if (areas.Count > 0)
+            {
+                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemoveWire(number1, number2, areas), out var removeKeyword)) return;
+
+                removeExisting = CommonPrompts.IsYes(removeKeyword);
+            }
+
+            var dto = new SingleWireProtectionAreaDto
+            {
+                Number1 = number1,
+                Number2 = number2,
+                HxM = hx,
+                Reliability = reliability,
+                Method = method.Method,
+                RemoveExisting = removeExisting,
+            };
+
+            OperationResult<SingleWireProtectionAreaResultDto> result;
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                result = SingleWireProtectionAreaBuild.Build(tr, db, dto);
+
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
+
+                tr.Commit();
+            }
+
+            if (!string.IsNullOrEmpty(result.Message))
+                ed.WriteMessage("\n" + result.Message);
+
+            if (removeExisting)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedWire, areas.Count, number1, number2));
+
+            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltWire(dto, result.Result, method));
         }
         catch (AcException ex)
         {
