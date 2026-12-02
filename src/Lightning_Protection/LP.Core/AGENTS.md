@@ -14,7 +14,7 @@ Project-specific guidance for `LP.Core`. Cross-project rules (build/test command
 - `Interfaces/` — service contract and AutoCAD abstractions.
 - `Constants/` — names that must not be hard-coded elsewhere: `LightningProtectorAttributes` (attribute tags, height text prefixes, editable-tag list), `ViewFocusConstants` (fill fraction and minimum view height used when focusing the view), `LayerConstants` (drawing layers: `LightningProtectors` = `L_LP_Lightning_Protectors`, `ProtectionAreas` = `L_LP_Lightning_Protection_Areas`).
 - `Helpers/` — generic helpers: `AttributeValueHelper` (`Clean`, `GetValue`, `TryParseNumber`), `ReliabilityHelper` (`ToValue`: 0.900 / 0.990 / 0.999).
-- `Enums/` — `LightningProtectionReliability`, `CalculationMethod` (calculation methodologies; `SN_4_04_03` only so far).
+- `Enums/` — `LightningProtectionReliability`, `CalculationMethod` (calculation methodologies; `SN_4_04_03` only so far), `ProtectionAreaKind` (single rod, single wire, double rod, double wire; stored by name in the plugin's protection area extended data).
 
 ## Domain Models
 
@@ -23,6 +23,7 @@ Base models in `Models/Base/` (namespace `LP.Core.Models.Base`):
 - `Polyline3D` (list of Point3D with IsClosed flag)
 - `ProtectionPoint` (Point3D + optional Radius + IsLastPoint flag)
 - `ProtectionArea` (list of ProtectionPoint)
+- `OutlineVertex` (Point3D + Bulge) — output of `ProtectionOutlineService`
 - `OperationResult<T>` — generic result wrapper with IsSuccess/Message/Exception (`Ok(...)` / `Fail(message, exception)`)
 - `ViewFocusDto` (extents min/max + view aspect ratio) and `ViewWindow` (centre, width, height) — input and output of `ViewFocusService`
 
@@ -53,12 +54,13 @@ All calculation services follow the same pattern:
 
 Service implementations (`Services/SN_4_04_03/`):
 - `SingleRodProtectionService` — Table 10.1: single rod (fully implemented). `CalculateConeHeight` / `CalculateConeBaseRadius` are reused by the double-rod service.
-- `SingleWireProtectionService` — Table 10.2: single wire (fully implemented). Also has `GetProtectionArea()` that computes external tangent lines between two circles.
+- `SingleWireProtectionService` — Table 10.2: single wire (fully implemented). Fails when hx leaves a zero radius at either pinning point (hx at or above its cone height h0), since a wire area needs both arcs. Also has `GetProtectionArea()` that computes external tangent lines between two circles (always the 4-point outline).
 - `DoubleRodProtectionService` — double rod (implemented). `Calculate()` derives averaged `h0`/`r0`, `Lmax`, `Lc`, `hc` and decides combined vs separate zones; `GetProtectionArea()` returns two circles (L > Lmax) or a 6-point closed outline (separate `hx >= hc` and `hx < hc` builders).
 - `LightningProtectionService` — orchestrator implementing `ILightningProtectionService`. Wraps the static services; `GetSingleRodProtectionArea` fails when hx is at or above the cone height `h0` (radius 0 — no area to draw), while `SingleRodProtectionService.Calculate` still returns radius 0 there for the double-rod service; the double wire method throws `NotImplementedException`.
 Other services (`Services/`):
 - `LightningProtectionServiceFactory` — `Create(CalculationMethod)` returns the `ILightningProtectionService` of a methodology (`OperationResult`, fails for an unsupported one).
 - `GeometryService` — static 2D helpers: Get2DDistance, GetAngleToHorizontal, GetTangentDeviationAngle (Z is ignored).
+- `ProtectionOutlineService` — `ToVertices(ProtectionArea)`: an outline → polyline vertices with bulges (`OutlineVertex`). A `ProtectionPoint` stores only the arc radius, so an arc after a straight segment is taken tangent to it (exact for the single-wire outline), otherwise as the minor arc bulging away from the centroid of the points. Fails when a radius is shorter than half its chord. Used by the plugin's `ProtectionAreaDrawer`.
 - `ViewFocusService` — `CalculateFocusWindow`: a view window centred on given extents, sized so they fill a fixed share of the view at the view's aspect ratio (validated `OperationResult<ViewWindow>`).
 - `LightningProtectorBlockService` — data rules of the lightning protector block: block name (its layer is in `LayerConstants`), validation limits, numbering (`GetNextNumber`), protector height above ground for calculations (`GetProtectorHeight` = height + optional base height), `Create` / `Update` (validated `OperationResult<LightningProtectorBlockData>`), and conversion to/from attribute values (`ToAttributeValues` / `FromAttributeValues`).
 

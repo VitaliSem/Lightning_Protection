@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.SingleWire;
@@ -41,8 +42,15 @@ namespace LP.Core.Services.SN_4_04_03
                 double rx1 = CalculateRadius(protector.Height1, reliability, hx);
                 double rx2 = CalculateRadius(protector.Height2, reliability, hx);
 
-                if (rx1 == 0 && rx2 == 0)
-                    return OperationResult<SingleWireProtectionArea>.Fail("At the specified height hx, both protection radii are zero; no protection area exists.");
+                // the wire area needs a radius at both pinning points: hx at or above the cone height h0 of either one leaves no area
+                if (rx1 == 0 || rx2 == 0)
+                {
+                    double h = rx1 == 0 ? protector.Height1 : protector.Height2;
+
+                    return OperationResult<SingleWireProtectionArea>.Fail(string.Format(CultureInfo.InvariantCulture,
+                        "At hx = {0:0.##} m the protection radius at pinning point {1} is zero (hx is not below its cone height h0 = {2:0.##} m); no protection area exists.",
+                        hx, rx1 == 0 ? 1 : 2, CalculateConeHeight(h, reliability)));
+                }
 
                 var area = new SingleWireProtectionArea(protector.PinPoint1, rx1, protector.PinPoint2, rx2);
 
@@ -76,23 +84,8 @@ namespace LP.Core.Services.SN_4_04_03
                 double r1 = wireArea.Radius1;
                 double r2 = wireArea.Radius2;
 
-                if (r1 == 0)
-                    return OperationResult<ProtectionArea>.Ok(new ProtectionArea
-                    {
-                        Points = new List<ProtectionPoint>
-                        {
-                            new ProtectionPoint(c2, radius: r2)
-                        }
-                    });
-
-                if (r2 == 0)
-                    return OperationResult<ProtectionArea>.Ok(new ProtectionArea
-                    {
-                        Points = new List<ProtectionPoint>
-                        {
-                            new ProtectionPoint(c1, radius: r1)
-                        }
-                    });
+                if (r1 <= 0 || r2 <= 0)
+                    return OperationResult<ProtectionArea>.Fail("Both protection radii must be greater than zero.");
 
                 double d = GeometryService.Get2DDistance(c1, c2);
 

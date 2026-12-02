@@ -1,5 +1,5 @@
 using Autodesk.AutoCAD.DatabaseServices;
-using LP.Plugin.Models;
+using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Acad;
 

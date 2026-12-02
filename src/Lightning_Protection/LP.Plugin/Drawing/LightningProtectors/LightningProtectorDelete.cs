@@ -1,6 +1,6 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using LP.Core.Models.Base;
-using LP.Plugin.Models;
+using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 

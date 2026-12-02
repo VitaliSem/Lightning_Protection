@@ -4,6 +4,7 @@ using LP.Core.Helpers;
 using LP.Core.Models.Calculation;
 using LP.Core.Services;
 using LP.Plugin.Models;
+using LP.Plugin.Models.ProtectionAreas;
 
 namespace LP.Plugin.Commands.Prompts;
 
@@ -14,6 +15,16 @@ public static class ProtectionAreaPrompts
     public const string Built = "\nProtection area of lightning protector #{0} at hx = {1:0.##} m: rx = {2:0.##} m (Pз = {3:0.000}, {4}).";
 
     public const string Removed = "\nRemoved {0} previous protection area(s) of lightning protector #{1}.";
+
+    public const string FirstSuspensionPoint = "\nFirst suspension point (lightning protector) number: ";
+
+    public const string SecondSuspensionPoint = "\nSecond suspension point (lightning protector) number: ";
+
+    public const string SameSuspensionPoints = "\nThe wire needs two different suspension points; #{0} was given twice.";
+
+    public const string BuiltWire = "\nProtection area of the wire #{0} – #{1} at hx = {2:0.##} m: rx1 = {3:0.##} m, rx2 = {4:0.##} m (Pз = {5:0.000}, {6}).";
+
+    public const string RemovedWire = "\nRemoved {0} previous protection area(s) of the wire #{1} – #{2}.";
 
     private const LightningProtectionReliability DefaultReliability = LightningProtectionReliability.P0_900;
 
@@ -51,6 +62,16 @@ public static class ProtectionAreaPrompts
             defaultValue: true);
     }
 
+    public static KeywordPromptDto ConfirmRemoveWire(int number1, int number2, IReadOnlyList<ProtectionAreaReferenceDto> areas)
+    {
+        var list = string.Join("; ", areas.Select(FormatArea));
+
+        return CommonPrompts.YesNoPrompt(areas.Count == 1
+                ? $"\nThe wire #{number1} – #{number2} already has a protection area ({list}). Remove it?"
+                : $"\nThe wire #{number1} – #{number2} already has {areas.Count} protection areas ({list}). Remove them?",
+            defaultValue: true);
+    }
+
     private static string FormatArea(ProtectionAreaReferenceDto area)
     {
         var reliability = Enum.TryParse(area.Reliability, out LightningProtectionReliability parsed)
@@ -62,6 +83,10 @@ public static class ProtectionAreaPrompts
 
     public static string FormatBuilt(int number, double hx, double rx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, Built, number, hx, rx, ReliabilityHelper.ToValue(reliability), method.Name);
+
+    public static string FormatBuiltWire(SingleWireProtectionAreaDto dto, SingleWireProtectionAreaResultDto result, CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, BuiltWire, dto.Number1, dto.Number2, dto.HxM, result.Rx1M, result.Rx2M,
+            ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 
     private static string ToMethodKeyword(CalculationMethod method) => method.ToString();
 

@@ -1,7 +1,7 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 
-namespace LP.Plugin.Models;
+namespace LP.Plugin.Models.Blocks;
 
 public class AttributeDefinitionDto
 {
