@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using LP.Core.Constants;
 using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.DoubleRod;
-using LP.Core.Models.LightningProtectors.SingleRod;
 
 namespace LP.Core.Services.SN_4_04_03
 {
@@ -23,7 +24,6 @@ namespace LP.Core.Services.SN_4_04_03
         {
             try
             {
-                // -- Validation --
                 if (protector == null)
                     return Fail("Protector cannot be null.");
 
@@ -45,20 +45,17 @@ namespace LP.Core.Services.SN_4_04_03
                 if (hx >= Math.Min(protector.Rod1.Height, protector.Rod2.Height))
                     return Fail("Calculation height hx must be less than both rod heights.");
 
-                // -- Step 1: Individual rod cone parameters --
-                double h1 = protector.Rod1.Height;
-                double h2 = protector.Rod2.Height;
+                var h1 = protector.Rod1.Height;
+                var h2 = protector.Rod2.Height;
 
-                double h01 = SingleRodProtectionService.CalculateConeHeight(h1, reliability);
-                double r01 = SingleRodProtectionService.CalculateConeBaseRadius(h1, reliability);
-                double h02 = SingleRodProtectionService.CalculateConeHeight(h2, reliability);
-                double r02 = SingleRodProtectionService.CalculateConeBaseRadius(h2, reliability);
+                var h01 = SingleRodProtectionService.CalculateConeHeight(h1, reliability);
+                var r01 = SingleRodProtectionService.CalculateConeBaseRadius(h1, reliability);
+                var h02 = SingleRodProtectionService.CalculateConeHeight(h2, reliability);
+                var r02 = SingleRodProtectionService.CalculateConeBaseRadius(h2, reliability);
 
-                double h0, r0;
-                h0 = (h01 + h02) / 2.0;
-                r0 = (r01 + r02) / 2.0;
+                var h0 = (h01 + h02) / 2.0;
+                var r0 = (r01 + r02) / 2.0;
 
-                // Individual rod protection radii at hx (used for non-combined case)
                 var rod1Calc = SingleRodProtectionService.Calculate(protector.Rod1, reliability, hx);
                 var rod2Calc = SingleRodProtectionService.Calculate(protector.Rod2, reliability, hx);
 
@@ -68,60 +65,46 @@ namespace LP.Core.Services.SN_4_04_03
                 if (!rod2Calc.IsSuccess)
                     return Fail(rod2Calc.Message, rod2Calc.Exception);
 
-                double rx1 = rod1Calc.Result.Radius;
-                double rx2 = rod2Calc.Result.Radius;
+                if (rod1Calc.Result.Radius <= 0 && rod2Calc.Result.Radius <= 0)
+                    return Fail(string.Format(CultureInfo.InvariantCulture,
+                        "At hx = {0:0.##} m the protection cones of both rods (h0 = {1:0.##} m and {2:0.##} m) give no protection area.",
+                        hx, h01, h02));
 
-                // -- Step 2: Geometry --
-                double L = GeometryService.Get2DDistance(protector.Rod1.Position, protector.Rod2.Position);
-                double hForTable = Math.Min(h1, h2);
-                double Lmax = CalculateLmax(hForTable, reliability);
-                double Lc = CalculateLc(hForTable, reliability);
+                var l = GeometryService.Get2DDistance(protector.Rod1.Position, protector.Rod2.Position);
 
-                // -- Step 3: Combined zone determination --
-                if (L > Lmax)
+                if (l < ToleranceConstants.Geometry)
+                    return Fail("The two rods cannot be at the same location.");
+
+                // rods of different height: the smaller of the two Lmax and Lc values
+                var lmax = Math.Min(CalculateLmax(h1, reliability), CalculateLmax(h2, reliability));
+                var lc = Math.Min(CalculateLc(h1, reliability), CalculateLc(h2, reliability));
+
+                if (l > lmax)
+                    return OperationResult<DoubleRodProtectionArea>.Ok(new DoubleRodProtectionArea(
+                        rod1Calc.Result, rod2Calc.Result, h0, r0, l, lmax, lc,
+                        hc: 0, isCombined: false, rc: 0, rcx: 0, lx1: 0, lx2: 0));
+
+                var hc = l <= lc ? h0 : (lmax - l) / (lmax - lc) * h0;
+
+                var rc = r0;
+
+                double rcx, lx1, lx2;
+
+                if (hx < hc)
                 {
-                    // Rods too far apart — two independent protection zones
-                    return MakeResult(
-                        rod1Calc.Result, rod2Calc.Result,
-                        h0, r0, L, Lmax, Lc,
-                        hc: h0, isCombined: false,
-                        rx1, rx2, lx1: 0, lx2: 0, rcx: 0);
-                }
-
-                double hc;
-
-                if (L <= Lc)
-                    hc = h0;
-                else
-                    hc = ((Lmax - L) / (Lmax - Lc)) * h0;
-
-                // -- Step 4: Protection at height hx --
-                double rx, lx, rcx;
-                double lx1, lx2;
-
-                if (hx >= hc)
-                {
-                    // hx above the cooperative height — two separate arcs with tangent lines
-                    rx = Math.Min(rx1, rx2);
-                    lx1 = L * (h01 - hx) / (2.0 * (h01 - hc));
-                    lx2 = L * (h02 - hx) / (2.0 * (h02 - hc));
-                    lx = Math.Max(lx1, lx2);
-                    rcx = 0;
-                }
-                else
-                {
-                    // hx below the cooperative height — full combined zone
-                    lx1 = lx2 = L / 2.0;
-                    lx = L / 2.0;
-                    double rc = r0 * (h0 - hc) / h0;
                     rcx = rc * (hc - hx) / hc;
-                    rx = rcx;
+                    lx1 = lx2 = l / 2.0;
+                }
+                else
+                {
+                    rcx = 0;
+                    lx1 = CalculateSectionLength(l, h01, hc, hx);
+                    lx2 = CalculateSectionLength(l, h02, hc, hx);
                 }
 
-                return MakeResult(
-                    rod1Calc.Result, rod2Calc.Result,
-                    h0, r0, L, Lmax, Lc, hc, isCombined: true,
-                    rx1, rx2, lx1, lx2, rcx, lx, rx);
+                return OperationResult<DoubleRodProtectionArea>.Ok(new DoubleRodProtectionArea(
+                    rod1Calc.Result, rod2Calc.Result, h0, r0, l, lmax, lc,
+                    hc, isCombined: true, rc, rcx, lx1, lx2));
             }
             catch (Exception ex)
             {
@@ -131,11 +114,10 @@ namespace LP.Core.Services.SN_4_04_03
         }
 
         /// <summary>
-        /// Builds the ProtectionArea outline for a double rod protector.
-        /// When combined, produces a 6-point polygon; when not combined, two separate circles.
+        /// Builds the horizontal section of a double rod zone: one closed outline around both rods below hc, otherwise
+        /// a closed outline per rod (a circle, or a circle drawn out towards the other rod by tangent lines) one after
+        /// the other in the same point list. Fails when the rods are too far apart to work together.
         /// </summary>
-        /// <param name="area">The DoubleRodProtectionArea from Calculate().</param>
-        /// <returns>OperationResult containing the ProtectionArea.</returns>
         public static OperationResult<ProtectionArea> GetProtectionArea(DoubleRodProtectionArea area)
         {
             try
@@ -143,53 +125,35 @@ namespace LP.Core.Services.SN_4_04_03
                 if (area == null)
                     return OperationResult<ProtectionArea>.Fail("Protection area cannot be null.");
 
-                Point3D c1 = area.Rod1Area.Center;
-                Point3D c2 = area.Rod2Area.Center;
-
                 if (!area.IsCombined)
+                    return OperationResult<ProtectionArea>.Fail(string.Format(CultureInfo.InvariantCulture,
+                        "The lightning protectors are {0:0.##} m apart, farther than Lmax = {1:0.##} m, so they do not work together as a double rod; build a single rod protection area for each of them.",
+                        area.L, area.Lmax));
+
+                var frame = new AxisFrame(area.Rod1Area.Center, area.Rod2Area.Center);
+                var l = GeometryService.Get2DDistance(area.Rod1Area.Center, area.Rod2Area.Center);
+                var rx1 = area.Rod1Area.Radius;
+                var rx2 = area.Rod2Area.Radius;
+
+                var points = new List<ProtectionPoint>();
+
+                if (area.Rcx > 0)
                 {
-                    // Two separate circles — return individual rod protection points
-                    return OperationResult<ProtectionArea>.Ok(new ProtectionArea
-                    {
-                        Points = new List<ProtectionPoint>
-                        {
-                            new ProtectionPoint(c1, radius: area.Rod1Area.Radius),
-                            new ProtectionPoint(c2, radius: area.Rod2Area.Radius, isLastPoint: true)
-                        }
-                    });
+                    points.AddRange(BuildCombinedOutline(frame, l, rx1, rx2, area.Rcx));
+                }
+                else
+                {
+                    if (rx1 > 0)
+                        points.AddRange(BuildRodOutline(frame, 0, rx1, area.Lx1, towards: 1));
+
+                    if (rx2 > 0)
+                        points.AddRange(BuildRodOutline(frame, l, rx2, area.Lx2, towards: -1));
                 }
 
-                // -- Combined case --
+                if (points.Count == 0)
+                    return OperationResult<ProtectionArea>.Fail("The double rod gives no protection area at this height.");
 
-                // θ — angle of the line of centres relative to the horizontal X axis
-                double theta = GeometryService.GetAngleToHorizontal(c1, c2);
-
-                // Perpendicular unit vector (rotated 90° counter-clockwise)
-                double perpX = -Math.Sin(theta);
-                double perpY = Math.Cos(theta);
-
-                // Midpoint between the two rod centres
-                double midX = (c1.X + c2.X) / 2.0;
-                double midY = (c1.Y + c2.Y) / 2.0;
-
-                double rx1 = area.Rod1Area.Radius;
-                double rx2 = area.Rod2Area.Radius;
-                double rx = area.Rx;
-                double lx1 = area.Lx1;
-                double lx2 = area.Lx2;
-                double lx = area.Lx;
-                double rcx = area.Rcx;
-
-                if (rcx == 0)
-                {
-                    // Case hx >= hc: two separate semi-circles with tangent lines to the midpoint.
-                    return OperationResult<ProtectionArea>.Ok(
-                        BuildHxGeHcProtectionArea(c1, c2, perpX, perpY, rx1, rx2, lx1, lx2));
-                }
-
-                // Case hx < hc: full combined zone — 6 points, midpoints have radius rcx.
-                return OperationResult<ProtectionArea>.Ok(
-                    BuildHxLtHcProtectionArea(c1, c2, midX, midY, perpX, perpY, rx, lx, rcx));
+                return OperationResult<ProtectionArea>.Ok(new ProtectionArea(points));
             }
             catch (Exception ex)
             {
@@ -199,115 +163,91 @@ namespace LP.Core.Services.SN_4_04_03
         }
 
         /// <summary>
-        /// Builds the 6-point protection area for the hx &gt;= hc case (rcx = 0):
-        /// two separate semi-circles with tangent lines to the midpoint.
-        /// Midpoints are tangent line endpoints (no radius).
+        /// Builds the section of one rod: its circle, drawn out by two tangent lines to the point on the axis
+        /// at lx towards the other rod when that point lies outside the circle.
         /// </summary>
-        private static ProtectionArea BuildHxGeHcProtectionArea(
-            Point3D c1, Point3D c2,
-            double perpX, double perpY,
-            double rx1, double rx2,
-            double lx1, double lx2)
+        private static List<ProtectionPoint> BuildRodOutline(AxisFrame frame, double centerX, double radius, double lx, int towards)
         {
-            // Upper points
-            double x1_upper = c1.X + perpX * rx1;
-            double y1_upper = c1.Y + perpY * rx1;
+            if (lx <= radius + ToleranceConstants.Geometry)
+                return Circle(frame.ToWorld(centerX, 0), radius);
 
-            double x2_upper = c2.X + perpX * rx2;
-            double y2_upper = c2.Y + perpY * rx2;
+            var beta = Math.Acos(radius / lx);
+            var tangentX = centerX + towards * radius * Math.Cos(beta);
+            var tangentY = radius * Math.Sin(beta);
 
-            double x_mid_upper;
-            double y_mid_upper;
-            if (lx1 >= lx2)
+            return new List<ProtectionPoint>
             {
-                x_mid_upper = c1.X + perpX * lx1;
-                y_mid_upper = c1.Y + perpY * lx1;
-            }
-            else
-            {
-                x_mid_upper = c2.X - perpX * lx2;
-                y_mid_upper = c2.Y - perpY * lx2;
-            }
-
-            // Lower points
-            double x1_lower = c1.X - perpX * rx1;
-            double y1_lower = c1.Y - perpY * rx1;
-
-            double x2_lower = c2.X - perpX * rx2;
-            double y2_lower = c2.Y - perpY * rx2;
-
-            double x_mid_lower;
-            double y_mid_lower;
-            if (lx1 >= lx2)
-            {
-                x_mid_lower = c1.X - perpX * lx1;
-                y_mid_lower = c1.Y - perpY * lx1;
-            }
-            else
-            {
-                x_mid_lower = c2.X + perpX * lx2;
-                y_mid_lower = c2.Y + perpY * lx2;
-            }
-
-            var points = new List<ProtectionPoint>
-            {
-                // Semi-circle for rod1: arc from rod1 upper to rod1 lower
-                new ProtectionPoint(new Point3D(x1_upper, y1_upper, 0), radius: rx1),
-                new ProtectionPoint(new Point3D(x1_lower, y1_lower, 0)),
-                // Tangent line to rod2 lower
-                new ProtectionPoint(new Point3D(x_mid_lower, y_mid_lower, 0)),
-                // Semi-circle for rod2: arc from rod2 lower to rod2 upper
-                new ProtectionPoint(new Point3D(x2_lower, y2_lower, 0), radius: rx2),
-                new ProtectionPoint(new Point3D(x2_upper, y2_upper, 0)),
-                // Tangent line back to rod1 upper (closing)
-                new ProtectionPoint(new Point3D(x_mid_upper, y_mid_upper, 0), isLastPoint: true)
+                new ProtectionPoint(frame.ToWorld(centerX + towards * lx, 0)),
+                new ProtectionPoint(frame.ToWorld(tangentX, tangentY), radius: radius),
+                new ProtectionPoint(frame.ToWorld(tangentX, -tangentY), isLastPoint: true)
             };
-
-            return new ProtectionArea(points);
         }
 
         /// <summary>
-        /// Builds the 6-point protection area for the hx &lt; hc case (rcx &gt; 0):
-        /// full combined zone where midpoints have radius rcx.
+        /// Builds the section around both rods: the circles rx1 and rx2 joined on each side by tangent lines
+        /// through the point at rcx from the middle of the axis, or by the common tangent of the circles
+        /// when that point lies inside one of them.
         /// </summary>
-        private static ProtectionArea BuildHxLtHcProtectionArea(
-            Point3D c1, Point3D c2,
-            double midX, double midY,
-            double perpX, double perpY,
-            double rx, double lx, double rcx)
+        private static List<ProtectionPoint> BuildCombinedOutline(AxisFrame frame, double l, double rx1, double rx2, double rcx)
         {
-            double x1_upper = c1.X + perpX * rx;
-            double y1_upper = c1.Y + perpY * rx;
+            // one circle inside the other: the larger one is the whole section
+            if (l <= Math.Abs(rx1 - rx2) + ToleranceConstants.Geometry)
+                return rx1 >= rx2 ? Circle(frame.ToWorld(0, 0), rx1) : Circle(frame.ToWorld(l, 0), rx2);
 
-            double x_mid_upper = midX + perpX * lx;
-            double y_mid_upper = midY + perpY * lx;
+            Point3D upper1, upperMiddle, upper2, lower1, lowerMiddle, lower2;
+            GetSide(l, rx1, rx2, rcx, 1, out upper1, out upperMiddle, out upper2);
+            GetSide(l, rx1, rx2, rcx, -1, out lower1, out lowerMiddle, out lower2);
 
-            double x2_upper = c2.X + perpX * rx;
-            double y2_upper = c2.Y + perpY * rx;
+            // a rod with no radius at hx is a corner of the outline
+            var points = new List<ProtectionPoint> { new ProtectionPoint(frame.ToWorld(upper1)) };
 
-            double x2_lower = c2.X - perpX * rx;
-            double y2_lower = c2.Y - perpY * rx;
+            if (upperMiddle != null)
+                points.Add(new ProtectionPoint(frame.ToWorld(upperMiddle)));
 
-            double x_mid_lower = midX - perpX * lx;
-            double y_mid_lower = midY - perpY * lx;
+            points.Add(new ProtectionPoint(frame.ToWorld(upper2), rx2 > 0 ? rx2 : (double?)null));
 
-            double x1_lower = c1.X - perpX * rx;
-            double y1_lower = c1.Y - perpY * rx;
+            if (rx2 > 0)
+                points.Add(new ProtectionPoint(frame.ToWorld(lower2)));
 
-            var points = new List<ProtectionPoint>
-            {
-                new ProtectionPoint(new Point3D(x1_upper, y1_upper, 0), radius: rx),
-                new ProtectionPoint(new Point3D(x_mid_upper, y_mid_upper, 0), radius: rcx),
-                new ProtectionPoint(new Point3D(x2_upper, y2_upper, 0), radius: rx),
-                new ProtectionPoint(new Point3D(x2_lower, y2_lower, 0), radius: rx),
-                new ProtectionPoint(new Point3D(x_mid_lower, y_mid_lower, 0), radius: rcx),
-                new ProtectionPoint(new Point3D(x1_lower, y1_lower, 0), radius: rx, isLastPoint: true)
-            };
+            if (lowerMiddle != null)
+                points.Add(new ProtectionPoint(frame.ToWorld(lowerMiddle)));
 
-            return new ProtectionArea(points);
+            if (rx1 > 0)
+                points.Add(new ProtectionPoint(frame.ToWorld(lower1), rx1));
+
+            points[points.Count - 1].IsLastPoint = true;
+
+            return points;
         }
 
-        /// <summary>Calculates Lmax — the maximum effective distance between rods.</summary>
+        // one side of the combined section in the axis frame (rod 1 at the origin, rod 2 at (l, 0)); side 1 is above the axis
+        private static void GetSide(double l, double rx1, double rx2, double rcx, int side,
+            out Point3D tangent1, out Point3D middle, out Point3D tangent2)
+        {
+            var center1 = new Point3D(0, 0, 0);
+            var center2 = new Point3D(l, 0, 0);
+            middle = new Point3D(l / 2.0, side * rcx, 0);
+
+            tangent1 = GeometryService.GetTangentPoint(middle, center1, rx1, counterClockwise: side > 0);
+            tangent2 = GeometryService.GetTangentPoint(middle, center2, rx2, counterClockwise: side < 0);
+
+            if (tangent1 != null && tangent2 != null)
+                return;
+
+            // the middle point is inside a circle: the common external tangent of the two circles
+            var alpha = side * GeometryService.GetTangentDeviationAngle(center1, rx1, center2, rx2);
+
+            middle = null;
+            tangent1 = new Point3D(rx1 * Math.Cos(alpha), rx1 * Math.Sin(alpha), 0);
+            tangent2 = new Point3D(l + rx2 * Math.Cos(alpha), rx2 * Math.Sin(alpha), 0);
+        }
+
+        private static List<ProtectionPoint> Circle(Point3D center, double radius) =>
+            new List<ProtectionPoint> { new ProtectionPoint(center, radius, isLastPoint: true) };
+
+        private static double CalculateSectionLength(double l, double h0, double hc, double hx) =>
+            h0 > hx ? l * (h0 - hx) / (2.0 * (h0 - hc)) : 0;
+
         private static double CalculateLmax(double h, LightningProtectionReliability reliability)
         {
             switch (reliability)
@@ -332,7 +272,6 @@ namespace LP.Core.Services.SN_4_04_03
             }
         }
 
-        /// <summary>Calculates Lc — the critical distance below which no sag occurs.</summary>
         private static double CalculateLc(double h, LightningProtectionReliability reliability)
         {
             switch (reliability)
@@ -355,24 +294,28 @@ namespace LP.Core.Services.SN_4_04_03
             }
         }
 
-        private static OperationResult<DoubleRodProtectionArea> MakeResult(
-            SingleRodProtectionArea rod1Area,
-            SingleRodProtectionArea rod2Area,
-            double h0, double r0, double L, double Lmax, double Lc,
-            double hc, bool isCombined,
-            double rx1, double rx2, double lx1, double lx2, double rcx,
-            double lx = 0, double rx = 0)
-        {
-            return OperationResult<DoubleRodProtectionArea>.Ok(
-                new DoubleRodProtectionArea(
-                    rod1Area, rod2Area,
-                    h0, r0, L, Lmax, Lc, hc, isCombined,
-                    rx > 0 ? rx : Math.Min(rx1, rx2),
-                    lx > 0 ? lx : Math.Max(lx1, lx2),
-                    rcx, lx1, lx2));
-        }
-
         private static OperationResult<DoubleRodProtectionArea> Fail(string message, Exception exception = null)
             => OperationResult<DoubleRodProtectionArea>.Fail(message, exception);
+
+        // the plan frame with rod 1 at the origin and rod 2 on the positive x axis
+        private sealed class AxisFrame
+        {
+            private readonly Point3D _origin;
+            private readonly double _cos;
+            private readonly double _sin;
+
+            public AxisFrame(Point3D rod1, Point3D rod2)
+            {
+                var angle = GeometryService.GetAngleToHorizontal(rod1, rod2);
+                _origin = rod1;
+                _cos = Math.Cos(angle);
+                _sin = Math.Sin(angle);
+            }
+
+            public Point3D ToWorld(Point3D local) => ToWorld(local.X, local.Y);
+
+            public Point3D ToWorld(double x, double y) =>
+                new Point3D(_origin.X + x * _cos - y * _sin, _origin.Y + x * _sin + y * _cos, 0);
+        }
     }
 }

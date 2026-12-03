@@ -2,6 +2,7 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
+using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
@@ -154,7 +155,7 @@ public class ProtectionAreaCommands
                 found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
 
                 if (found1.IsSuccess && found2.IsSuccess)
-                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id);
+                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.SingleWire);
 
                 tr.Commit();
             }
@@ -175,8 +176,9 @@ public class ProtectionAreaCommands
                 removeExisting = CommonPrompts.IsYes(removeKeyword);
             }
 
-            var dto = new SingleWireProtectionAreaDto
+            var dto = new ProtectionAreaSpanDto
             {
+                Kind = ProtectionAreaKind.SingleWire,
                 Number1 = number1,
                 Number2 = number2,
                 HxM = hx,
@@ -207,6 +209,112 @@ public class ProtectionAreaCommands
                 ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedWire, areas.Count, number1, number2));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltWire(dto, result.Result, method));
+        }
+        catch (AcException ex)
+        {
+            ed.WriteMessage($"\nAutoCAD error: {ex.ErrorStatus} - {ex.Message}");
+        }
+        catch (System.Exception ex)
+        {
+            ed.WriteMessage("\nError: " + ex.Message);
+        }
+    }
+
+    [CommandMethod(CommandNames.ProtectionArea.DoubleRod)]
+    public void BuildDoubleRodProtectionArea()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return;
+
+        Database db = doc.Database;
+        Editor ed = doc.Editor;
+
+        try
+        {
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out var methodKeyword)) return;
+
+            var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
+
+            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.FirstRod, out var number1)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.SecondRod, out var number2)) return;
+
+            if (number1 == number2)
+            {
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SameRods, number1));
+                return;
+            }
+
+            if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
+
+            var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
+
+            OperationResult<LightningProtectorReferenceDto> found1;
+            OperationResult<LightningProtectorReferenceDto> found2;
+            List<ProtectionAreaReferenceDto> existing = [];
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
+                found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
+
+                if (found1.IsSuccess && found2.IsSuccess)
+                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.DoubleRod);
+
+                tr.Commit();
+            }
+
+            if (!found1.IsSuccess || !found2.IsSuccess)
+            {
+                ed.WriteMessage("\n" + (found1.IsSuccess ? found2.Message : found1.Message));
+                return;
+            }
+
+            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var removeExisting = false;
+
+            if (areas.Count > 0)
+            {
+                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemoveDoubleRod(number1, number2, areas), out var removeKeyword)) return;
+
+                removeExisting = CommonPrompts.IsYes(removeKeyword);
+            }
+
+            var dto = new ProtectionAreaSpanDto
+            {
+                Kind = ProtectionAreaKind.DoubleRod,
+                Number1 = number1,
+                Number2 = number2,
+                HxM = hx,
+                Reliability = reliability,
+                Method = method.Method,
+                RemoveExisting = removeExisting,
+            };
+
+            OperationResult<(double Rx1M, double Rx2M)> result;
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                result = DoubleRodProtectionAreaBuild.Build(tr, db, dto);
+
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
+
+                tr.Commit();
+            }
+
+            if (!string.IsNullOrEmpty(result.Message))
+                ed.WriteMessage("\n" + result.Message);
+
+            if (removeExisting)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedDoubleRod, areas.Count, number1, number2));
+
+            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltDoubleRod(dto, result.Result, method));
         }
         catch (AcException ex)
         {

@@ -24,10 +24,10 @@ public static class ProtectionAreaXData
         .. Pair(KindKey, DxfCode.ExtendedDataAsciiString, nameof(ProtectionAreaKind.SingleRod)),
     ];
 
-    public static TypedValue[] CreateForDoubleProtectors(string protectorHandle1, string protectorHandle2, SingleWireProtectionAreaDto dto) =>
+    public static TypedValue[] CreateForDoubleProtectors(string protectorHandle1, string protectorHandle2, ProtectionAreaSpanDto dto) =>
     [
         .. CreateBase(protectorHandle1, dto.Number1, dto),
-        .. Pair(KindKey, DxfCode.ExtendedDataAsciiString, nameof(ProtectionAreaKind.SingleWire)),
+        .. Pair(KindKey, DxfCode.ExtendedDataAsciiString, dto.Kind.ToString()),
         .. Pair(SecondHandleKey, DxfCode.ExtendedDataHandle, protectorHandle2),
         .. Pair(SecondNumberKey, DxfCode.ExtendedDataInteger32, dto.Number2),
     ];
@@ -64,7 +64,7 @@ public static class ProtectionAreaXData
 
         var secondHandle = Get(map, SecondHandleKey) as string;
 
-        if (kind == ProtectionAreaKind.SingleWire && secondHandle is null)
+        if (kind is ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod && secondHandle is null)
             return null;
 
         return new ProtectionAreaReferenceDto

@@ -8,7 +8,7 @@ All layers live in `db.LayerTableId` (`LayerTable`); each layer is a `LayerTable
 
 - Read/modify only inside a transaction. `LayerTable` → `ForRead`, `UpgradeOpen()` only to add.
   `LayerTableRecord` → `ForWrite` only to change properties.
-- Names are **case-insensitive** (`Has("lp-zone")` finds `LP-ZONE`); ≤ 255 chars; validate with
+- Names are **case-insensitive** (`Has("a-walls")` finds `A-WALLS`); ≤ 255 chars; validate with
   `SymbolUtilityServices.ValidateSymbolName(name, false)` (throws on `< > / \ : ; ? * | , =`).
 - `lt[name]` throws `eKeyNotFound` → always `lt.Has(name)` first.
 - The `LayerTable` iterator skips erased records.
@@ -29,7 +29,7 @@ if (!lt.Has(name))
 }
 ```
 
-`LayerHelper.EnsureLayer(tr, db, "LP-ZONE", 1)` wraps this and returns the id of the new or existing layer.
+`LayerHelper.EnsureLayer(tr, db, "A-WALLS", 1)` wraps this and returns the id of the new or existing layer.
 Search by condition: `LayerHelper.FindLayers(db, l => l.IsFrozen)`.
 
 ## Current layer
@@ -55,7 +55,7 @@ Search by condition: `LayerHelper.FindLayers(db, l => l.IsFrozen)`.
 ## Objects on a layer
 
 - **Fast, current space only, skips frozen layers:**
-  `ed.SelectAll(new SelectionFilter(new[]{ new TypedValue((int)DxfCode.LayerName, "LP-*") }))`
+  `ed.SelectAll(new SelectionFilter(new[]{ new TypedValue((int)DxfCode.LayerName, "A-*") }))`
   (wildcards and comma lists allowed; combine with `DxfCode.Start` for type).
 - **Reliable, all spaces, any layer state:** iterate every `BlockTableRecord` with `IsLayout == true`
   (optionally all definitions) and compare `ent.Layer` with `StringComparison.OrdinalIgnoreCase`.

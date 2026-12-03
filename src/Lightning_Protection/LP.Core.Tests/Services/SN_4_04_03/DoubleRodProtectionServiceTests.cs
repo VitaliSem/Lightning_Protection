@@ -230,23 +230,41 @@ public class DoubleRodProtectionServiceTests
     // -------------------------------------------------------------------------
 
     [Fact]
-    public void Calculate_CombinedNoSag_HxBelowHc_FullRadius()
+    public void Calculate_DocExample_MatchesStandard()
     {
-        // h=30, L=10 (<=Lc=75), P0_900, hx=5
-        // No sag: hc = h0 = 25.5, rx = r0*(h0-hx)/h0 = 36*(25.5-5)/25.5
+        // doc section 10: h=30, L=90, P0_990, hx=10 => rx=14, Lmax=142.5, Lc=67.5, hc=16.8, rcx=24*(16.8-10)/16.8
+        var result = DoubleRodProtectionService.Calculate(
+            MakeSymmetricProtector(30, 90), LightningProtectionReliability.P0_990, 10);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Result.IsCombined);
+        Assert.Equal(14.0, result.Result.Rod1Area.Radius, precision: 5);
+        Assert.Equal(142.5, result.Result.Lmax, precision: 5);
+        Assert.Equal(67.5, result.Result.Lc, precision: 5);
+        Assert.Equal(16.8, result.Result.Hc, precision: 5);
+        Assert.Equal(24.0, result.Result.Rc, precision: 5);
+        Assert.Equal(24.0 * 6.8 / 16.8, result.Result.Rcx, precision: 5);
+        Assert.Equal(45.0, result.Result.Lx1, precision: 5);
+        Assert.Equal(45.0, result.Result.Lx2, precision: 5);
+    }
+
+    [Fact]
+    public void Calculate_CombinedNoSag_HxBelowHc_RcxEqualsRx()
+    {
+        // h=30, L=10 (<=Lc=75), P0_900, hx=5: hc = h0 = 25.5, rc = r0 = 36 => rcx = rx
         double h = 30, hx = 5;
         double h0 = 0.85 * h;
         double r0 = 1.2 * h;
         double expectedRx = r0 * (h0 - hx) / h0;
-        double expectedLx = 10 / 2.0;
 
         var result = DoubleRodProtectionService.Calculate(
             MakeSymmetricProtector(h, 10), LightningProtectionReliability.P0_900, hx);
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Result.IsCombined);
-        Assert.Equal(expectedRx, result.Result.Rx, precision: 5);
-        Assert.Equal(expectedLx, result.Result.Lx, precision: 5);
+        Assert.Equal(expectedRx, result.Result.Rod1Area.Radius, precision: 5);
+        Assert.Equal(expectedRx, result.Result.Rcx, precision: 5);
+        Assert.Equal(5.0, result.Result.Lx1, precision: 5);
     }
 
     [Fact]
@@ -262,7 +280,6 @@ public class DoubleRodProtectionServiceTests
         double hc = ((lmax - L) / (lmax - lc)) * h0;
         double hx = 20;
 
-        // hx >= hc? hc will be less than h0 but let's verify
         double expectedRx = r0 * (h0 - hx) / h0;
         double expectedLx = L * (h0 - hx) / (2.0 * (h0 - hc));
 
@@ -271,8 +288,11 @@ public class DoubleRodProtectionServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Result.IsCombined);
-        Assert.Equal(expectedRx, result.Result.Rx, precision: 5);
-        Assert.Equal(expectedLx, result.Result.Lx, precision: 5);
+        Assert.True(hx >= hc);
+        Assert.Equal(expectedRx, result.Result.Rod1Area.Radius, precision: 5);
+        Assert.Equal(0, result.Result.Rcx, precision: 5);
+        Assert.Equal(expectedLx, result.Result.Lx1, precision: 5);
+        Assert.Equal(expectedLx, result.Result.Lx2, precision: 5);
     }
 
     [Fact]
@@ -288,19 +308,51 @@ public class DoubleRodProtectionServiceTests
         double hc = ((lmax - L) / (lmax - lc)) * h0;
         double hx = 5;
 
-        // hx < hc: lx = L/2, rc = r0*(h0-hc)/h0, rx = rc*(hc-hx)/hc
-        double expectedLx = L / 2.0;
-        double rc = r0 * (h0 - hc) / h0;
-        double expectedRx = rc * (hc - hx) / hc;
+        // hx < hc: lx = L/2, rc = r0 (formula 10.6), rcx = rc*(hc-hx)/hc (formula 10.4)
+        double expectedRcx = r0 * (hc - hx) / hc;
 
         var result = DoubleRodProtectionService.Calculate(
             MakeSymmetricProtector(h, L), LightningProtectionReliability.P0_900, hx);
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Result.IsCombined);
-        Assert.Equal(expectedRx, result.Result.Rx, precision: 5);
-        Assert.Equal(expectedLx, result.Result.Lx, precision: 5);
+        Assert.Equal(r0 * (h0 - hx) / h0, result.Result.Rod1Area.Radius, precision: 5);
+        Assert.Equal(expectedRcx, result.Result.Rcx, precision: 5);
+        Assert.Equal(L / 2.0, result.Result.Lx1, precision: 5);
     }
+
+    [Fact]
+    public void Calculate_UnequalHeights_LmaxIsSmallerOfBoth()
+    {
+        // h1=20 (Lmax=95), h2=60 (Lmax=(4.75-3.57e-3*30)*60), P0_990
+        var result = DoubleRodProtectionService.Calculate(
+            MakeProtector(20, 60, 50), LightningProtectionReliability.P0_990, 0);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(4.75 * 20, result.Result.Lmax, precision: 5);
+        Assert.Equal(2.25 * 20, result.Result.Lc, precision: 5);
+    }
+
+    [Fact]
+    public void Calculate_HxAboveBothConeHeights_ReturnsFail()
+    {
+        // h=30, P0_990: h0=24 < hx=25 < h
+        var result = DoubleRodProtectionService.Calculate(
+            MakeSymmetricProtector(30, 50), LightningProtectionReliability.P0_990, 25);
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains("no protection area", result.Message);
+    }
+
+    [Fact]
+    public void Calculate_SamePosition_ReturnsFail()
+    {
+        var result = DoubleRodProtectionService.Calculate(
+            MakeSymmetricProtector(30, 0), LightningProtectionReliability.P0_990, 0);
+
+        Assert.False(result.IsSuccess);
+    }
+
 
     // -------------------------------------------------------------------------
     // Lmax coefficients
@@ -605,6 +657,6 @@ public class DoubleRodProtectionServiceTests
         var resultHigh = DoubleRodProtectionService.Calculate(protector, LightningProtectionReliability.P0_900, 20);
 
         Assert.True(resultLow.IsSuccess && resultHigh.IsSuccess);
-        Assert.True(resultLow.Result.Rx > resultHigh.Result.Rx);
+        Assert.True(resultLow.Result.Rod1Area.Radius > resultHigh.Result.Rod1Area.Radius);
     }
-}
+}

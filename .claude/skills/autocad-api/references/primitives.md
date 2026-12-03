@@ -8,7 +8,7 @@ Source: `primitives-guide.md`. Full code: `../examples/PrimitivesHelper.cs`.
 | Circle | `Circle` | `CIRCLE` | `new Circle(center, Vector3d.ZAxis, r)` | `Center`, `Radius`, `Diameter`, `Area` |
 | Lightweight polyline | `Polyline` | `LWPOLYLINE` | `new Polyline()` + `AddVertexAt` | `NumberOfVertices`, `Closed`, `Length`, `Area` |
 
-`Polyline2d` / `Polyline3d` are the "heavy" types (DXF `POLYLINE`) — use `Polyline` for all 2D zone outlines.
+`Polyline2d` / `Polyline3d` are the "heavy" types (DXF `POLYLINE`) — use `Polyline` for all 2D outlines.
 
 ## Append to a space
 
@@ -55,8 +55,8 @@ Helpers (in `PrimitivesHelper`):
   so two flags are needed. Minor arc θ = `2·asin(c / 2R)`, major = `2π − θ`; requires `R ≥ c/2`.
   Rule of thumb for **minor** arcs: CCW (positive) bulges to the **right** of start→end, CW to the left.
 - `TangentBulge(incomingDirection, start, end)` — arc that continues tangentially from the previous segment
-  (`bulge = tan(φ/2)`, φ = signed angle from the incoming direction to the chord). Used by
-  `ProtectionAreaDrawer` to draw external-tangent zone outlines without storing arc centres.
+  (`bulge = tan(φ/2)`, φ = signed angle from the incoming direction to the chord): draws outlines made of
+  tangent lines and arcs without storing arc centres.
 - Read back: `pl.GetSegmentType(i) == SegmentType.Arc` → `pl.GetArcSegment2dAt(i).Radius`;
   signed angle = `4 * Math.Atan(pl.GetBulgeAt(i))`.
 

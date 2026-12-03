@@ -154,10 +154,10 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_P0990_H60_HxGround_ReturnsExpectedRadius()
     {
-        // h=60 (30 < h <= 100): h0=0.8*60=48, r0=(0.95-7.14e-3*(60-30))*60
+        // h=60 (30 < h <= 100): h0=0.8*60=48, r0=(0.95-7.14e-4*(60-30))*60
         double h = 60;
         double h0 = 0.8 * h;
-        double r0 = (0.95 - 7.14e-3 * (h - 30)) * h;
+        double r0 = (0.95 - 7.14e-4 * (h - 30)) * h;
         double expected = r0 * h0 / h0;
 
         var result = SingleWireProtectionService.Calculate(MakeSymmetricProtector(h), LightningProtectionReliability.P0_990, 0);
@@ -183,6 +183,17 @@ public class SingleWireProtectionServiceTests
         Assert.Equal(expected, result.Result.Radius2, precision: 5);
     }
 
+    [Fact]
+    public void Calculate_P0990_H100_RadiusContinuousWithNextRange()
+    {
+        // r0 at h=100 from both ranges: (0.95-7.14e-4*70)*100 = 90.002 and (0.9-1e-3*0)*100 = 90
+        var atBoundary = SingleWireProtectionService.Calculate(MakeSymmetricProtector(100), LightningProtectionReliability.P0_990, 0);
+        var justAbove = SingleWireProtectionService.Calculate(MakeSymmetricProtector(100.001), LightningProtectionReliability.P0_990, 0);
+
+        Assert.True(atBoundary.IsSuccess && justAbove.IsSuccess);
+        Assert.Equal(justAbove.Result.Radius1, atBoundary.Result.Radius1, precision: 1);
+    }
+
     // -------------------------------------------------------------------------
     // Reliability 0.999
     // -------------------------------------------------------------------------
@@ -190,12 +201,22 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_P0999_H20_HxGround_ReturnsExpectedRadius()
     {
-        // h=20 (<=30): h0=0.7*20=14, r0=0.7*20=14 => rx=14
+        // h=20 (<=30): h0=0.75*20=15, r0=0.7*20=14 => rx=14
         var result = SingleWireProtectionService.Calculate(MakeSymmetricProtector(20), LightningProtectionReliability.P0_999, 0);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(14.0, result.Result.Radius1, precision: 5);
         Assert.Equal(14.0, result.Result.Radius2, precision: 5);
+    }
+
+    [Fact]
+    public void Calculate_P0999_H20_Hx5_UsesConeHeight075h()
+    {
+        // h=20 (<=30): h0=0.75*20=15, r0=0.7*20=14 => rx=14*(15-5)/15
+        var result = SingleWireProtectionService.Calculate(MakeSymmetricProtector(20), LightningProtectionReliability.P0_999, 5);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(14.0 * 10 / 15, result.Result.Radius1, precision: 5);
     }
 
     [Fact]

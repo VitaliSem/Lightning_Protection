@@ -75,7 +75,7 @@ Each project keeps its own knowledge in an `AGENTS.md` next to its csproj. **Rea
 
 ### AutoCAD bridge
 
-The AutoCAD abstractions in `LP.Core` (`IAcadDocument`, `IAcadTransaction`) are the bridge between calculation logic and the AutoCAD API; LP.Plugin supplies the concrete implementations. LP.Core never references AutoCAD; LP.Plugin references LP.Core.
+LP.Core never references AutoCAD. LP.Plugin references LP.Core, calls its calculation services (through `LightningProtectionServiceFactory` and `ILightningProtectionService`) and converts their `ProtectionArea` results into AutoCAD entities.
 
 ### Conventions
 
@@ -91,7 +91,7 @@ The AutoCAD abstractions in `LP.Core` (`IAcadDocument`, `IAcadTransaction`) are 
 
 - Single rod protection area — **complete** (Table 10.1)
 - Single wire protection area — **complete** (Table 10.2, including tangent-line geometry)
-- Double rod protection area — **implemented** (`DoubleRodProtectionService`, with tests); geometry of the combined outline still to be verified against the standard
+- Double rod protection area — **complete** (Tables 10.1 and 10.3; the horizontal section is built per 10.1.5: one outline below hc, one per rod at or above hc; beyond Lmax the protectors are refused as a double rod)
 - Double wire protection area — **not implemented** (throws `NotImplementedException`)
-- AutoCAD plugin (`LP.Plugin`) — **in progress**: `lightning_protector_insert`, `lightning_protector_edit`, `lightning_protector_toggle_active`, `lightning_protector_delete` and `lightning_protector_focus` implemented; `lightning_protection_area_single_rod` draws the single-rod protection area and `lightning_protection_area_single_wire` the single-wire protection area between two suspension points (method choice, SN 4.04.03 only; rod and wire areas linked to their protectors through extended data); the double rod and double wire drawing commands not yet
+- AutoCAD plugin (`LP.Plugin`) — **in progress**: `lightning_protector_insert`, `lightning_protector_edit`, `lightning_protector_toggle_active`, `lightning_protector_delete` and `lightning_protector_focus` implemented; `lightning_protection_area_single_rod` draws the single-rod protection area, `lightning_protection_area_single_wire` the single-wire protection area between two suspension points and `lightning_protection_area_double_rod` the double-rod protection area of two protectors (method choice, SN 4.04.03 only; areas linked to their protectors through extended data); the double wire drawing command not yet
 - WPF UI (`LP.UI`) — **in progress**: main window with the Lightning protectors page, opened in AutoCAD by `lightning_protection_ui` or standalone by `LP.UI.App`; the grid lists the drawing's protectors (attributes, X; Y, go-to-drawing button); **Add** and **Edit** open the protector dialog in add or edit mode (sharing the `lightning_protector_insert` / `lightning_protector_edit` logic; edit keeps the position and can switch the active status); **Delete** asks for confirmation in a modal dialog and erases the selected protector (sharing the `lightning_protector_delete` logic); the toolbar switch toggles the selected protector between active and inactive without confirmation (sharing the `lightning_protector_toggle_active` logic); settings and calculation-method pages not yet

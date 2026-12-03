@@ -79,15 +79,15 @@ namespace LP.Core.Services.SN_4_04_03
                 if (wireArea == null)
                     return OperationResult<ProtectionArea>.Fail("Protection area cannot be null.");
 
-                Point3D c1 = wireArea.PinPoint1;
-                Point3D c2 = wireArea.PinPoint2;
-                double r1 = wireArea.Radius1;
-                double r2 = wireArea.Radius2;
+                var c1 = wireArea.PinPoint1;
+                var c2 = wireArea.PinPoint2;
+                var r1 = wireArea.Radius1;
+                var r2 = wireArea.Radius2;
 
                 if (r1 <= 0 || r2 <= 0)
                     return OperationResult<ProtectionArea>.Fail("Both protection radii must be greater than zero.");
 
-                double d = GeometryService.Get2DDistance(c1, c2);
+                var d = GeometryService.Get2DDistance(c1, c2);
 
                 if (d == 0)
                     return OperationResult<ProtectionArea>.Fail("The two pinning points cannot be at the same location.");
@@ -96,24 +96,24 @@ namespace LP.Core.Services.SN_4_04_03
                     return OperationResult<ProtectionArea>.Fail("One circle is contained within the other; no external tangent exists.");
 
                 // θ — angle of the line of centres relative to the horizontal X axis
-                double theta = GeometryService.GetAngleToHorizontal(c1, c2);
+                var theta = GeometryService.GetAngleToHorizontal(c1, c2);
 
                 // α — tangent deviation angle: cos(α) = (R1 - R2) / d
-                double alpha = GeometryService.GetTangentDeviationAngle(c1, r1, c2, r2);
+                var alpha = GeometryService.GetTangentDeviationAngle(c1, r1, c2, r2);
 
                 // Tangent points on circle 1 (upper: θ+α, lower: θ-α)
-                double xt1_upper = c1.X + r1 * Math.Cos(theta + alpha);
-                double yt1_upper = c1.Y + r1 * Math.Sin(theta + alpha);
+                var xt1_upper = c1.X + r1 * Math.Cos(theta + alpha);
+                var yt1_upper = c1.Y + r1 * Math.Sin(theta + alpha);
 
-                double xt1_lower = c1.X + r1 * Math.Cos(theta - alpha);
-                double yt1_lower = c1.Y + r1 * Math.Sin(theta - alpha);
+                var xt1_lower = c1.X + r1 * Math.Cos(theta - alpha);
+                var yt1_lower = c1.Y + r1 * Math.Sin(theta - alpha);
 
                 // Tangent points on circle 2 (upper: θ+α, lower: θ-α)
-                double xt2_upper = c2.X + r2 * Math.Cos(theta + alpha);
-                double yt2_upper = c2.Y + r2 * Math.Sin(theta + alpha);
+                var xt2_upper = c2.X + r2 * Math.Cos(theta + alpha);
+                var yt2_upper = c2.Y + r2 * Math.Sin(theta + alpha);
 
-                double xt2_lower = c2.X + r2 * Math.Cos(theta - alpha);
-                double yt2_lower = c2.Y + r2 * Math.Sin(theta - alpha);
+                var xt2_lower = c2.X + r2 * Math.Cos(theta - alpha);
+                var yt2_lower = c2.Y + r2 * Math.Sin(theta - alpha);
 
                 var points = new List<ProtectionPoint>
                 {
@@ -136,12 +136,12 @@ namespace LP.Core.Services.SN_4_04_03
 
         private static double CalculateRadius(double h, LightningProtectionReliability reliability, double hx)
         {
-            double h0 = CalculateConeHeight(h, reliability);
+            var h0 = CalculateConeHeight(h, reliability);
             
             if (hx >= h0)
                 return 0;
 
-            double r0 = CalculateConeBaseRadius(h, reliability);
+            var r0 = CalculateConeBaseRadius(h, reliability);
             return r0 * (h0 - hx) / h0;
         }
 
@@ -159,7 +159,7 @@ namespace LP.Core.Services.SN_4_04_03
 
                 case LightningProtectionReliability.P0_999:
                     if (h <= 30)
-                        return 0.7 * h;
+                        return 0.75 * h;
                     if (h <= 100)
                         return (0.75 - 4.28e-4 * (h - 30)) * h;
                     // 100 < h <= 150
@@ -182,7 +182,7 @@ namespace LP.Core.Services.SN_4_04_03
                     if (h <= 30)
                         return 0.95 * h;
                     if (h <= 100)
-                        return (0.95 - 7.14e-3 * (h - 30)) * h;
+                        return (0.95 - 7.14e-4 * (h - 30)) * h;
                     // 100 < h <= 150
                     return (0.9 - 1e-3 * (h - 100)) * h;
 

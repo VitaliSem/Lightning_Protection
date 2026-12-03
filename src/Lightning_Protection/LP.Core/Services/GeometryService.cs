@@ -1,4 +1,5 @@
 using System;
+using LP.Core.Constants;
 using LP.Core.Models.Base;
 
 namespace LP.Core.Services
@@ -28,6 +29,22 @@ namespace LP.Core.Services
 
             double cosAlpha = (radius1 - radius2) / d;
             return Math.Acos(cosAlpha);
+        }
+
+        /// <summary>
+        /// Returns the point where a line from an external point touches a circle, on the side reached by turning
+        /// from the centre-to-point direction counter-clockwise or clockwise; null when the point is not outside the circle.
+        /// </summary>
+        public static Point3D GetTangentPoint(Point3D from, Point3D center, double radius, bool counterClockwise)
+        {
+            var d = Get2DDistance(center, from);
+
+            if (d <= radius + ToleranceConstants.Geometry)
+                return null;
+
+            var angle = GetAngleToHorizontal(center, from) + (counterClockwise ? 1 : -1) * Math.Acos(radius / d);
+
+            return new Point3D(center.X + radius * Math.Cos(angle), center.Y + radius * Math.Sin(angle), 0);
         }
     }
 }

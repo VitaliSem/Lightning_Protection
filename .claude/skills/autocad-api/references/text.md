@@ -46,7 +46,7 @@ Assigning plain text to `Contents` wipes inline formatting; replacing inside `Co
 interrupted by codes. Unbalanced `{`/`}` breaks formatting.
 
 Other MText props: `LineSpacingStyle`/`LineSpacingFactor`, `BackgroundFill` + `BackgroundFillColor` +
-`BackgroundScaleFactor` (mask — useful for labels placed over zone hatching/lines).
+`BackgroundScaleFactor` (mask — useful for labels placed over hatching/lines).
 
 ## Size of the text field
 
@@ -66,7 +66,7 @@ Other MText props: `LineSpacingStyle`/`LineSpacingFactor`, `BackgroundFill` + `B
 - Assigning a style to MText resets inline fonts.
 - Annotative style: `tsr.Annotative = AnnotativeStates.True` — text created with it becomes annotative.
 
-## Annotative text (project use: labels with fixed sheet height)
+## Annotative text (labels with a fixed sheet height)
 
 Combine with the scales reference: set `ent.Annotative = AnnotativeStates.True` (or use an annotative style),
 then add at least one scale context: `ent.AddContext(occ.GetContext(scaleName))`. `Height` = paper height

@@ -20,8 +20,11 @@ public static class SingleWireProtectionAreaBuild
     /// Calculates the protection area of the wire between the protectors with the given numbers by the chosen method and draws
     /// its outline with a label in model space on the protection area layer. The caller commits the transaction on success.
     /// </summary>
-    public static OperationResult<(double Rx1M, double Rx2M)> Build(Transaction tr, Database db, SingleWireProtectionAreaDto dto)
+    public static OperationResult<(double Rx1M, double Rx2M)> Build(Transaction tr, Database db, ProtectionAreaSpanDto dto)
     {
+        if (dto.Kind != ProtectionAreaKind.SingleWire)
+            return Fail($"A single wire area cannot be built as {dto.Kind}.");
+
         if (dto.Number1 == dto.Number2)
             return Fail(string.Format(CultureInfo.InvariantCulture,
                 "The wire needs two different suspension points; #{0} was given twice.", dto.Number1));
@@ -74,7 +77,7 @@ public static class SingleWireProtectionAreaBuild
 
         if (dto.RemoveExisting)
             ProtectionAreaBuildHelper.Erase(tr,
-                ProtectionAreaFinder.FindBySpan(tr, db, protector1.Reference.Id, protector2.Reference.Id));
+                ProtectionAreaFinder.FindBySpan(tr, db, protector1.Reference.Id, protector2.Reference.Id, dto.Kind));
 
         var label = ProtectionAreaLabel.ForArea(area.Result, ProtectionAreaKind.SingleWire, unitsPerMeter);
         label.MethodName = CalculationMethodOption.All.First(o => o.Method == dto.Method).Name;
