@@ -2,16 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using LP.Core.Constants;
 using LP.Core.Models.Base;
 
 namespace LP.Core.Services
 {
     public static class ProtectionOutlineService
     {
-        private const double PointTolerance = 1e-9;
-        private const double ParallelTolerance = 1e-9;
-        private const double RadiusTolerance = 1e-9;
-
         /// <summary>Converts a protection area outline into polyline vertices with bulges.</summary>
         public static OperationResult<List<OutlineVertex>> ToVertices(ProtectionArea area)
         {
@@ -61,10 +58,10 @@ namespace LP.Core.Services
 
             var chord = GeometryService.Get2DDistance(start, end);
 
-            if (chord < PointTolerance)
+            if (chord < ToleranceConstants.Geometry)
                 return string.Format(CultureInfo.InvariantCulture, "The arc at outline point {0} starts and ends at the same point.", index + 1);
 
-            if (chord / 2 > radius + RadiusTolerance)
+            if (chord / 2 > radius + ToleranceConstants.Geometry)
                 return string.Format(CultureInfo.InvariantCulture,
                     "The arc at outline point {0} has a radius of {1:0.###}, shorter than half its chord ({2:0.###}).",
                     index + 1, radius, chord / 2);
@@ -88,12 +85,12 @@ namespace LP.Core.Services
                 var incomingX = start.X - points[previous].Point.X;
                 var incomingY = start.Y - points[previous].Point.Y;
 
-                if (Math.Sqrt(incomingX * incomingX + incomingY * incomingY) > PointTolerance)
+                if (Math.Sqrt(incomingX * incomingX + incomingY * incomingY) > ToleranceConstants.Geometry)
                 {
                     var cross = incomingX * chordY - incomingY * chordX;
                     var phi = Math.Atan2(cross, incomingX * chordX + incomingY * chordY);
 
-                    if (Math.Abs(Math.Sin(phi)) > ParallelTolerance)
+                    if (Math.Abs(Math.Sin(phi)) > ToleranceConstants.Geometry)
                         return BulgeFromRadius(start, end, radius, Math.Abs(phi) > Math.PI / 2, phi > 0);
                 }
             }

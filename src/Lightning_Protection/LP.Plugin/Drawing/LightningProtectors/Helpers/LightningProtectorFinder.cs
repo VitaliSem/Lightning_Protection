@@ -7,7 +7,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models.Blocks;
 
-namespace LP.Plugin.Drawing.LightningProtectors;
+namespace LP.Plugin.Drawing.LightningProtectors.Helpers;
 
 /// <summary>Locates lightning protector block references in a drawing.</summary>
 public static class LightningProtectorFinder
@@ -61,6 +61,36 @@ public static class LightningProtectorFinder
             _ => OperationResult<LightningProtectorReferenceDto>.Fail(
                 string.Format(CultureInfo.InvariantCulture, DuplicateNumberMessage, number)),
         };
+    }
+
+    /// <summary>
+    /// Finds the lightning protector with the given number to build a protection area for: it must be in model space, have valid
+    /// attributes and be active. Returns the reference with its block data.
+    /// </summary>
+    public static OperationResult<LightningProtectorDto> FindToBuildArea(Transaction tr, Database db, int number)
+    {
+        var found = FindByNumber(tr, db, number);
+
+        if (!found.IsSuccess)
+            return OperationResult<LightningProtectorDto>.Fail(found.Message);
+
+        var reference = found.Result;
+
+        if (reference.LayoutName is not null)
+            return OperationResult<LightningProtectorDto>.Fail(string.Format(CultureInfo.InvariantCulture,
+                "Lightning protector #{0} is on layout '{1}'; protection areas are built in model space only.",
+                number, reference.LayoutName));
+
+        var data = LightningProtectorBlockService.FromAttributeValues(reference.AttributeValues);
+
+        if (!data.IsSuccess)
+            return OperationResult<LightningProtectorDto>.Fail(data.Message);
+
+        if (!data.Result.IsActive)
+            return OperationResult<LightningProtectorDto>.Fail(string.Format(CultureInfo.InvariantCulture,
+                "Lightning protector #{0} is inactive; activate it to build its protection area.", number));
+
+        return OperationResult<LightningProtectorDto>.Ok(new LightningProtectorDto { Reference = reference, Data = data.Result });
     }
 
     private static bool HasNumber(LightningProtectorReferenceDto protector, int number) =>

@@ -2,7 +2,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 
 namespace LP.Plugin.Models.ProtectionAreas;
 
-public class ProtectionAreaAppendDto
+public class ProtectionAreaCreateDto
 {
     public ObjectId LayerId { get; set; }
     public List<Entity> Entities { get; set; } = [];

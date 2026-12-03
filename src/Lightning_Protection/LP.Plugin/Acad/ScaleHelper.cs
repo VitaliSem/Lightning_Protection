@@ -6,6 +6,8 @@ namespace LP.Plugin.Acad;
 /// <summary>Annotation scales (CANNOSCALE) and scale contexts of annotative objects.</summary>
 public static class ScaleHelper
 {
+    public static double GetScaleFactor(AnnotationScale scale) => scale.DrawingUnits / scale.PaperUnits;
+
     public static ObjectContextCollection GetScaleCollection(Database db) =>
         db.ObjectContextManager.GetContextCollection(AcadConstants.AnnotationScalesKey);
 

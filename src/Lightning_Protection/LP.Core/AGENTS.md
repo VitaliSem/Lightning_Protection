@@ -12,7 +12,7 @@ Project-specific guidance for `LP.Core`. Cross-project rules (build/test command
 - `Models/` — domain models (see below).
 - `Services/` — calculation and block-data services.
 - `Interfaces/` — service contract and AutoCAD abstractions.
-- `Constants/` — names that must not be hard-coded elsewhere: `LightningProtectorAttributes` (attribute tags, height text prefixes, editable-tag list), `ViewFocusConstants` (fill fraction and minimum view height used when focusing the view), `LayerConstants` (drawing layers: `LightningProtectors` = `L_LP_Lightning_Protectors`, `ProtectionAreas` = `L_LP_Lightning_Protection_Areas`).
+- `Constants/` — names that must not be hard-coded elsewhere: `LightningProtectorAttributes` (attribute tags, height text prefixes, editable-tag list), `ViewFocusConstants` (fill fraction and minimum view height used when focusing the view), `LayerConstants` (drawing layers: `LightningProtectors` = `L_LP_Lightning_Protectors`, `ProtectionAreas` = `L_LP_Lightning_Protection_Areas`), `ToleranceConstants` (comparison tolerances: `Geometry` for geometric checks such as coincident points, `DisplayedLength` for lengths shown to the centimetre, such as rx on the plugin's area label).
 - `Helpers/` — generic helpers: `AttributeValueHelper` (`Clean`, `GetValue`, `TryParseNumber`), `ReliabilityHelper` (`ToValue`: 0.900 / 0.990 / 0.999).
 - `Enums/` — `LightningProtectionReliability`, `CalculationMethod` (calculation methodologies; `SN_4_04_03` only so far), `ProtectionAreaKind` (single rod, single wire, double rod, double wire; stored by name in the plugin's protection area extended data).
 
