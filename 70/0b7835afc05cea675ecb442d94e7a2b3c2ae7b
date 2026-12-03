@@ -1,0 +1,75 @@
+.claude/skills/autocad-api/examples/LayerHelper.cs
+  s_02b6071bd44d4f::t_3442c6035f99ad 190
+.claude/skills/autocad-api/references/annotation-scales.md
+  s_02b6071bd44d4f::t_f2dda9e5480385 7,32,34,36
+.claude/skills/autocad-api/references/blocks.md
+  s_02b6071bd44d4f::t_8319ddefceb066 34
+.claude/skills/autocad-api/references/layers.md
+  s_02b6071bd44d4f::t_a48b07d65ece12 11,32,58
+.claude/skills/autocad-api/references/primitives.md
+  s_02b6071bd44d4f::t_0829e8e585334b 11,58-59
+.claude/skills/autocad-api/references/text.md
+  s_02b6071bd44d4f::t_854efbcec033b3 49,69
+CLAUDE.md
+  s_02b6071bd44d4f::t_199406504d33d0 78,94,96
+docs/SN_4.04.03-2020_section_10.1/SN_4.04.03-2020_section_10.1_protection_zone.md
+  s_02b6071bd44d4f::t_02a29bdbbcc88f 67,98,110,112,116-117,145,159,162,165-166,199-203,237
+src/Lightning_Protection/LP.Core.Tests/Services/SN_4_04_03/DoubleRodProtectionServiceTests.cs
+  s_02b6071bd44d4f::t_026d397f62cc14 1-662
+src/Lightning_Protection/LP.Core.Tests/Services/SN_4_04_03/SingleWireProtectionServiceTests.cs
+  s_02b6071bd44d4f::t_7bb6eda2eb77a2 157,160,186-196,204,212-221
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_02b6071bd44d4f::t_04c112bb3be65d 8,36,43,57-58,62-63
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/DoubleRod/DoubleRodProtectionArea.cs
+  s_02b6071bd44d4f::t_b62a6d49345f6e 16,31,33-34,45,51
+src/Lightning_Protection/LP.Core/Services/GeometryService.cs
+  s_02b6071bd44d4f::t_2b74c8d54dfde6 2,33-48
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/SingleWireProtectionService.cs
+  s_02b6071bd44d4f::t_a0accd68729579 82-85,90,99,102,105-106,108-109,112-113,115-116,139,144,162,185
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_02b6071bd44d4f::t_59a0ceecbb418c 24,29,48-49,51-54
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_02b6071bd44d4f::t_f914fca4ce322d 29-38,75-81,86-87,103-110
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_02b6071bd44d4f::t_b8bc33e467e345 5,158,179,181,222-327
+src/Lightning_Protection/LP.Plugin/Constants/CommandNames.cs
+  s_02b6071bd44d4f::t_2e2c2287b10486 18
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaDrawer.cs
+  s_02b6071bd44d4f::t_0c86bc42bab69e 8,12-13,17,20-22,24-30,32-45,47-48,51,54,56,62,66,68
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaFinder.cs
+  s_02b6071bd44d4f::t_2b94e802a3a6ad 19-21,26
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaXData.cs
+  s_02b6071bd44d4f::t_9edc4d5e93dee6 27,30,67
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreas/ProtectionAreaSpanDto.cs
+  s_02b6071bd44d4f::t_5963054ba4d1c5 1-2,5,9
+src/Lightning_Protection/LP.Core.Tests/Services/ProtectionOutlineServiceTests.cs
+  s_02b6071bd44d4f::t_d2847930c7cc65 143-169
+src/Lightning_Protection/LP.Core.Tests/Services/SN_4_04_03/DoubleRodProtectionServiceGetProtectionAreaTests.cs
+  s_02b6071bd44d4f::t_498fda0b243e08 1,12,14-15,17-18,20-21,23-26,29,31-32,34-35,37-38,40-43,45-49,51-52,54-55,59,61,63-64,67-69,72,74-77,79,81-83,87,91,93-109,113,115-116,118,120-123,125-129,133,135-146,150,152-163,167,169-172,174,176-179,183,187,189-204,208,210-212,214,216-218,222,224-232,236,238-241,243,245-246,250,252-255,257,259-262,264-266,268,270
+src/Lightning_Protection/LP.Core/Services/ProtectionOutlineService.cs
+  s_02b6071bd44d4f::t_85b75a227f2c74 12-33
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/DoubleRodProtectionService.cs
+  s_02b6071bd44d4f::t_8372ba511d00fe 3-4,48-49,51-54,56-57,68-71,73,75-76,78-80,82-87,89,91-93,95-96,100-102,105-107,117-119,129-131,133-136,138,140,142-150,153-156,166-167,169,171-172,174-176,178,180-182,187-189,191,193-195,197-199,201-202,204-205,207,209-210,212-235,237-242,245-250,299-319,321
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/DoubleRodProtectionAreaBuild.cs
+  s_02b6071bd44d4f::t_5b63b72baff081 1,3-4,6-9,11-14,16,18-19,21-26,28-29,31-33,35,37-38,40,42-43,45-46,48,50-60,62-100,103,105,107-113,116,119-120
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaLabel.cs
+  s_02b6071bd44d4f::t_3839e8aebee697 8,40,56,58-59,61-82,86-87
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/SingleWireProtectionAreaBuild.cs
+  s_02b6071bd44d4f::t_180f3351a96e69 23,25-27,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "700b7835afc05cea675ecb442d94e7a2b3c2ae7b",
+  "prompts": {},
+  "sessions": {
+    "s_02b6071bd44d4f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a9be248-c15d-4768-a808-eb11586b9519",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
