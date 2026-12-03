@@ -3,6 +3,7 @@ using LP.Core.Constants;
 using LP.Core.Models.Base;
 using LP.Core.Services;
 using LP.Plugin.Acad;
+using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Drawing.LightningProtectors;

@@ -13,6 +13,9 @@ public static class LayerHelper
         return lt.Has(layerName) ? lt[layerName] : ObjectId.Null;
     }
 
+    public static bool IsLocked(Transaction tr, ObjectId layerId) =>
+        ((LayerTableRecord)tr.GetObject(layerId, OpenMode.ForRead)).IsLocked;
+
     /// <summary>Returns an existing layer or creates it when missing.</summary>
     public static ObjectId EnsureLayer(Transaction tr, Database db, LayerDto layer)
     {

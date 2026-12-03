@@ -2,14 +2,13 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
-using LP.Core.Enums;
 using LP.Core.Models.Base;
-using LP.Core.Models.Calculation;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
-using LP.Plugin.Drawing.LightningProtectors;
+using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Drawing.ProtectionAreas;
+using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 using LP.Plugin.Models.Blocks;
 using LP.Plugin.Models.ProtectionAreas;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
@@ -186,7 +185,7 @@ public class ProtectionAreaCommands
                 RemoveExisting = removeExisting,
             };
 
-            OperationResult<SingleWireProtectionAreaResultDto> result;
+            OperationResult<(double Rx1M, double Rx2M)> result;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {

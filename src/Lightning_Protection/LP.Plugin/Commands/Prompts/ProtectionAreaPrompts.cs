@@ -84,7 +84,7 @@ public static class ProtectionAreaPrompts
     public static string FormatBuilt(int number, double hx, double rx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, Built, number, hx, rx, ReliabilityHelper.ToValue(reliability), method.Name);
 
-    public static string FormatBuiltWire(SingleWireProtectionAreaDto dto, SingleWireProtectionAreaResultDto result, CalculationMethodOption method) =>
+    public static string FormatBuiltWire(SingleWireProtectionAreaDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, BuiltWire, dto.Number1, dto.Number2, dto.HxM, result.Rx1M, result.Rx2M,
             ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 

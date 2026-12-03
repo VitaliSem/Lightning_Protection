@@ -1,9 +1,8 @@
 using LP.Core.Models.LightningProtectors.Block;
-using LP.Plugin.Models.Blocks;
 
-namespace LP.Plugin.Models.ProtectionAreas;
+namespace LP.Plugin.Models.Blocks;
 
-public class AreaProtectorDto
+public class LightningProtectorDto
 {
     public LightningProtectorReferenceDto Reference { get; set; } = new();
     public LightningProtectorBlockData Data { get; set; } = null!;

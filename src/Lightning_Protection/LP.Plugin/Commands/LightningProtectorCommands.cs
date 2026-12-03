@@ -11,6 +11,7 @@ using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
+using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;

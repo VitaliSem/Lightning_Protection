@@ -3,12 +3,12 @@ using LP.Core.Constants;
 using LP.Core.Enums;
 using LP.Plugin.Models.ProtectionAreas;
 
-namespace LP.Plugin.Drawing.ProtectionAreas;
+namespace LP.Plugin.Drawing.ProtectionAreas.Helpers;
 
 /// <summary>Locates protection area entities (areas and their labels) in model space by the protectors they belong to.</summary>
 public static class ProtectionAreaFinder
 {
-    /// <summary>Returns the single-rod areas of the protector.</summary>
+    /// <summary>Returns the protection areas of the single protector.</summary>
     public static List<ProtectionAreaReferenceDto> FindByProtector(Transaction tr, Database db, ObjectId protectorId)
     {
         var handle = protectorId.Handle.ToString();
@@ -16,7 +16,7 @@ public static class ProtectionAreaFinder
         return Find(tr, db, ProtectionAreaKind.SingleRod, a => a.ProtectorHandle == handle);
     }
 
-    /// <summary>Returns the wire areas spanned between the two protectors, in either order.</summary>
+    /// <summary>Returns the protection areas spanned between the two protectors.</summary>
     public static List<ProtectionAreaReferenceDto> FindBySpan(Transaction tr, Database db, ObjectId protectorId1, ObjectId protectorId2)
     {
         var handle1 = protectorId1.Handle.ToString();
@@ -30,12 +30,12 @@ public static class ProtectionAreaFinder
     private static List<ProtectionAreaReferenceDto> Find(Transaction tr, Database db, ProtectionAreaKind kind,
         Func<ProtectionAreaReferenceDto, bool> match)
     {
-        BlockTableRecord modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
+        var modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
         var areas = new List<ProtectionAreaReferenceDto>();
 
         foreach (ObjectId id in modelSpace)
         {
-            Entity entity = (Entity)tr.GetObject(id, OpenMode.ForRead);
+            var entity = (Entity)tr.GetObject(id, OpenMode.ForRead);
 
             if (!string.Equals(entity.Layer, LayerConstants.ProtectionAreas, StringComparison.OrdinalIgnoreCase))
                 continue;
