@@ -1,0 +1,77 @@
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_f3614386959cec::t_24611b77909a70 15
+src/Lightning_Protection/LP.Core/Constants/ToleranceConstants.cs
+  s_f3614386959cec::t_eba50c17efbed9 1-11
+src/Lightning_Protection/LP.Core/Services/ProtectionOutlineService.cs
+  s_f3614386959cec::t_878486dac02e1e 5,61,64,88,93
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_f3614386959cec::t_a0c77fd03a5edc 21,23-24,28-29,41,48-49,51-52
+src/Lightning_Protection/LP.Plugin/Acad/ScaleHelper.cs
+  s_f3614386959cec::t_66a75c3fe2f901 9-10
+src/Lightning_Protection/LP.Plugin/Acad/TextHelper.cs
+  s_f3614386959cec::t_aa6490313139f8 1-24
+src/Lightning_Protection/LP.Plugin/Acad/UnitsHelper.cs
+  s_f3614386959cec::t_fe4437215eef08 2-3,9-10,16-18
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_f3614386959cec::t_9a6e190a1d07d0 14
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_f3614386959cec::t_7568a57c78de22 87
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_f3614386959cec::t_b3db1d24579cba 9,11,188
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_f3614386959cec::t_d111f8e460a8b2 10
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/Helpers/LightningProtectorFinder.cs
+  s_f3614386959cec::t_58791a606861c6 10,66-95
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorDelete.cs
+  s_f3614386959cec::t_6fb70a93b24dd1 3
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorFocus.cs
+  s_f3614386959cec::t_fb78db33c09037 8
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorInsert.cs
+  s_f3614386959cec::t_cde6156ea616d7 8
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorToggleActive.cs
+  s_f3614386959cec::t_125b76a3b4a956 6
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorUpdate.cs
+  s_f3614386959cec::t_50efae8f311058 7
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaBuildHelper.cs
+  s_f3614386959cec::t_cbd03ef872c4c0 8,11,13,18,31,45-46,48,64
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaDrawer.cs
+  s_f3614386959cec::t_2b80320d69deea 6,8,14,25-26,43,52-53
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaFinder.cs
+  s_f3614386959cec::t_326cd3195ba1b7 6,11,19,33,38
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaLabel.cs
+  s_f3614386959cec::t_fceb5f1c7a08e8 4-5,7,11,13,29,32,36,38-40,43,45-46,48-57,59-70,80,99
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/SingleRodProtectionAreaBuild.cs
+  s_f3614386959cec::t_7ad4212af48386 2,8-10,20,24,36,39,47,57-58,63,65,72,77
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/SingleWireProtectionAreaBuild.cs
+  s_f3614386959cec::t_863b3b9dffe75e 3,9-11,21,23,29,34,47,49-50,63,73-74,79,87,92,95,99-100,102-103
+src/Lightning_Protection/LP.Plugin/Models/Blocks/LightningProtectorDto.cs
+  s_f3614386959cec::t_a49edb10c964e1 3,5
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreas/ProtectionAreaCreateDto.cs
+  s_f3614386959cec::t_a30e60ba6fdf11 5
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreas/ProtectionAreaDto.cs
+  s_f3614386959cec::t_e4edfa05235676 1-2,5,7-10
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreas/SingleRodProtectionAreaDto.cs
+  s_f3614386959cec::t_d94f7e84518501 3
+src/Lightning_Protection/LP.Plugin/Models/ProtectionAreas/SingleWireProtectionAreaDto.cs
+  s_f3614386959cec::t_bc820da1571301 3
+src/Lightning_Protection/LP.Plugin/Acad/LayerHelper.cs
+  s_f3614386959cec::t_8c84dab1eae04d 16-18
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaXData.cs
+  s_f3614386959cec::t_edf9660a8da616 7,9,12-21,23-24,27,29-32,35-50,55-62,65,77-78,82-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "894d7281dc7ec94782f782a66177b29fc0f97362",
+  "prompts": {},
+  "sessions": {
+    "s_f3614386959cec": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b1027ef4-3c1b-4680-ae61-8da70f88cfb1",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
