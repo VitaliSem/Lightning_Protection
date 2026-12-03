@@ -5,7 +5,7 @@ Project-specific guidance for `LP.Core`. Cross-project rules (build/test command
 ## Language and target
 
 - `netstandard2.0` — **no nullable reference types and no implicit usings**. Write explicit `using` directives and C# 7.3-compatible code.
-- Zero external dependencies; never references AutoCAD. AutoCAD access goes through the abstractions in `Interfaces/`.
+- Zero external dependencies; never references AutoCAD. LP.Plugin calls the services and draws their `ProtectionArea` results.
 
 ## Folder layout
 
@@ -33,14 +33,14 @@ Protector models in `Models/LightningProtectors/<Type>/` (namespace `LP.Core.Mod
 - `SingleWire/SingleWireLightningProtector` — two pin points with heights
 - `SingleWire/SingleWireProtectionArea` — two pin points with radii
 - `DoubleRod/DoubleRodLightningProtector` — two SingleRodLightningProtectors (composite)
-- `DoubleRod/DoubleRodProtectionArea` — both rod areas + zone parameters (h0, r0, L, Lmax, Lc, hc, IsCombined, rx, lx, rcx, lx1, lx2)
+- `DoubleRod/DoubleRodProtectionArea` — both rod areas + zone parameters (h0, r0, L, Lmax, Lc, hc, IsCombined, rc, rcx, lx1, lx2); the radius rx of each rod is in its rod area
 - `DoubleWire/DoubleWireLightningProtector` — two SingleWireLightningProtectors (composite)
 - `Block/` — lightning protector block data: `LightningProtectorBlockData`, `LightningProtectorBlockCreateDto`, `LightningProtectorBlockUpdateDto` (input of `LightningProtectorBlockService.Update` and `ILightningProtectorRepository.Update`), `LightningProtectorInsertDto` (create values plus the position, input of `ILightningProtectorRepository.Insert`), `LightningProtectorTypeOption` (name and description of a protector type; `All` is the fixed list of five types, hard-coded until the types come from the database, used by the UI protector dialog and the insert command), `LightningProtectorListEntry` (block data with its insertion point and, for paper space, its layout name; one row of the UI table)
 
 Calculation models in `Models/Calculation/` (namespace `LP.Core.Models.Calculation`):
 - `CalculationMethodOption` — a methodology offered to the user: `Method`, `Name`, `Description` and the `Reliabilities` it supports; `All` is the fixed list (SN 4.04.03 only). A new methodology adds a `CalculationMethod` value, an entry here and a case in `LightningProtectionServiceFactory`.
 
-`ProtectionArea` convention: `Radius == null` → straight segment starts at the point; `Radius` set → arc of that radius starts at the point; `IsLastPoint == true` closes the outline; a single point with a radius is a circle. The double-rod non-combined result is two points with radii = two separate circles (point = centre).
+`ProtectionArea` convention: `Radius == null` → straight segment starts at the point; `Radius` set → arc of that radius starts at the point; `IsLastPoint == true` closes the outline, and a following point starts the next outline of the same area (the double rod above hc has one per rod; `ProtectionOutlineService.GetOutlines` splits them); a single closed point with a radius is a circle.
 
 ## Calculation Pipeline (SN 4.04.03)
 
@@ -54,13 +54,13 @@ All calculation services follow the same pattern:
 
 Service implementations (`Services/SN_4_04_03/`):
 - `SingleRodProtectionService` — Table 10.1: single rod (fully implemented). `CalculateConeHeight` / `CalculateConeBaseRadius` are reused by the double-rod service.
-- `SingleWireProtectionService` — Table 10.2: single wire (fully implemented). Fails when hx leaves a zero radius at either pinning point (hx at or above its cone height h0), since a wire area needs both arcs. Also has `GetProtectionArea()` that computes external tangent lines between two circles (always the 4-point outline).
-- `DoubleRodProtectionService` — double rod (implemented). `Calculate()` derives averaged `h0`/`r0`, `Lmax`, `Lc`, `hc` and decides combined vs separate zones; `GetProtectionArea()` returns two circles (L > Lmax) or a 6-point closed outline (separate `hx >= hc` and `hx < hc` builders).
+- `SingleWireProtectionService` — Table 10.2: single wire (fully implemented; coefficients per СО 153-34.21.122-2003: h0 = 0.75h for P = 0.999 up to 30 m, 7.14e-4 in r0 for P = 0.990 from 30 to 100 m). Fails when hx leaves a zero radius at either pinning point (hx at or above its cone height h0), since a wire area needs both arcs. Also has `GetProtectionArea()` that computes external tangent lines between two circles (always the 4-point outline).
+- `DoubleRodProtectionService` — Tables 10.1 and 10.3, formulas 10.1–10.6: double rod (fully implemented). `Calculate()` averages `h0`/`r0` (`rc = r0`), takes the smaller `Lmax`/`Lc` of the two rods, derives `hc` and the section parameters (`rcx` below hc; `lx1`/`lx2` along the line of centres at or above hc), and fails when neither rod has a radius at hx. `GetProtectionArea()` returns one `ProtectionArea` and fails when L > Lmax (the protectors do not work together; build single-rod areas): one outline below hc (the circles rx1, rx2 joined on each side by tangent lines through the point at rcx from the middle, or by the common tangent when that point is inside a circle); at or above hc one closed outline per rod in the same point list (its circle drawn out by tangent lines to the point at lx on the axis, or just the circle). A rod with no radius at hx is left out, or is a corner of the combined outline.
 - `LightningProtectionService` — orchestrator implementing `ILightningProtectionService`. Wraps the static services; `GetSingleRodProtectionArea` fails when hx is at or above the cone height `h0` (radius 0 — no area to draw), while `SingleRodProtectionService.Calculate` still returns radius 0 there for the double-rod service; the double wire method throws `NotImplementedException`.
 Other services (`Services/`):
 - `LightningProtectionServiceFactory` — `Create(CalculationMethod)` returns the `ILightningProtectionService` of a methodology (`OperationResult`, fails for an unsupported one).
-- `GeometryService` — static 2D helpers: Get2DDistance, GetAngleToHorizontal, GetTangentDeviationAngle (Z is ignored).
-- `ProtectionOutlineService` — `ToVertices(ProtectionArea)`: an outline → polyline vertices with bulges (`OutlineVertex`). A `ProtectionPoint` stores only the arc radius, so an arc after a straight segment is taken tangent to it (exact for the single-wire outline), otherwise as the minor arc bulging away from the centroid of the points. Fails when a radius is shorter than half its chord. Used by the plugin's `ProtectionAreaDrawer`.
+- `GeometryService` — static 2D helpers: Get2DDistance, GetAngleToHorizontal, GetTangentDeviationAngle, GetTangentPoint (tangent point from an external point to a circle) (Z is ignored).
+- `ProtectionOutlineService` — `GetOutlines(ProtectionArea)`: an area → its closed outlines (split after each `IsLastPoint`); `ToVertices(ProtectionArea)`: one outline → polyline vertices with bulges (`OutlineVertex`). A `ProtectionPoint` stores only the arc radius, so an arc after a straight segment is taken tangent to it (exact for the single-wire outline), otherwise as the minor arc bulging away from the centroid of the points. Fails when a radius is shorter than half its chord. Used by the plugin's `ProtectionAreaDrawer`.
 - `ViewFocusService` — `CalculateFocusWindow`: a view window centred on given extents, sized so they fill a fixed share of the view at the view's aspect ratio (validated `OperationResult<ViewWindow>`).
 - `LightningProtectorBlockService` — data rules of the lightning protector block: block name (its layer is in `LayerConstants`), validation limits, numbering (`GetNextNumber`), protector height above ground for calculations (`GetProtectorHeight` = height + optional base height), `Create` / `Update` (validated `OperationResult<LightningProtectorBlockData>`), and conversion to/from attribute values (`ToAttributeValues` / `FromAttributeValues`).
 
@@ -68,8 +68,6 @@ Other services (`Services/`):
 
 - `ILightningProtectionService` — main service contract (single rod, single wire, double rod, double wire)
 - `ILightningProtectorRepository` — source of lightning protectors for the UI: the source name, `GetAll` (protectors ordered by number), `Focus` (show one protector by number; the message describes the outcome), `Insert` (add a protector from a `LightningProtectorInsertDto`, numbered and active), `Update` (change the values of a protector by number from a `LightningProtectorBlockUpdateDto`, never its position), `Delete` (remove a protector by number) and `PickPosition` (let the user pick a position). Implemented by LP.Plugin for the active drawing and by LP.UI.App without a drawing
-- `IAcadDocument` — document abstraction (Name, ExecuteInTransaction, GetModelSpace, Regen)
-- `IAcadTransaction` — transaction abstraction (GetObject, AddEntity, IDisposable)
 
 ## Tests
 

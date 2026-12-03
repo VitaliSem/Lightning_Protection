@@ -1,30 +1,20 @@
 ---
 name: autocad-api
-description: AutoCAD .NET API patterns for the Lightning_Protection plugin — layers, primitives (Line/Circle/Polyline with bulge arcs), DBText/MText and text styles, blocks with attributes, annotative blocks and annotation scales (CANNOSCALE). Use whenever writing or reviewing code in LP.Plugin (net48 + net8.0-windows) that touches AutoCAD (Database, Transaction, Entity, BlockTableRecord, LayerTable, AnnotationScale), or when drawing an LP.Core ProtectionArea (single rod, single wire, double rod) into a drawing.
+description: AutoCAD .NET API patterns — layers, primitives (Line/Circle/Polyline with bulge arcs), DBText/MText and text styles, blocks with attributes, annotative blocks and annotation scales (CANNOSCALE). Use whenever writing or reviewing code in LP.Plugin (net48 + net8.0-windows) that touches AutoCAD (Database, Transaction, Entity, BlockTableRecord, LayerTable, AnnotationScale).
 ---
 
-# AutoCAD .NET API for Lightning_Protection
+# AutoCAD .NET API
 
-Working rules and ready-to-copy helpers for the AutoCAD side of the solution
-`src/Lightning_Protection/Lightning_Protection.slnx`. The logic comes from the consolidated guides in
+Working rules and ready-to-copy helpers for AutoCAD .NET code. The logic comes from the consolidated guides in
 `D:\Vitali.Siamashka\Autodesk` (`layers-general-guide.md`, `primitives-guide.md`, `text-guide.md`,
-`blocks-guide.md`, `annotation-scales-guide.md`), adapted to this project.
+`blocks-guide.md`, `annotation-scales-guide.md`).
 
-## Solution layout (what may reference AutoCAD)
+## Target project
 
-| Project | Target | AutoCAD | Notes |
-| --- | --- | --- | --- |
-| `LP.Core` | `netstandard2.0` | **never** | Calculations, `ProtectionArea`, `OperationResult<T>`, `IAcadDocument`/`IAcadTransaction`. C# 7.3 style, no nullable, no implicit usings. |
-| `LP.Core.Tests` | `net8.0`, xUnit | no | Tests for LP.Core only. |
-| `LP.Plugin` | `net8.0-windows;net48` (one SDK project, `UseWPF`) | yes | `net48` → `AutoCAD.NET` 24.3.0 (AutoCAD 2024); `net8.0-windows` → `AutoCAD.NET` + `AutoCAD.NET.Core` 25.0.0 (AutoCAD 2025+). `ExcludeAssets=runtime`. **LangVersion 12, ImplicitUsings, Nullable enabled.** All code from this skill goes here. |
-| `LP.UI` | `net8.0-windows;net48`, WPF library | no | The window; references LP.Core only. The plugin shows it via `lightning_protection_ui`. |
-
-Recommended folders inside `LP.Plugin`: `Acad/` (helpers from `examples/`), `Drawing/` (`ProtectionAreaDrawer`),
-`Commands/` (`[CommandMethod]` classes). `LP.Plugin.csproj` currently has **no `ProjectReference` to LP.Core** —
-add `<ProjectReference Include="..\LP.Core\LP.Core.csproj" />` before using the LP.Core-aware examples.
-
-LP.Core namespaces: `LP.Core.Models.Base`, `LP.Core.Enums`, `LP.Core.Interfaces`, `LP.Core.Services.SN_4_04_03`,
-`LP.Core.Models.LightningProtectors.SingleRod | SingleWire | DoubleRod | DoubleWire`.
+All code from this skill goes into `LP.Plugin`: one SDK project, `net8.0-windows;net48`, `UseWPF`.
+`net48` → `AutoCAD.NET` 24.3.0 (AutoCAD 2024); `net8.0-windows` → `AutoCAD.NET` + `AutoCAD.NET.Core` 25.0.0
+(AutoCAD 2025+); `ExcludeAssets=runtime`. **LangVersion 12, ImplicitUsings, Nullable enabled.**
+The helpers in `examples/` correspond to the plugin's `Acad/` folder (namespace `LP.Plugin.Acad`).
 
 ## Writing code that compiles for both targets
 
@@ -51,14 +41,13 @@ LP.Core namespaces: `LP.Core.Models.Base`, `LP.Core.Enums`, `LP.Core.Interfaces`
 4. **`table.Has(name)` before `table[name]`** (else `eKeyNotFound`); names are case-insensitive; validate new names
    with `SymbolUtilityServices.ValidateSymbolName(name, false)`.
 5. **Layer / linetype / style must exist** before assigning `Entity.Layer`, `.Linetype`, `.TextStyleId`.
-6. **Lock the document** outside a `[CommandMethod]` (modeless LP.UI window, palettes, events): `using (doc.LockDocument())`.
+6. **Lock the document** outside a `[CommandMethod]` (modeless windows, palettes, events): `using (doc.LockDocument())`.
 7. **Locked layers:** `tr.GetObject(id, OpenMode.ForWrite, false, true)` or catch `ErrorStatus.OnLockedLayer`.
 8. Alias `using AcException = Autodesk.AutoCAD.Runtime.Exception;` (implicit usings bring `System` in).
    `FontDescriptor` needs `using FontDescriptor = Autodesk.AutoCAD.GraphicsInterface.FontDescriptor;`
    (a full `using ...GraphicsInterface;` makes `Polyline` ambiguous).
 9. **Angles are radians**; format numbers with `CultureInfo.InvariantCulture`.
-10. **No exceptions across boundaries:** commands catch and print via `ed.WriteMessage`; LP.Core results are
-    checked with `OperationResult.IsSuccess` / `Message`.
+10. **No exceptions escaping commands:** commands catch and print via `ed.WriteMessage`.
 
 ## Cheat sheet
 
@@ -81,32 +70,32 @@ LP.Core namespaces: `LP.Core.Models.Base`, `LP.Core.Enums`, `LP.Core.Interfaces`
 | Annotative block | `btr.Annotative = AnnotativeStates.True` + scale on every reference | [blocks](references/blocks.md) |
 | Current annotation scale | `db.Cannoscale` / `CANNOSCALE` | [scales](references/annotation-scales.md) |
 | Scale list | `db.ObjectContextManager.GetContextCollection("ACDB_ANNOTATIONSCALES")` | [scales](references/annotation-scales.md) |
-| Draw LP.Core result | `ProtectionAreaDrawer.Draw(tr, db, area, layer)` | [protection areas](references/protection-areas.md) |
 
 ## How to use this skill
 
-1. Read the reference for the area you touch — each lists rules, the canonical snippet and the error table.
-2. Prefer the helpers in `examples/` over raw API code. They target `LP.Plugin` directly (namespace `LP.Plugin.Acad`,
-   C# 12, nullable-clean, rely on implicit usings) and compile for both targets:
-   - `LayerHelper.cs` — find / create / delete / current / freeze / plot / lock, `LpLayers` constants.
+1. Read the reference in `references/` for the area you touch — each lists rules, the canonical snippet and the
+   error table:
+   - [`layers.md`](references/layers.md) — `LayerTable` / `LayerTableRecord`: find, create, current, freeze / plot /
+     lock / off, delete, selection by layer.
+   - [`primitives.md`](references/primitives.md) — `Line`, `Circle`, `Polyline`: vertices, bulge arcs, transforms.
+   - [`text.md`](references/text.md) — `DBText`, `MText`, text styles, annotative text.
+   - [`blocks.md`](references/blocks.md) — block definitions, references, attributes, annotative blocks.
+   - [`annotation-scales.md`](references/annotation-scales.md) — the scale list, `CANNOSCALE`, scale contexts on
+     objects, units.
+2. Prefer the helpers in `examples/` over raw API code. They are C# 12, nullable-clean, rely on implicit usings and
+   compile for both targets:
+   - `LayerHelper.cs` — find / create / delete / current / freeze / plot / lock.
    - `PrimitivesHelper.cs` — lines, circles, polylines, bulge math, transforms.
    - `TextHelper.cs` — DBText, MText, annotative labels, text styles, bulk edit.
    - `BlockHelper.cs` — definitions, references, attributes, annotative blocks.
    - `ScaleHelper.cs` — annotation scales and scale contexts on objects.
-   - `ProtectionAreaDrawer.cs` — `ProtectionArea` → circles / closed polyline (all current LP.Core shapes).
-   - `AcadDocumentAdapter.cs` — concrete `IAcadDocument` / `IAcadTransaction`.
-   - `LpDrawCommands.cs` — `LP_ROD`, `LP_WIRE`, `LP_DROD` end-to-end commands.
 3. Helpers take `(Transaction tr, Database db, ...)` to compose many operations in **one** transaction (preferred in
    commands: one undo step), plus self-contained wrappers for one-off calls (AutoCAD nests transactions).
 
-## Project conventions for drawings
+## Drawing conventions
 
-- Layers (constants in `LpLayers`): `LP-ZONE` (zones, color 1), `LP-PROTECTOR` (rods/wires, 5), `LP-ANNO` (labels, 7),
-  `LP-AUX` (construction, non-plottable). Create on demand with `LayerHelper.EnsureProjectLayers`.
-- **Model units are metres** (LP.Core works in metres). Zones are drawn 1:1 and are never annotative; markers and
-  labels are annotative with sizes in **paper millimetres**.
-- Z from `Point3D` is ignored in plan view.
-- `ProtectionArea` semantics and the drawer's interpretation rules: see `references/protection-areas.md`.
+- Geometry is drawn 1:1 in model units and is never annotative; markers and labels are annotative with sizes in
+  **paper millimetres**.
 
 ## Common errors (quick lookup)
 

@@ -7,15 +7,6 @@ using AcException = Autodesk.AutoCAD.Runtime.Exception;
 
 namespace LP.Plugin.Acad;
 
-/// <summary>Project layer names. Keep all LP layers here.</summary>
-public static class LpLayers
-{
-    public const string Zone = "LP-ZONE";           // protection zone outlines
-    public const string Protector = "LP-PROTECTOR"; // rod / wire symbols
-    public const string Annotation = "LP-ANNO";     // labels
-    public const string Auxiliary = "LP-AUX";       // construction geometry, not plotted
-}
-
 public static class LayerHelper
 {
     // ---------- 1. Find ----------
@@ -98,15 +89,6 @@ public static class LayerHelper
         ObjectId id = EnsureLayer(tr, db, layerName, colorIndex, isPlottable);
         tr.Commit();
         return id;
-    }
-
-    /// <summary>Creates all LP layers used by the plugin.</summary>
-    public static void EnsureProjectLayers(Transaction tr, Database db)
-    {
-        EnsureLayer(tr, db, LpLayers.Zone, 1, description: "Lightning protection zones");
-        EnsureLayer(tr, db, LpLayers.Protector, 5, description: "Lightning protectors");
-        EnsureLayer(tr, db, LpLayers.Annotation, 7, description: "Lightning protection labels");
-        EnsureLayer(tr, db, LpLayers.Auxiliary, 8, isPlottable: false, description: "Construction geometry");
     }
 
     // ---------- 3. Delete ----------
@@ -205,7 +187,7 @@ public static class LayerHelper
 
     // ---------- 5. Objects on a layer ----------
 
-    /// <summary>Fast: current space only, skips frozen layers; wildcards allowed ("LP-*").</summary>
+    /// <summary>Fast: current space only, skips frozen layers; wildcards allowed ("A-*").</summary>
     public static ObjectId[] SelectByLayer(Editor ed, string layerPattern, string? dxfTypes = null)
     {
         var filter = new List<TypedValue>();

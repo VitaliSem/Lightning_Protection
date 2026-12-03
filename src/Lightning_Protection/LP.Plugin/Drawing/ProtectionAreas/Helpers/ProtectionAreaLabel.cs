@@ -5,6 +5,7 @@ using LP.Core.Constants;
 using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Models.Base;
+using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models.ProtectionAreas;
 
@@ -36,7 +37,7 @@ public static class ProtectionAreaLabel
     public static ProtectionAreaLabelDto ForArea(ProtectionArea area, ProtectionAreaKind kind, double unitsPerMeter) => kind switch
     {
         ProtectionAreaKind.SingleRod => ForCircle(area, unitsPerMeter),
-        ProtectionAreaKind.SingleWire => ForWireOutline(area, unitsPerMeter),
+        ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod => ForOutline(area, unitsPerMeter),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No label placement for this protection area kind."),
     };
 
@@ -52,19 +53,38 @@ public static class ProtectionAreaLabel
         };
     }
 
-    private static ProtectionAreaLabelDto ForWireOutline(ProtectionArea area, double unitsPerMeter)
+    private static ProtectionAreaLabelDto ForOutline(ProtectionArea area, double unitsPerMeter)
     {
-        var points = area.Points;
+        Point3d? anchor = null;
+        Vector3d direction = default;
 
-        var middle1 = Midpoint(Scaled(points[0].Point), Scaled(points[1].Point));
-        var middle2 = Midpoint(Scaled(points[2].Point), Scaled(points[3].Point));
-        var lower = middle1.Y <= middle2.Y ? middle1 : middle2;
-        var upper = middle1.Y <= middle2.Y ? middle2 : middle1;
+        foreach (var outline in ProtectionOutlineService.GetOutlines(area))
+        {
+            var points = outline.Points;
+            var segmentCount = points[points.Count - 1].IsLastPoint ? points.Count : points.Count - 1;
+            var centroid = new Point3d(points.Average(p => p.Point.X) * unitsPerMeter, points.Average(p => p.Point.Y) * unitsPerMeter, 0);
+
+            for (var i = 0; i < segmentCount && points.Count > 1; i++)
+            {
+                if (points[i].Radius.HasValue)
+                    continue;
+
+                var middle = Midpoint(Scaled(points[i].Point), Scaled(points[(i + 1) % points.Count].Point));
+
+                if (anchor is not null && !(middle.Y < anchor.Value.Y)) continue;
+
+                anchor = middle;
+                direction = middle - centroid;
+            }
+        }
+
+        if (anchor is null)
+            return ForCircle(area, unitsPerMeter);
 
         return new ProtectionAreaLabelDto
         {
-            Anchor = lower,
-            Direction = lower - upper,
+            Anchor = anchor.Value,
+            Direction = direction,
         };
 
         Point3d Scaled(Point3D p) => ProtectionAreaDrawer.ToPoint3d(p, unitsPerMeter);

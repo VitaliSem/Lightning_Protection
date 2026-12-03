@@ -16,13 +16,14 @@ public static class ProtectionAreaFinder
         return Find(tr, db, ProtectionAreaKind.SingleRod, a => a.ProtectorHandle == handle);
     }
 
-    /// <summary>Returns the protection areas spanned between the two protectors.</summary>
-    public static List<ProtectionAreaReferenceDto> FindBySpan(Transaction tr, Database db, ObjectId protectorId1, ObjectId protectorId2)
+    /// <summary>Returns the protection areas of the given kind spanned between the two protectors.</summary>
+    public static List<ProtectionAreaReferenceDto> FindBySpan(Transaction tr, Database db, ObjectId protectorId1, ObjectId protectorId2,
+        ProtectionAreaKind kind)
     {
         var handle1 = protectorId1.Handle.ToString();
         var handle2 = protectorId2.Handle.ToString();
 
-        return Find(tr, db, ProtectionAreaKind.SingleWire, a =>
+        return Find(tr, db, kind, a =>
             (a.ProtectorHandle == handle1 && a.SecondProtectorHandle == handle2)
             || (a.ProtectorHandle == handle2 && a.SecondProtectorHandle == handle1));
     }

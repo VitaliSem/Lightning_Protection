@@ -1,4 +1,4 @@
-using System;
+using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.DoubleRod;
 using LP.Core.Models.LightningProtectors.SingleRod;
@@ -9,405 +9,262 @@ namespace LP.Core.Tests.Services.SN_4_04_03;
 
 public class DoubleRodProtectionServiceGetProtectionAreaTests
 {
-    private static DoubleRodProtectionArea MakeNotCombinedArea(
-        double x1, double y1, double r1,
-        double x2, double y2, double r2) =>
-        new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(x1, y1, 0), r1),
-            new SingleRodProtectionArea(new Point3D(x2, y2, 0), r2),
-            h0: 10, r0: 10, l: 50, lmax: 30, lc: 20,
-            hc: 10, isCombined: false,
-            rx: 0, lx: 0, rcx: 0);
+    private const double Precision = 1e-6;
 
-    /// <summary>Creates a combined area for the hx >= hc case (rcx = 0).
-    /// rx1 = rx2 = rx — symmetric rods.</summary>
-    private static DoubleRodProtectionArea MakeCombinedAreaHxGeHc(
-        double x1, double y1,
-        double x2, double y2,
-        double rx, double lx, double L) =>
-        new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(x1, y1, 0), rx),
-            new SingleRodProtectionArea(new Point3D(x2, y2, 0), rx),
-            h0: 10, r0: 10, l: L, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: rx, lx: lx, rcx: 0);
+    private static DoubleRodLightningProtector MakeProtector(Point3D p1, double h1, Point3D p2, double h2) =>
+        new(new SingleRodLightningProtector(p1, h1), new SingleRodLightningProtector(p2, h2));
 
-    /// <summary>Creates a combined area for the hx &lt; hc case (rcx &gt; 0).
-    /// rx1 = rx2 = rx — symmetric rods, midpoints have radius rcx.</summary>
-    private static DoubleRodProtectionArea MakeCombinedAreaHxLtHc(
-        double x1, double y1,
-        double x2, double y2,
-        double rx, double lx, double rcx, double L) =>
-        new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(x1, y1, 0), rx),
-            new SingleRodProtectionArea(new Point3D(x2, y2, 0), rx),
-            h0: 10, r0: 10, l: L, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: rx, lx: lx, rcx: rcx);
+    // the area split into its closed outlines
+    private static List<ProtectionArea> Build(DoubleRodLightningProtector protector, LightningProtectionReliability reliability, double hx)
+    {
+        var calculation = DoubleRodProtectionService.Calculate(protector, reliability, hx);
+        Assert.True(calculation.IsSuccess, calculation.Message);
 
-    // -------------------------------------------------------------------------
-    // Input validation
-    // -------------------------------------------------------------------------
+        var area = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
+        Assert.True(area.IsSuccess, area.Message);
+
+        return ProtectionOutlineService.GetOutlines(area.Result);
+    }
+
+    private static double Distance(Point3D a, Point3D b) => GeometryService.Get2DDistance(a, b);
+
+    // the outline turns into polyline vertices, and every arc keeps its radius about one of the rods
+    private static void AssertDrawable(ProtectionArea outline, params Point3D[] centers)
+    {
+        var vertices = ProtectionOutlineService.ToVertices(outline);
+        Assert.True(vertices.IsSuccess, vertices.Message);
+
+        if (outline.Points.Count == 1)
+            return;
+
+        for (var i = 0; i < outline.Points.Count; i++)
+        {
+            if (!outline.Points[i].Radius.HasValue)
+                continue;
+
+            var start = vertices.Result[i].Point;
+            var end = vertices.Result[(i + 1) % vertices.Result.Count].Point;
+            var bulge = vertices.Result[i].Bulge;
+            var chordX = end.X - start.X;
+            var chordY = end.Y - start.Y;
+
+            // arc midpoint: bulge * chord / 2 to the right of the chord midpoint
+            var mid = new Point3D(start.X + chordX / 2 + chordY * bulge / 2, start.Y + chordY / 2 - chordX * bulge / 2, 0);
+
+            Assert.Contains(centers, c => Math.Abs(Distance(c, mid) - outline.Points[i].Radius!.Value) < 1e-6);
+        }
+    }
 
     [Fact]
     public void GetProtectionArea_NullArea_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.GetProtectionArea(null);
+        var result = DoubleRodProtectionService.GetProtectionArea(null!);
 
         Assert.False(result.IsSuccess);
         Assert.NotNull(result.Message);
     }
 
     // -------------------------------------------------------------------------
-    // Not combined
+    // L > Lmax: the rods do not work together
     // -------------------------------------------------------------------------
 
     [Fact]
-    public void GetProtectionArea_NotCombined_Returns2Points()
+    public void GetProtectionArea_NotCombined_ReturnsFail()
     {
-        var area = MakeNotCombinedArea(0, 0, 5, 10, 0, 3);
+        // h=30, P0_990: Lmax=142.5 < L=200
+        var calculation = DoubleRodProtectionService.Calculate(
+            MakeProtector(new Point3D(0, 0, 0), 30, new Point3D(200, 0, 0), 30), LightningProtectionReliability.P0_990, 10);
+        Assert.True(calculation.IsSuccess);
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
+        var result = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(2, result.Result.Points.Count);
-    }
-
-    [Fact]
-    public void GetProtectionArea_NotCombined_LastPointHasIsLastPointTrue()
-    {
-        var area = MakeNotCombinedArea(0, 0, 5, 10, 0, 3);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        Assert.True(result.Result.Points[^1].IsLastPoint);
-    }
-
-    [Fact]
-    public void GetProtectionArea_NotCombined_OnlyLastPointHasIsLastPoint()
-    {
-        var area = MakeNotCombinedArea(0, 0, 5, 10, 0, 3);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        for (int i = 0; i < result.Result.Points.Count - 1; i++)
-            Assert.False(result.Result.Points[i].IsLastPoint);
-    }
-
-    [Fact]
-    public void GetProtectionArea_NotCombined_FirstPointHasRadiusR1()
-    {
-        var area = MakeNotCombinedArea(0, 0, 5, 10, 0, 3);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        Assert.Equal(5, result.Result.Points[0].Radius);
-    }
-
-    [Fact]
-    public void GetProtectionArea_NotCombined_SecondPointHasRadiusR2()
-    {
-        var area = MakeNotCombinedArea(0, 0, 5, 10, 0, 3);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        Assert.Equal(3, result.Result.Points[1].Radius);
+        Assert.False(result.IsSuccess);
+        Assert.Contains("do not work together", result.Message);
+        Assert.Contains("142.5", result.Message);
     }
 
     // -------------------------------------------------------------------------
-    // Combined, hx >= hc (rcx = 0) — result structure
-    // Point order (radius on START of arc):
-    //   [0] rod1 upper (rx1) → arc → [1] rod1 lower → line → [2] mid lower
-    //   → line → [3] rod2 lower (rx2) → arc → [4] rod2 upper → line → [5] mid upper (last)
+    // hx < hc: one outline through the points at rcx from the middle
     // -------------------------------------------------------------------------
 
     [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_Returns6Points()
+    public void GetProtectionArea_DocExample_MiddlePointsAtRcx()
     {
-        var area = MakeCombinedAreaHxGeHc(0, 0, 10, 0, rx: 5, lx: 3, L: 10);
+        // doc example: h=30, L=90, P0_990, hx=10 => rx=14, hc=16.8, rcx=24*(16.8-10)/16.8
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(90, 0, 0);
+        var rcx = 24.0 * (16.8 - 10) / 16.8;
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
+        var outlines = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 10);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(6, result.Result.Points.Count);
+        var outline = Assert.Single(outlines);
+        Assert.Equal(6, outline.Points.Count);
+        Assert.True(outline.Points[5].IsLastPoint);
+        Assert.Equal(45, outline.Points[1].Point.X, Precision);
+        Assert.Equal(rcx, outline.Points[1].Point.Y, Precision);
+        Assert.Equal(45, outline.Points[4].Point.X, Precision);
+        Assert.Equal(-rcx, outline.Points[4].Point.Y, Precision);
+        Assert.Equal(14.0, outline.Points[2].Radius!.Value, Precision);
+        Assert.Equal(14.0, outline.Points[5].Radius!.Value, Precision);
+        AssertDrawable(outline, c1, c2);
     }
 
     [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_LastPointHasIsLastPointTrue()
+    public void GetProtectionArea_HxBelowHc_TangentPointsOnCircles()
     {
-        var area = MakeCombinedAreaHxGeHc(0, 0, 10, 0, rx: 5, lx: 3, L: 10);
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(90, 0, 0);
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
+        var outline = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 10).Single();
 
-        Assert.True(result.IsSuccess);
-        Assert.True(result.Result.Points[^1].IsLastPoint);
+        Assert.Equal(14.0, Distance(c1, outline.Points[0].Point), Precision);
+        Assert.Equal(14.0, Distance(c2, outline.Points[2].Point), Precision);
+        Assert.Equal(14.0, Distance(c2, outline.Points[3].Point), Precision);
+        Assert.Equal(14.0, Distance(c1, outline.Points[5].Point), Precision);
+
+        // the line from the middle point touches circle 2: radius at the tangent point is perpendicular to it
+        var m = outline.Points[1].Point;
+        var t = outline.Points[2].Point;
+        var dot = (t.X - c2.X) * (t.X - m.X) + (t.Y - c2.Y) * (t.Y - m.Y);
+        Assert.Equal(0, dot, 1e-6);
     }
 
     [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_OnlyLastPointHasIsLastPoint()
+    public void GetProtectionArea_NoSag_GivesStadium()
     {
-        var area = MakeCombinedAreaHxGeHc(0, 0, 10, 0, rx: 5, lx: 3, L: 10);
+        // h=30, L=40 <= Lc=67.5, P0_990: hc=h0 => rcx=rx, the middle point lies on the common tangent
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(40, 0, 0);
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
+        var outline = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 10).Single();
 
-        Assert.True(result.IsSuccess);
-        for (int i = 0; i < result.Result.Points.Count - 1; i++)
-            Assert.False(result.Result.Points[i].IsLastPoint);
+        Assert.Equal(0, outline.Points[0].Point.X, Precision);
+        Assert.Equal(14.0, outline.Points[0].Point.Y, Precision);
+        Assert.Equal(14.0, outline.Points[1].Point.Y, Precision);
+        Assert.Equal(40, outline.Points[2].Point.X, Precision);
+        Assert.Equal(14.0, outline.Points[2].Point.Y, Precision);
+        AssertDrawable(outline, c1, c2);
     }
 
     [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_OnlyArcStartPointsHaveRadius()
+    public void GetProtectionArea_UnequalHeights_ArcsKeepOwnRadii()
     {
-        // Use different radii for each rod to verify asymmetric case
+        // h1=30, h2=40, L=60, P0_990, hx=5
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(60, 0, 0);
+        var rx1 = 24.0 * (24 - 5) / 24;
+        var h02 = 0.8 * 40;
+        var rx2 = (0.8 - 1.43e-3 * 10) * 40 * (h02 - 5) / h02;
+
+        var outline = Build(MakeProtector(c1, 30, c2, 40), LightningProtectionReliability.P0_990, 5).Single();
+
+        var radii = outline.Points.Where(p => p.Radius.HasValue).Select(p => p.Radius!.Value).OrderBy(r => r).ToList();
+        Assert.Equal(new[] { rx1, rx2 }.OrderBy(r => r), radii, new ToleranceComparer());
+        AssertDrawable(outline, c1, c2);
+    }
+
+    [Fact]
+    public void GetProtectionArea_DiagonalRods_RotatesWithAxis()
+    {
+        // the doc example turned by 90 degrees: rods on the Y axis
+        var c1 = new Point3D(10, 20, 0);
+        var c2 = new Point3D(10, 110, 0);
+        var rcx = 24.0 * (16.8 - 10) / 16.8;
+
+        var outline = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 10).Single();
+
+        // the upper side of the axis lies to the left of the direction from rod 1 to rod 2
+        Assert.Equal(10 - rcx, outline.Points[1].Point.X, Precision);
+        Assert.Equal(65, outline.Points[1].Point.Y, Precision);
+        AssertDrawable(outline, c1, c2);
+    }
+
+    // -------------------------------------------------------------------------
+    // hx >= hc: a separate outline per rod
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void GetProtectionArea_HxAboveHc_TwoOutlinesWithApexOnAxis()
+    {
+        // h=30, L=90, P0_990, hx=20 > hc=16.8: lx=90*(24-20)/(2*(24-16.8)), rx=24*(24-20)/24=4
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(90, 0, 0);
+        var lx = 90.0 * 4 / (2 * 7.2);
+
+        var outlines = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 20);
+
+        Assert.Equal(2, outlines.Count);
+        Assert.Equal(3, outlines[0].Points.Count);
+        Assert.Equal(lx, outlines[0].Points[0].Point.X, Precision);
+        Assert.Equal(0, outlines[0].Points[0].Point.Y, Precision);
+        Assert.Equal(90 - lx, outlines[1].Points[0].Point.X, Precision);
+        Assert.Equal(4.0, outlines[0].Points[1].Radius!.Value, Precision);
+        Assert.True(outlines[0].Points[2].IsLastPoint);
+        AssertDrawable(outlines[0], c1);
+        AssertDrawable(outlines[1], c2);
+    }
+
+    [Fact]
+    public void GetProtectionArea_HxAboveHc_BothOutlinesInOneArea()
+    {
+        // same case: one area of 6 points, each part closed by its own last point
+        var calculation = DoubleRodProtectionService.Calculate(
+            MakeProtector(new Point3D(0, 0, 0), 30, new Point3D(90, 0, 0), 30), LightningProtectionReliability.P0_990, 20);
+
+        var area = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
+
+        Assert.True(area.IsSuccess);
+        Assert.Equal(6, area.Result.Points.Count);
+        Assert.Equal(new[] { 2, 5 }, area.Result.Points.Select((p, i) => (p, i)).Where(x => x.p.IsLastPoint).Select(x => x.i));
+    }
+
+    [Fact]
+    public void GetProtectionArea_HxJustAboveHc_TwoDrawableOutlines()
+    {
+        // h=30, L=140, P0_990: hc=(142.5-140)/(142.5-67.5)*24=0.8 < hx=2
+        var c1 = new Point3D(0, 0, 0);
+        var c2 = new Point3D(140, 0, 0);
+
+        var outlines = Build(MakeProtector(c1, 30, c2, 30), LightningProtectionReliability.P0_990, 2);
+
+        Assert.Equal(2, outlines.Count);
+        AssertDrawable(outlines[0], c1);
+        AssertDrawable(outlines[1], c2);
+    }
+
+    [Fact]
+    public void GetProtectionArea_ApexInsideCircle_GivesCircle()
+    {
         var area = new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(0, 0, 0), 5),
-            new SingleRodProtectionArea(new Point3D(10, 0, 0), 3),
-            h0: 10, r0: 10, l: 10, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: 5, lx: 3, rcx: 0, lx1: 2, lx2: 3);
+            new SingleRodProtectionArea(new Point3D(0, 0, 0), 10),
+            new SingleRodProtectionArea(new Point3D(50, 0, 0), 10),
+            h0: 24, r0: 24, l: 50, lmax: 100, lc: 60, hc: 5, isCombined: true, rc: 24, rcx: 0, lx1: 8, lx2: 8);
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
+        var outlines = ProtectionOutlineService.GetOutlines(DoubleRodProtectionService.GetProtectionArea(area).Result);
 
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper — start of arc for rod1 (rx1)
-        Assert.Equal(5, pts[0].Radius);
-        // [1] rod1 lower — end of arc for rod1 (no radius)
-        Assert.Null(pts[1].Radius);
-        // [2] mid lower — line vertex (no radius)
-        Assert.Null(pts[2].Radius);
-        // [3] rod2 lower — start of arc for rod2 (rx2)
-        Assert.Equal(3, pts[3].Radius);
-        // [4] rod2 upper — end of arc for rod2 (no radius)
-        Assert.Null(pts[4].Radius);
-        // [5] mid upper — line vertex (no radius)
-        Assert.Null(pts[5].Radius);
-    }
-
-    // -------------------------------------------------------------------------
-    // Combined, hx >= hc — coordinates
-    // -------------------------------------------------------------------------
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_HorizontalCenters_CoordinatesMatchExpected()
-    {
-        // c1=(0,0), c2=(10,0), rx=5, lx=3
-        // theta=0, perp = (-sin0, cos0) = (0, 1)
-        double rx = 5, lx = 3;
-        var area = new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(0, 0, 0), rx),
-            new SingleRodProtectionArea(new Point3D(10, 0, 0), rx),
-            h0: 10, r0: 10, l: 10, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: rx, lx: lx, rcx: 0, lx1: lx, lx2: lx);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper
-        Assert.Equal(0, pts[0].Point.X, precision: 5);
-        Assert.Equal(rx, pts[0].Point.Y, precision: 5);
-
-        // [1] rod1 lower
-        Assert.Equal(0, pts[1].Point.X, precision: 5);
-        Assert.Equal(-rx, pts[1].Point.Y, precision: 5);
-
-        // [2] mid lower
-        Assert.Equal(0, pts[2].Point.X, precision: 5);
-        Assert.Equal(-lx, pts[2].Point.Y, precision: 5);
-
-        // [3] rod2 lower
-        Assert.Equal(10, pts[3].Point.X, precision: 5);
-        Assert.Equal(-rx, pts[3].Point.Y, precision: 5);
-
-        // [4] rod2 upper
-        Assert.Equal(10, pts[4].Point.X, precision: 5);
-        Assert.Equal(rx, pts[4].Point.Y, precision: 5);
-
-        // [5] mid upper
-        Assert.Equal(0, pts[5].Point.X, precision: 5);
-        Assert.Equal(lx, pts[5].Point.Y, precision: 5);
+        Assert.Equal(2, outlines.Count);
+        Assert.All(outlines, o => Assert.Single(o.Points));
     }
 
     [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_DiagonalCenters_PointsRotatedCorrectly()
+    public void GetProtectionArea_OneRodBelowHx_OnlyOtherRodOutline()
     {
-        // c1=(0,0), c2=(6,8) => d=10, theta=atan2(8,6)
-        // perp = (-sin(theta), cos(theta))
-        double rx = 5, lx = 3;
-        double theta = Math.Atan2(8, 6);
-        double perpX = -Math.Sin(theta);
-        double perpY = Math.Cos(theta);
+        // h1=20 (h0=16), h2=40 (h0=32), L=80, P0_990: Lmax=95, Lc=45, hc=(95-80)/(95-45)*24=7.2;
+        // hx=18 leaves rod 1 without area, rod 2 reaches lx2=80*(32-18)/(2*(32-7.2)) towards rod 1
+        var c2 = new Point3D(80, 0, 0);
+        var lx2 = 80.0 * 14 / (2 * 24.8);
 
-        // Upper point on c1
-        double exP0x = 0 + perpX * rx;
-        double exP0y = 0 + perpY * rx;
+        var outlines = Build(MakeProtector(new Point3D(0, 0, 0), 20, c2, 40), LightningProtectionReliability.P0_990, 18);
 
-        // Lower point on c1
-        double exP1x = 0 - perpX * rx;
-        double exP1y = 0 - perpY * rx;
-
-        var area = new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(0, 0, 0), rx),
-            new SingleRodProtectionArea(new Point3D(6, 8, 0), rx),
-            h0: 10, r0: 10, l: 10, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: rx, lx: lx, rcx: 0, lx1: lx, lx2: lx);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper
-        Assert.Equal(exP0x, pts[0].Point.X, precision: 5);
-        Assert.Equal(exP0y, pts[0].Point.Y, precision: 5);
-
-        // [1] rod1 lower
-        Assert.Equal(exP1x, pts[1].Point.X, precision: 5);
-        Assert.Equal(exP1y, pts[1].Point.Y, precision: 5);
+        var outline = Assert.Single(outlines);
+        Assert.Equal(80 - lx2, outline.Points[0].Point.X, Precision);
+        AssertDrawable(outline, c2);
     }
 
-    [Fact]
-    public void GetProtectionArea_CombinedHxGeHc_SymmetricAboutCentreLine()
+    private sealed class ToleranceComparer : IEqualityComparer<double>
     {
-        double rx = 5, lx = 3;
-        var area = new DoubleRodProtectionArea(
-            new SingleRodProtectionArea(new Point3D(0, 0, 0), rx),
-            new SingleRodProtectionArea(new Point3D(10, 0, 0), rx),
-            h0: 10, r0: 10, l: 10, lmax: 50, lc: 20,
-            hc: 8, isCombined: true,
-            rx: rx, lx: lx, rcx: 0, lx1: lx, lx2: lx);
+        public bool Equals(double x, double y) => Math.Abs(x - y) < 1e-6;
 
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper y == -[1] rod1 lower y, same x
-        Assert.Equal(pts[0].Point.X, pts[1].Point.X, precision: 5);
-        Assert.Equal(pts[0].Point.Y, -pts[1].Point.Y, precision: 5);
-
-        // [3] rod2 lower y == -[4] rod2 upper y, same x
-        Assert.Equal(pts[3].Point.X, pts[4].Point.X, precision: 5);
-        Assert.Equal(pts[3].Point.Y, -pts[4].Point.Y, precision: 5);
-
-        // [2] mid lower y == -[5] mid upper y
-        Assert.Equal(pts[2].Point.X, pts[5].Point.X, precision: 5);
-        Assert.Equal(pts[2].Point.Y, -pts[5].Point.Y, precision: 5);
-    }
-
-    // -------------------------------------------------------------------------
-    // Combined, hx < hc (rcx > 0) — result structure
-    // Point order (radius on START of arc):
-    //   [0] rod1 upper (rx) → arc → [1] mid upper (rcx) → arc → [2] rod2 upper (rx)
-    //   → arc → [3] rod2 lower (rx) → arc → [4] mid lower (rcx) → arc → [5] rod1 lower (rx, last)
-    // -------------------------------------------------------------------------
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxLtHc_Returns6Points()
-    {
-        var area = MakeCombinedAreaHxLtHc(0, 0, 10, 0, rx: 5, lx: 3, rcx: 2, L: 10);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        Assert.Equal(6, result.Result.Points.Count);
-    }
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxLtHc_LastPointHasIsLastPointTrue()
-    {
-        var area = MakeCombinedAreaHxLtHc(0, 0, 10, 0, rx: 5, lx: 3, rcx: 2, L: 10);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        Assert.True(result.Result.Points[^1].IsLastPoint);
-    }
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxLtHc_AllArcStartPointsHaveRadius()
-    {
-        var area = MakeCombinedAreaHxLtHc(0, 0, 10, 0, rx: 5, lx: 3, rcx: 2, L: 10);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        // Every point starts an arc segment to the next point
-        Assert.Equal(5, result.Result.Points[0].Radius);  // rod1 upper → mid upper
-        Assert.Equal(2, result.Result.Points[1].Radius);  // mid upper → rod2 upper
-        Assert.Equal(5, result.Result.Points[2].Radius);  // rod2 upper → rod2 lower
-        Assert.Equal(5, result.Result.Points[3].Radius);  // rod2 lower → mid lower
-        Assert.Equal(2, result.Result.Points[4].Radius);  // mid lower → rod1 lower
-        Assert.Equal(5, result.Result.Points[5].Radius);  // rod1 lower → rod1 upper (closing)
-    }
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxLtHc_HorizontalCenters_CoordinatesMatchExpected()
-    {
-        // c1=(0,0), c2=(10,0), rx=5, lx=3
-        // theta=0, perp = (-sin0, cos0) = (0, 1)
-        double rx = 5, lx = 3, rcx = 2;
-        var area = MakeCombinedAreaHxLtHc(0, 0, 10, 0, rx: rx, lx: lx, rcx: rcx, L: 10);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper
-        Assert.Equal(0, pts[0].Point.X, precision: 5);
-        Assert.Equal(rx, pts[0].Point.Y, precision: 5);
-
-        // [1] mid upper
-        Assert.Equal(5, pts[1].Point.X, precision: 5);
-        Assert.Equal(lx, pts[1].Point.Y, precision: 5);
-
-        // [2] rod2 upper
-        Assert.Equal(10, pts[2].Point.X, precision: 5);
-        Assert.Equal(rx, pts[2].Point.Y, precision: 5);
-
-        // [3] rod2 lower
-        Assert.Equal(10, pts[3].Point.X, precision: 5);
-        Assert.Equal(-rx, pts[3].Point.Y, precision: 5);
-
-        // [4] mid lower
-        Assert.Equal(5, pts[4].Point.X, precision: 5);
-        Assert.Equal(-lx, pts[4].Point.Y, precision: 5);
-
-        // [5] rod1 lower
-        Assert.Equal(0, pts[5].Point.X, precision: 5);
-        Assert.Equal(-rx, pts[5].Point.Y, precision: 5);
-    }
-
-    [Fact]
-    public void GetProtectionArea_CombinedHxLtHc_SymmetricAboutCentreLine()
-    {
-        var area = MakeCombinedAreaHxLtHc(0, 0, 10, 0, rx: 5, lx: 3, rcx: 2, L: 10);
-
-        var result = DoubleRodProtectionService.GetProtectionArea(area);
-
-        Assert.True(result.IsSuccess);
-        var pts = result.Result.Points;
-
-        // [0] rod1 upper y == -[5] rod1 lower y, same x
-        Assert.Equal(pts[0].Point.X, pts[5].Point.X, precision: 5);
-        Assert.Equal(pts[0].Point.Y, -pts[5].Point.Y, precision: 5);
-
-        // [1] mid upper y == -[4] mid lower y, same x
-        Assert.Equal(pts[1].Point.X, pts[4].Point.X, precision: 5);
-        Assert.Equal(pts[1].Point.Y, -pts[4].Point.Y, precision: 5);
-
-        // [2] rod2 upper y == -[3] rod2 lower y, same x
-        Assert.Equal(pts[2].Point.X, pts[3].Point.X, precision: 5);
-        Assert.Equal(pts[2].Point.Y, -pts[3].Point.Y, precision: 5);
+        public int GetHashCode(double obj) => 0;
     }
 }

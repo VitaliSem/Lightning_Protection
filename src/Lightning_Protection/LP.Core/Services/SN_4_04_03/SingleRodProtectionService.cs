@@ -25,7 +25,7 @@ namespace LP.Core.Services.SN_4_04_03
                 if (protector == null)
                     return OperationResult<SingleRodProtectionArea>.Fail("Protector cannot be null.");
 
-                double h = protector.Height;
+                var h = protector.Height;
 
                 if (h <= 0)
                     return OperationResult<SingleRodProtectionArea>.Fail("Protector height must be greater than zero.");
@@ -39,14 +39,14 @@ namespace LP.Core.Services.SN_4_04_03
                 if (hx >= h)
                     return OperationResult<SingleRodProtectionArea>.Fail("Calculation height hx must be less than the protector height.");
 
-                double h0 = CalculateConeHeight(h, reliability);
+                var h0 = CalculateConeHeight(h, reliability);
 
                 if (hx >= h0)
                     return OperationResult<SingleRodProtectionArea>.Ok(new SingleRodProtectionArea(protector.Position, 0));
 
-                double r0 = CalculateConeBaseRadius(h, reliability);
+                var r0 = CalculateConeBaseRadius(h, reliability);
 
-                double rx = r0 * (h0 - hx) / h0;
+                var rx = r0 * (h0 - hx) / h0;
 
                 var area = new SingleRodProtectionArea(protector.Position, rx);
 

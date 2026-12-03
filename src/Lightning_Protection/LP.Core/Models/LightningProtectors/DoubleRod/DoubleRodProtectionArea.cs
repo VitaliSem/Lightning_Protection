@@ -13,8 +13,7 @@ namespace LP.Core.Models.LightningProtectors.DoubleRod
         public double Lc { get; }
         public double Hc { get; }
         public bool IsCombined { get; }
-        public double Rx { get; }
-        public double Lx { get; }
+        public double Rc { get; }
         public double Rcx { get; }
         public double Lx1 { get; }
         public double Lx2 { get; }
@@ -29,11 +28,10 @@ namespace LP.Core.Models.LightningProtectors.DoubleRod
             double lc,
             double hc,
             bool isCombined,
-            double rx,
-            double lx,
+            double rc,
             double rcx,
-            double lx1 = 0,
-            double lx2 = 0)
+            double lx1,
+            double lx2)
         {
             Rod1Area = rod1Area;
             Rod2Area = rod2Area;
@@ -44,8 +42,7 @@ namespace LP.Core.Models.LightningProtectors.DoubleRod
             Lc = lc;
             Hc = hc;
             IsCombined = isCombined;
-            Rx = rx;
-            Lx = lx;
+            Rc = rc;
             Rcx = rcx;
             Lx1 = lx1;
             Lx2 = lx2;

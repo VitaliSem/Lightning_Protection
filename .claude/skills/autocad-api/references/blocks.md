@@ -31,7 +31,7 @@ foreach (Entity e in geometry) { btr.AppendEntity(e); tr.AddNewlyCreatedDBObject
 ```
 
 Put block geometry on layer `"0"` with `ColorIndex = 0` (ByBlock) so inserts take the layer/color of the
-reference — the standard for adaptable symbols (LP rod/wire markers).
+reference — the standard for adaptable symbols.
 
 Import from a DWG if missing: `using (var src = new Database(false, true)) { src.ReadDwgFile(path,
 FileOpenMode.OpenForReadAndAllShare, true, ""); db.Insert(name, src, true); }` — re-inserting the same way

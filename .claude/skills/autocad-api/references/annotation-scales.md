@@ -4,7 +4,7 @@ Source: `annotation-scales-guide.md`. Full code: `../examples/ScaleHelper.cs`.
 
 "Scale" = an entry of the drawing's scale list (`1:1`, `1:100`, `1:500`…) and the **current annotation scale**
 (`db.Cannoscale` / `CANNOSCALE`). It sizes **annotative** objects only. It is **not** geometry scaling
-(`Matrix3d.Scaling`), view zoom, `LTSCALE` or `DIMSCALE`. Ordinary geometry (the protection zone itself) is
+(`Matrix3d.Scaling`), view zoom, `LTSCALE` or `DIMSCALE`. Ordinary (non-annotative) geometry is
 unaffected.
 
 | Task | API |
@@ -29,11 +29,11 @@ unaffected.
   their own scale (`Viewport.CustomScale` / viewport annotation scale).
 - A newly created scale is not current until you set it.
 
-## Units in this project
+## Units
 
-LP.Core works in **metres**. If model units are metres and the sheet is in millimetres, a site plan "1:500"
+If model units are metres and the sheet is in millimetres, a plan "1:500"
 means 1 mm on paper = 0.5 m in the model → `PaperUnits = 1`, `DrawingUnits = 0.5`. If the drawing is in
-millimetres (1 unit = 1 mm) use `PaperUnits = 1`, `DrawingUnits = 500` and convert LP.Core radii ×1000.
+millimetres (1 unit = 1 mm) use `PaperUnits = 1`, `DrawingUnits = 500` and convert lengths given in metres ×1000.
 Decide once per drawing template (check `INSUNITS` / `db.Insunits`) and keep the conversion in one place.
 
 ## Patterns

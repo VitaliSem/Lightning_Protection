@@ -9,6 +9,28 @@ namespace LP.Core.Services
 {
     public static class ProtectionOutlineService
     {
+        public static List<ProtectionArea> GetOutlines(ProtectionArea area)
+        {
+            var outlines = new List<ProtectionArea>();
+            var current = new List<ProtectionPoint>();
+
+            foreach (var point in area?.Points ?? new List<ProtectionPoint>())
+            {
+                current.Add(point);
+
+                if (!point.IsLastPoint)
+                    continue;
+
+                outlines.Add(new ProtectionArea(current));
+                current = new List<ProtectionPoint>();
+            }
+
+            if (current.Count > 0)
+                outlines.Add(new ProtectionArea(current));
+
+            return outlines;
+        }
+
         /// <summary>Converts a protection area outline into polyline vertices with bulges.</summary>
         public static OperationResult<List<OutlineVertex>> ToVertices(ProtectionArea area)
         {

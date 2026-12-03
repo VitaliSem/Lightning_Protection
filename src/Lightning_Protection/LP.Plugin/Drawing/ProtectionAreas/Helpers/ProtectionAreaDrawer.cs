@@ -5,48 +5,67 @@ using LP.Core.Services;
 
 namespace LP.Plugin.Drawing.ProtectionAreas.Helpers;
 
-/// <summary>Converts ProtectionArea into AutoCAD entities: separate circles or one outline polyline.</summary>
+/// <summary>Converts ProtectionArea into AutoCAD entities: one circle or polyline per outline.</summary>
 public static class ProtectionAreaDrawer
 {
     /// <summary>
-    /// Returns new, not yet appended entities. The area is in metres; every coordinate and radius is scaled into drawing units.
+    /// Returns new, not yet appended entities, one per outline of the area. The area is in metres; every coordinate
+    /// and radius is scaled into drawing units.
     /// </summary>
     public static OperationResult<List<Entity>> ToEntities(ProtectionArea area, double unitsPerMeter)
     {
-        if (area?.Points is not { Count: > 0 } points)
+        if (area?.Points is not { Count: > 0 })
             return OperationResult<List<Entity>>.Fail("The protection area has no points.");
 
-        if (points.Count < 3 && points.All(p => p.Radius.HasValue))
+        var entities = new List<Entity>();
+
+        foreach (var outline in ProtectionOutlineService.GetOutlines(area))
         {
-            if (points.Any(p => p.Radius is not > 0))
-                return OperationResult<List<Entity>>.Fail("A circular protection area needs a positive radius.");
+            var entity = ToEntity(outline, unitsPerMeter);
 
-            var circles = points
-                .Select(p => (Entity)new Circle(ToPoint3d(p.Point, unitsPerMeter), Vector3d.ZAxis,
-                    p.Radius!.Value * unitsPerMeter))
-                .ToList();
+            if (!entity.IsSuccess)
+            {
+                entities.ForEach(e => e.Dispose());
+                return OperationResult<List<Entity>>.Fail(entity.Message, entity.Exception);
+            }
 
-            return OperationResult<List<Entity>>.Ok(circles);
+            entities.Add(entity.Result);
         }
 
-        var vertices = ProtectionOutlineService.ToVertices(area);
+        return OperationResult<List<Entity>>.Ok(entities);
+    }
+
+    private static OperationResult<Entity> ToEntity(ProtectionArea outline, double unitsPerMeter)
+    {
+        var points = outline.Points;
+
+        if (points.Count == 1)
+        {
+            if (points[0].Radius is not > 0)
+                return OperationResult<Entity>.Fail("A circular protection area needs a positive radius.");
+
+            return OperationResult<Entity>.Ok(new Circle(ToPoint3d(points[0].Point, unitsPerMeter), Vector3d.ZAxis,
+                points[0].Radius!.Value * unitsPerMeter));
+        }
+
+        var vertices = ProtectionOutlineService.ToVertices(outline);
 
         if (!vertices.IsSuccess)
-            return OperationResult<List<Entity>>.Fail(vertices.Message, vertices.Exception);
+            return OperationResult<Entity>.Fail(vertices.Message, vertices.Exception);
 
-        Polyline outline = new();
+        Polyline polyline = new();
 
         for (var i = 0; i < vertices.Result.Count; i++)
         {
             var point = vertices.Result[i].Point;
 
-            outline.AddVertexAt(i, new Point2d(point.X * unitsPerMeter, point.Y * unitsPerMeter),
+            polyline.AddVertexAt(i, new Point2d(point.X * unitsPerMeter, point.Y * unitsPerMeter),
                 vertices.Result[i].Bulge, 0, 0);
         }
 
-        outline.Closed = points[points.Count - 1].IsLastPoint;
+        polyline.Closed = points[points.Count - 1].IsLastPoint;
 
-        return OperationResult<List<Entity>>.Ok([outline]);
+        return OperationResult<Entity>.Ok(polyline);
     }
 
     public static Point3d ToPoint3d(Point3D point, double unitsPerMeter) =>

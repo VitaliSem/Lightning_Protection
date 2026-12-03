@@ -140,4 +140,31 @@ public class ProtectionOutlineServiceTests
         Assert.False(result.IsSuccess);
         Assert.Contains("shorter than half its chord", result.Message);
     }
+
+    [Fact]
+    public void GetOutlines_SplitsAfterEachLastPoint()
+    {
+        var area = new ProtectionArea(new List<ProtectionPoint>
+        {
+            new(new Point3D(0, 0), 5, isLastPoint: true),
+            new(new Point3D(10, 0)),
+            new(new Point3D(20, 0), 3),
+            new(new Point3D(20, 5), isLastPoint: true)
+        });
+
+        var outlines = ProtectionOutlineService.GetOutlines(area);
+
+        Assert.Equal(2, outlines.Count);
+        Assert.Single(outlines[0].Points);
+        Assert.Equal(3, outlines[1].Points.Count);
+    }
+
+    [Fact]
+    public void GetOutlines_SingleOutline_ReturnsItWhole()
+    {
+        var outlines = ProtectionOutlineService.GetOutlines(WireOutline(10, 10));
+
+        var outline = Assert.Single(outlines);
+        Assert.Equal(4, outline.Points.Count);
+    }
 }
