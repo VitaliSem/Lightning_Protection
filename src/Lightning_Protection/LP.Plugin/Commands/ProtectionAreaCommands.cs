@@ -3,6 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using LP.Core.Enums;
+using LP.Core.Helpers;
 using LP.Core.Models.Base;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
@@ -315,6 +316,122 @@ public class ProtectionAreaCommands
                 ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedDoubleRod, areas.Count, number1, number2));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltDoubleRod(dto, result.Result, method));
+        }
+        catch (AcException ex)
+        {
+            ed.WriteMessage($"\nAutoCAD error: {ex.ErrorStatus} - {ex.Message}");
+        }
+        catch (System.Exception ex)
+        {
+            ed.WriteMessage("\nError: " + ex.Message);
+        }
+    }
+
+    [CommandMethod(CommandNames.ProtectionArea.Combined)]
+    public void BuildCombinedProtectionArea()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return;
+
+        Database db = doc.Database;
+        Editor ed = doc.Editor;
+
+        try
+        {
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Method, out var methodKeyword)) return;
+
+            var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
+
+            if (!PromptHelper.TryGetString(ed, ProtectionAreaPrompts.Numbers, out var numbersText)) return;
+
+            var numbers = ProtectorNumberHelper.Parse(numbersText);
+
+            if (!numbers.IsSuccess)
+            {
+                ed.WriteMessage("\n" + numbers.Message);
+                return;
+            }
+
+            if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
+            if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
+
+            var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
+
+            var protectorIds = new List<ObjectId>();
+            List<ProtectionAreaReferenceDto> existing = [];
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (var number in numbers.Result)
+                {
+                    var found = LightningProtectorFinder.FindByNumber(tr, db, number);
+
+                    if (!found.IsSuccess)
+                    {
+                        ed.WriteMessage("\n" + found.Message);
+                        return;
+                    }
+
+                    protectorIds.Add(found.Result.Id);
+                }
+
+                existing = ProtectionAreaFinder.FindCombined(tr, db, protectorIds);
+
+                tr.Commit();
+            }
+
+            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var removeExisting = false;
+
+            if (areas.Count > 0)
+            {
+                if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.ConfirmRemoveCombined(areas), out var removeKeyword)) return;
+
+                removeExisting = CommonPrompts.IsYes(removeKeyword);
+            }
+
+            var dto = new CombinedProtectionAreaDto
+            {
+                Numbers = numbers.Result,
+                HxM = hx,
+                Reliability = reliability,
+                Method = method.Method,
+                RemoveExisting = removeExisting,
+            };
+
+            OperationResult<CombinedProtectionAreaResultDto> result;
+
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                result = CombinedProtectionAreaBuild.Build(tr, db, dto);
+
+                if (!result.IsSuccess)
+                {
+                    ed.WriteMessage("\n" + result.Message);
+                    return;
+                }
+
+                tr.Commit();
+            }
+
+            if (!string.IsNullOrEmpty(result.Result.Warning))
+                ed.WriteMessage("\n" + result.Result.Warning);
+
+            if (removeExisting)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedCombined, areas.Count));
+
+            if (result.Result.BeyondLmaxCount > 0)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.BeyondLmax, result.Result.BeyondLmaxCount));
+
+            foreach (var skipped in result.Result.SkippedPairs)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SkippedPair, skipped));
+
+            if (result.Result.UnpairedNumbers.Count > 0)
+                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Unpaired, ProtectionAreaPrompts.FormatNumbers(result.Result.UnpairedNumbers)));
+
+            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltCombined(dto, result.Result, method));
         }
         catch (AcException ex)
         {

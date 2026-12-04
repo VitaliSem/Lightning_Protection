@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
+using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
@@ -123,7 +124,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
     private void Add()
     {
-        var nextNumber = LightningProtectorBlockService.GetNextNumber(
+        var nextNumber = ProtectorNumberHelper.GetNextNumber(
             Items.Select(i => i.Number.ToString(CultureInfo.InvariantCulture)));
 
         var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);

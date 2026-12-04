@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using LP.Core.Enums;
 using LP.Core.Models.Base;
+using LP.Core.Models.LightningProtectors.Combined;
 using LP.Core.Models.LightningProtectors.DoubleRod;
 using LP.Core.Models.LightningProtectors.DoubleWire;
 using LP.Core.Models.LightningProtectors.SingleRod;
@@ -26,6 +28,11 @@ namespace LP.Core.Interfaces
 
         OperationResult<ProtectionArea> GetDoubleWireProtectionArea(
             DoubleWireLightningProtector protector,
+            LightningProtectionReliability reliability,
+            double hx);
+
+        OperationResult<CombinedProtectionAreas> GetCombinedProtectionAreas(
+            IReadOnlyList<SingleRodLightningProtector> rods,
             LightningProtectionReliability reliability,
             double hx);
     }

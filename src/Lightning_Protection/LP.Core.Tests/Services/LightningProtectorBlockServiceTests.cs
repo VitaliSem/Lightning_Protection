@@ -20,48 +20,6 @@ public class LightningProtectorBlockServiceTests
         };
 
     // -------------------------------------------------------------------------
-    // GetNextNumber
-    // -------------------------------------------------------------------------
-
-    [Fact]
-    public void GetNextNumber_Empty_ReturnsOne()
-    {
-        Assert.Equal(1, LightningProtectorBlockService.GetNextNumber(Array.Empty<string>()));
-    }
-
-    [Fact]
-    public void GetNextNumber_Null_ReturnsOne()
-    {
-        Assert.Equal(1, LightningProtectorBlockService.GetNextNumber(null!));
-    }
-
-    [Fact]
-    public void GetNextNumber_Unordered_ReturnsMaxPlusOne()
-    {
-        Assert.Equal(6, LightningProtectorBlockService.GetNextNumber(new[] { "1", "5", "3" }));
-    }
-
-    [Fact]
-    public void GetNextNumber_InvalidValues_AreIgnored()
-    {
-        var numbers = new[] { "2", "abc", "", "   ", null!, "-2", "2.5", "0" };
-
-        Assert.Equal(3, LightningProtectorBlockService.GetNextNumber(numbers));
-    }
-
-    [Fact]
-    public void GetNextNumber_OnlyInvalidValues_ReturnsOne()
-    {
-        Assert.Equal(1, LightningProtectorBlockService.GetNextNumber(new[] { "x", "-5", "1.5" }));
-    }
-
-    [Fact]
-    public void GetNextNumber_ValueWithSpaces_IsParsed()
-    {
-        Assert.Equal(8, LightningProtectorBlockService.GetNextNumber(new[] { " 7 " }));
-    }
-
-    // -------------------------------------------------------------------------
     // Create
     // -------------------------------------------------------------------------
 

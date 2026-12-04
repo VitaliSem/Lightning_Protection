@@ -13,7 +13,7 @@ public static class ProtectionAreaFinder
     {
         var handle = protectorId.Handle.ToString();
 
-        return Find(tr, db, ProtectionAreaKind.SingleRod, a => a.ProtectorHandle == handle);
+        return Find(tr, db, ProtectionAreaKind.SingleRod, a => a.ProtectorHandles[0] == handle);
     }
 
     /// <summary>Returns the protection areas of the given kind spanned between the two protectors.</summary>
@@ -24,8 +24,16 @@ public static class ProtectionAreaFinder
         var handle2 = protectorId2.Handle.ToString();
 
         return Find(tr, db, kind, a =>
-            (a.ProtectorHandle == handle1 && a.SecondProtectorHandle == handle2)
-            || (a.ProtectorHandle == handle2 && a.SecondProtectorHandle == handle1));
+            (a.ProtectorHandles[0] == handle1 && a.ProtectorHandles[1] == handle2)
+            || (a.ProtectorHandles[0] == handle2 && a.ProtectorHandles[1] == handle1));
+    }
+
+    /// <summary>Returns the combined protection areas linked to any of the protectors.</summary>
+    public static List<ProtectionAreaReferenceDto> FindCombined(Transaction tr, Database db, IEnumerable<ObjectId> protectorIds)
+    {
+        var handles = new HashSet<string>(protectorIds.Select(id => id.Handle.ToString()));
+
+        return Find(tr, db, ProtectionAreaKind.Combined, a => a.ProtectorHandles.Any(handles.Contains));
     }
 
     private static List<ProtectionAreaReferenceDto> Find(Transaction tr, Database db, ProtectionAreaKind kind,

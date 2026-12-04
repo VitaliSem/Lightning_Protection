@@ -15,8 +15,9 @@ public static class ProtectionAreaXData
     private const string ReliabilityKey = "Reliability";
     private const string MethodKey = "Method";
     private const string KindKey = "Kind";
-    private const string SecondHandleKey = "Handle2";
-    private const string SecondNumberKey = "Number2";
+    // a second (third...) protector is stored under the key followed by its position
+    private const string SecondHandleKey = HandleKey + "2";
+    private const string SecondNumberKey = NumberKey + "2";
 
     public static TypedValue[] CreateForSingleProtector(string protectorHandle, SingleRodProtectionAreaDto dto) =>
     [
@@ -30,6 +31,14 @@ public static class ProtectionAreaXData
         .. Pair(KindKey, DxfCode.ExtendedDataAsciiString, dto.Kind.ToString()),
         .. Pair(SecondHandleKey, DxfCode.ExtendedDataHandle, protectorHandle2),
         .. Pair(SecondNumberKey, DxfCode.ExtendedDataInteger32, dto.Number2),
+    ];
+
+    public static TypedValue[] CreateForCombined(IReadOnlyList<(string Handle, int Number)> protectors, CombinedProtectionAreaDto dto) =>
+    [
+        .. CreateBase(protectors[0].Handle, protectors[0].Number, dto),
+        .. Pair(KindKey, DxfCode.ExtendedDataAsciiString, nameof(ProtectionAreaKind.Combined)),
+        .. protectors.Skip(1).SelectMany((p, i) => Pair(HandleKey + (i + 2), DxfCode.ExtendedDataHandle, p.Handle)
+            .Concat(Pair(NumberKey + (i + 2), DxfCode.ExtendedDataInteger32, p.Number))),
     ];
 
     private static TypedValue[] CreateBase(string protectorHandle, int number, ProtectionAreaDto dto) =>
@@ -57,27 +66,35 @@ public static class ProtectionAreaXData
 
         var map = ToMap(values);
 
-        if (Get(map, HandleKey) is not string handle
-            || Get(map, HxKey) is not double hx
-            || !IsKind(map, kind))
+        if (Get(map, HxKey) is not double hx || !IsKind(map, kind))
             return null;
 
-        var secondHandle = Get(map, SecondHandleKey) as string;
+        var handles = GetHandles(map);
 
-        if (kind is ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod && secondHandle is null)
+        if (handles.Count == 0
+            || kind is ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod && handles.Count < 2)
             return null;
 
         return new ProtectionAreaReferenceDto
         {
             Id = entity.ObjectId,
-            ProtectorHandle = handle,
-            SecondProtectorHandle = secondHandle,
+            ProtectorHandles = handles,
             Kind = kind,
             HxM = hx,
             Reliability = Get(map, ReliabilityKey) as string ?? "",
             Method = Get(map, MethodKey) as string ?? "",
             IsLabel = entity is MText,
         };
+    }
+
+    private static List<string> GetHandles(Dictionary<string, object> map)
+    {
+        var handles = new List<string>();
+
+        for (var i = 1; Get(map, i == 1 ? HandleKey : HandleKey + i) is string handle; i++)
+            handles.Add(handle);
+
+        return handles;
     }
 
     private static Dictionary<string, object> ToMap(TypedValue[] values)

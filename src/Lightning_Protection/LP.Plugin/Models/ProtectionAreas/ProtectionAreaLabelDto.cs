@@ -11,6 +11,6 @@ public class ProtectionAreaLabelDto
     public string ProtectorName { get; set; } = string.Empty;
     public LightningProtectionReliability Reliability { get; set; }
     public double HxM { get; set; }
-    public double RxM { get; set; }
+    public double? RxM { get; set; }
     public double? Rx2M { get; set; }
 }

@@ -36,6 +36,22 @@ public static class ProtectionAreaPrompts
 
     public const string RemovedDoubleRod = "\nRemoved {0} previous protection area(s) of the double rod #{1} – #{2}.";
 
+    public const string BuiltCombined = "\nCombined protection area of lightning protectors {0} at hx = {1:0.##} m: {2} double rod(s), {3} boundary outline(s) (Pз = {4:0.000}, {5}).";
+
+    public const string RemovedCombined = "\nRemoved {0} previous combined protection area(s) of these lightning protectors.";
+
+    public const string Unpaired = "\nLightning protector(s) {0} work as a double rod with none of the listed protectors and are left out of the combined area.";
+
+    public const string BeyondLmax = "\n{0} pair(s) of the listed protectors are farther apart than Lmax and do not work as a double rod.";
+
+    public const string SkippedPair = "\nLeft out pair {0}";
+
+    public static readonly TextPromptDto Numbers = new()
+    {
+        Message = "\nLightning protector numbers (e.g. 1,2,5-8): ",
+        FieldName = "Lightning protector numbers",
+    };
+
     private const LightningProtectionReliability DefaultReliability = LightningProtectionReliability.P0_900;
 
     public static readonly NumberPromptDto Hx = new()
@@ -78,6 +94,16 @@ public static class ProtectionAreaPrompts
     public static KeywordPromptDto ConfirmRemoveDoubleRod(int number1, int number2, IReadOnlyList<ProtectionAreaReferenceDto> areas) =>
         ConfirmRemoveSpan($"The double rod #{number1} – #{number2}", areas);
 
+    public static KeywordPromptDto ConfirmRemoveCombined(IReadOnlyList<ProtectionAreaReferenceDto> areas)
+    {
+        var list = string.Join("; ", areas.Select(FormatArea));
+
+        return CommonPrompts.YesNoPrompt(areas.Count == 1
+                ? $"\nA combined protection area already covers some of these lightning protectors ({list}). Remove it?"
+                : $"\n{areas.Count} combined protection areas already cover some of these lightning protectors ({list}). Remove them?",
+            defaultValue: true);
+    }
+
     private static KeywordPromptDto ConfirmRemoveSpan(string subject, IReadOnlyList<ProtectionAreaReferenceDto> areas)
     {
         var list = string.Join("; ", areas.Select(FormatArea));
@@ -105,6 +131,12 @@ public static class ProtectionAreaPrompts
 
     public static string FormatBuiltDoubleRod(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
         FormatBuiltSpan(BuiltDoubleRod, dto, result, method);
+
+    public static string FormatBuiltCombined(CombinedProtectionAreaDto dto, CombinedProtectionAreaResultDto result, CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, BuiltCombined, FormatNumbers(result.PairedNumbers), dto.HxM, result.PairCount,
+            result.OutlineCount, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
+
+    public static string FormatNumbers(IEnumerable<int> numbers) => string.Join(", ", numbers.Select(n => "#" + n));
 
     private static string FormatBuiltSpan(string format, ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, format, dto.Number1, dto.Number2, dto.HxM, result.Rx1M, result.Rx2M,
