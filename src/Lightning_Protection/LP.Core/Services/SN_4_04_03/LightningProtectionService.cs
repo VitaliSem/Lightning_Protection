@@ -4,6 +4,7 @@ using System.Globalization;
 using LP.Core.Enums;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
+using LP.Core.Models.LightningProtectors.Combined;
 using LP.Core.Models.LightningProtectors.DoubleRod;
 using LP.Core.Models.LightningProtectors.DoubleWire;
 using LP.Core.Models.LightningProtectors.SingleRod;
@@ -70,5 +71,11 @@ namespace LP.Core.Services.SN_4_04_03
         {
             throw new NotImplementedException("Double wire protection area calculation is not implemented yet.");
         }
+
+        public OperationResult<CombinedProtectionAreas> GetCombinedProtectionAreas(
+            IReadOnlyList<SingleRodLightningProtector> rods,
+            LightningProtectionReliability reliability,
+            double hx) =>
+            CombinedProtectionService.GetCombinedProtectionAreas(rods, reliability, hx);
     }
 }

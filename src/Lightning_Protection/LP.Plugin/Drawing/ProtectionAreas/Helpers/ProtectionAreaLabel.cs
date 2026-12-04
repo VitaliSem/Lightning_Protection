@@ -90,6 +90,30 @@ public static class ProtectionAreaLabel
         Point3d Scaled(Point3D p) => ProtectionAreaDrawer.ToPoint3d(p, unitsPerMeter);
     }
 
+    public static ProtectionAreaLabelDto ForCombined(IEnumerable<Polyline> outlines)
+    {
+        Extents3d? extents = null;
+
+        foreach (Polyline outline in outlines)
+        {
+            Extents3d outlineExtents = outline.GeometricExtents;
+
+            if (extents is Extents3d all)
+                outlineExtents.AddExtents(all);
+
+            extents = outlineExtents;
+        }
+
+        Point3d min = extents?.MinPoint ?? Point3d.Origin;
+        Point3d max = extents?.MaxPoint ?? Point3d.Origin;
+
+        return new ProtectionAreaLabelDto
+        {
+            Anchor = new Point3d((min.X + max.X) / 2, min.Y, 0),
+            Direction = -Vector3d.YAxis,
+        };
+    }
+
     private static IEnumerable<string> GetLines(ProtectionAreaLabelDto dto)
     {
         yield return dto.MethodName;
@@ -97,14 +121,17 @@ public static class ProtectionAreaLabel
         yield return string.Format(CultureInfo.InvariantCulture, "Pз = {0:0.000}", ReliabilityHelper.ToValue(dto.Reliability));
         yield return string.Format(CultureInfo.InvariantCulture, "hx = {0:0.##} m", dto.HxM);
 
-        if (dto.Rx2M is double rx2 && Math.Abs(rx2 - dto.RxM) >= ToleranceConstants.DisplayedLength)
+        if (dto.RxM is not double rx)
+            yield break;
+
+        if (dto.Rx2M is double rx2 && Math.Abs(rx2 - rx) >= ToleranceConstants.DisplayedLength)
         {
-            yield return string.Format(CultureInfo.InvariantCulture, "rx1 = {0:0.##} m", dto.RxM);
+            yield return string.Format(CultureInfo.InvariantCulture, "rx1 = {0:0.##} m", rx);
             yield return string.Format(CultureInfo.InvariantCulture, "rx2 = {0:0.##} m", rx2);
         }
         else
         {
-            yield return string.Format(CultureInfo.InvariantCulture, "rx = {0:0.##} m", dto.RxM);
+            yield return string.Format(CultureInfo.InvariantCulture, "rx = {0:0.##} m", rx);
         }
     }
 

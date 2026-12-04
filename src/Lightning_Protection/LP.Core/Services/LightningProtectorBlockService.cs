@@ -34,25 +34,6 @@ namespace LP.Core.Services
                 : null;
         }
 
-        /// <summary>
-        /// Returns one greater than the maximum positive integer among the existing numbers, or 1 if there is none.
-        /// Blank and non-integer values are ignored.
-        /// </summary>
-        public static int GetNextNumber(IEnumerable<string> existingNumbers)
-        {
-            if (existingNumbers == null) return 1;
-
-            int max = 0;
-
-            foreach (string value in existingNumbers)
-            {
-                if (AttributeValueHelper.TryParseNumber(value, out var number) && number > max)
-                    max = number;
-            }
-
-            return max + 1;
-        }
-
         /// <summary>Validates the input and builds the data of a new lightning protector block.</summary>
         public static OperationResult<LightningProtectorBlockData> Create(LightningProtectorBlockCreateDto dto)
         {
@@ -62,7 +43,7 @@ namespace LP.Core.Services
                     return OperationResult<LightningProtectorBlockData>.Fail("Protector data cannot be null.");
 
                 var data = new LightningProtectorBlockData(
-                    GetNextNumber(dto.ExistingNumbers),
+                    ProtectorNumberHelper.GetNextNumber(dto.ExistingNumbers),
                     AttributeValueHelper.Clean(dto.Name),
                     AttributeValueHelper.Clean(dto.Type),
                     dto.HeightM,

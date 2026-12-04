@@ -16,6 +16,7 @@ public static class CommandNames
         public const string SingleRod = "lightning_protection_area_single_rod";
         public const string SingleWire = "lightning_protection_area_single_wire";
         public const string DoubleRod = "lightning_protection_area_double_rod";
+        public const string Combined = "lightning_protection_area_combined";
     }
 
     public static class UserInterface
