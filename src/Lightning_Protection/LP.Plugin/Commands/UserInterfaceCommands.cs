@@ -2,6 +2,7 @@ using System.Windows;
 using Autodesk.AutoCAD.Runtime;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
+using LP.Plugin.Drawing.ProtectionAreas;
 using LP.UI;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 // ShowModelessWindow lives in the full Application (AcMgd), referenced through the AutoCAD.NET package
@@ -30,7 +31,7 @@ public class UserInterfaceCommands
                 return;
             }
 
-            _window = new MainWindow(new AcadLightningProtectorRepository());
+            _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository());
             _window.Closed += (_, _) => _window = null;
 
             AcUiApp.ShowModelessWindow(_window);

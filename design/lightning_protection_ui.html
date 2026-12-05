@@ -42,7 +42,7 @@ body{margin:0;font:13px/1.35 "Segoe UI",system-ui,-apple-system,Arial,sans-serif
 .title .cap.max:hover{background:none}
 .shell{flex:1;display:flex;min-height:0}
 
-.side{width:178px;flex-shrink:0;background:var(--side);border-right:1px solid #DADFE5;display:flex;flex-direction:column;padding:10px 8px}
+.side{width:200px;flex-shrink:0;background:var(--side);border-right:1px solid #DADFE5;display:flex;flex-direction:column;padding:10px 8px}
 .side .cap2{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px 8px}
 .nitem{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:5px;cursor:pointer;position:relative;margin-bottom:2px}
 .nitem:hover{background:#E0E5EB}
@@ -301,11 +301,11 @@ const screens=[
  {n:'Зоны: подтверждение',d:'Удаление выбранных',set:{view:'zones',zsel:[1,3,5],modal:'zdel'},
   ann:['Перед удалением — подтверждение со списком удаляемых зон.','Удаляются только отмеченные зоны; молниеприёмники не затрагиваются.','Нажмите «Удалить» — строки исчезнут из таблицы (работает в макете).']},
  {n:'СО 153 · одиночный',d:'Методика расчёта',set:{view:'so153',model:'single',rel:1},
-  ann:['Раздел методики содержит только параметры расчёта; кнопки удаления зон здесь нет — только «Построить зону».','Выбор МП — из списка (неактивные недоступны) или ⌖ на чертеже.']},
+  ann:['Раздел методики содержит только параметры расчёта; кнопки удаления зон здесь нет — только «Построить зону».','Выбор МП — из списка (неактивные недоступны) или ⌖ на чертеже.','Флажок «Заменить существующую зону защиты» — во всех методиках и моделях: по умолчанию снят; неактивен, если у выбранных МП нет построенной зоны этого вида (здесь у МП-1 есть зона 2A4F).']},
  {n:'Двойной молниеприёмник',d:'IEC 62305-3 · LPL I–IV',set:{view:'iec',model:'double',rel:1},
-  ann:['Выбор двух МП из списка или кнопкой ⌖ на чертеже.','Четыре уровня LPL.']},
+  ann:['Выбор двух МП из списка или кнопкой ⌖ на чертеже.','Четыре уровня LPL.','У пары МП-1 — МП-2 нет двойной зоны по IEC — флажок «Заменить существующую зону защиты» неактивен.']},
  {n:'Тросовый молниеприёмник',d:'ТКП 336-2011',set:{view:'tkp',model:'cable',rel:2},
-  ann:['Две точки подвеса троса — из МП на чертеже.','Доп. параметр — стрела провеса.']},
+  ann:['Две точки подвеса троса — из МП на чертеже.','Доп. параметр — стрела провеса.','У троса МП-5 — МП-6 уже есть зона (2B07) — флажок «Заменить существующую зону защиты» доступен.']},
  {n:'Множество МП',d:'Выбор селектором',set:{view:'so153',model:'multi',rel:2},
   ann:['Выбор рамкой на чертеже.','Неактивные МП исключаются и недоступны.']},
  {n:'РД 34.21.122-87',d:'Зоны А / Б',set:{view:'rd87',rel:0},
@@ -417,7 +417,16 @@ function methodPanel(){
      <div class="field">${sel}</div>
      <div class="field" style="max-width:200px"><label class="lbl">Расчётная высота hx</label><div class="unit"><input class="inp" type="number" value="${S.hx}"><i>м</i></div></div>
      <div class="field" style="margin-bottom:2px"><label class="lbl">${n.relLbl}</label><div class="rel">${n.rel.map((r,i)=>`<label class="${S.rel==i?'on':''}" onclick="S.rel=${i};render()"><input type="radio">${r[0]}<small>${r[1]}</small></label>`).join('')}</div></div>
+     ${(h=>`<label class="chk ${h?'':'dis'}" title="${h?'Существующая зона этого вида будет удалена перед построением':'Для выбранных МП нет построенной зоны этого вида'}"><input type="checkbox" ${h?'':'disabled'}>Заменить существующую зону защиты</label>`)(hasZone())}
     </div></div>`;
+}
+
+// Is there a zone of the current method and model for the protector(s) selected on the panel (enables «Заменить существующую зону»)
+function hasZone(){
+  const kind={single:'Одиночный',double:'Двойной',cable:'Тросовый',multi:'Множество'}[S.model];
+  const src={single:[S.sel],double:['МП-1','МП-2'],cable:['МП-5','МП-6'],multi:S.multi}[S.model]||[];
+  const ids=s=>s.split(/,\s*|\s*—\s*/).sort().join();
+  return zones.some(z=>z.m==S.view&&z.k==kind&&ids(z.src)==[...src].sort().join());
 }
 
 function settingsPanel(){

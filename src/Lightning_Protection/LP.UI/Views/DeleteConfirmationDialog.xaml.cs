@@ -1,5 +1,5 @@
 using System.Windows;
-using LP.UI.ViewModels;
+using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.Views;
 

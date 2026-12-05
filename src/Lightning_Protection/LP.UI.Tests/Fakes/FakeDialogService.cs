@@ -1,5 +1,5 @@
 using LP.UI.Services;
-using LP.UI.ViewModels;
+using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.Tests.Fakes;
 
@@ -23,6 +23,14 @@ internal class FakeDialogService : IDialogService
     {
         DeleteConfirmations.Add(viewModel);
         return OnConfirmDelete(viewModel);
+    }
+
+    public int PickOnDrawingCount { get; private set; }
+
+    public void PickOnDrawing(Action pick)
+    {
+        PickOnDrawingCount++;
+        pick();
     }
 
     public static bool FillAndConfirm(LightningProtectorDialogViewModel dialog)

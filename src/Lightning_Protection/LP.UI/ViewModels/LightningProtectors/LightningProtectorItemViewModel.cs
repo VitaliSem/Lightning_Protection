@@ -1,7 +1,7 @@
 using System.Globalization;
 using LP.Core.Models.LightningProtectors.Block;
 
-namespace LP.UI.ViewModels;
+namespace LP.UI.ViewModels.LightningProtectors;
 
 public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 {

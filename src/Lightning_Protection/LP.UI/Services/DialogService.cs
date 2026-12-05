@@ -1,6 +1,6 @@
 using System.Windows;
+using LP.UI.ViewModels.LightningProtectors;
 using LP.UI.Views;
-using LP.UI.ViewModels;
 
 namespace LP.UI.Services;
 
@@ -12,32 +12,45 @@ public class DialogService(Window owner) : IDialogService
     /// Shows the add or edit dialog modally. Picking the position (add only) closes the dialog and hides the owner window,
     /// so the drawing is free for the pick, then reopens the dialog with the entered values.
     /// </summary>
-    public bool ShowLightningProtectorDialog(LightningProtectorDialogViewModel viewModel)
+    public bool ShowLightningProtectorDialog(LightningProtectorDialogViewModel viewModel) =>
+        ShowWithPick(() => new LightningProtectorDialog(viewModel), () => viewModel.IsPickRequested, viewModel.PickPosition);
+
+    public bool ConfirmDelete(DeleteConfirmationViewModel viewModel) =>
+        new DeleteConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
+
+    public void PickOnDrawing(Action pick)
+    {
+        _owner.Hide();
+
+        try
+        {
+            pick();
+        }
+        finally
+        {
+            _owner.Show();
+            _owner.Activate();
+        }
+    }
+
+    /// <summary>
+    /// Shows a dialog modally; when it closes to pick on the drawing, runs the pick with the owner window hidden and reopens
+    /// the dialog. Returns true when the dialog is confirmed.
+    /// </summary>
+    private bool ShowWithPick(Func<Window> createDialog, Func<bool> isPickRequested, Action pick)
     {
         while (true)
         {
-            var dialog = new LightningProtectorDialog(viewModel) { Owner = _owner };
+            var dialog = createDialog();
+            dialog.Owner = _owner;
 
             if (dialog.ShowDialog() == true)
                 return true;
 
-            if (!viewModel.IsPickRequested)
+            if (!isPickRequested())
                 return false;
 
-            _owner.Hide();
-
-            try
-            {
-                viewModel.PickPosition();
-            }
-            finally
-            {
-                _owner.Show();
-                _owner.Activate();
-            }
+            PickOnDrawing(pick);
         }
     }
-
-    public bool ConfirmDelete(DeleteConfirmationViewModel viewModel) =>
-        new DeleteConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
 }

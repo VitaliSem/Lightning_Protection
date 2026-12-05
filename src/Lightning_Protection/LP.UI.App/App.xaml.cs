@@ -10,7 +10,8 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        var window = new MainWindow(new InMemoryLightningProtectorRepository());
+        var protectors = new InMemoryLightningProtectorRepository();
+        var window = new MainWindow(protectors, new InMemoryProtectionAreaRepository(protectors));
         MainWindow = window;
         window.Show();
     }

@@ -9,7 +9,7 @@ using LP.Core.Services;
 using LP.UI.Infrastructure;
 using LP.UI.Services;
 
-namespace LP.UI.ViewModels;
+namespace LP.UI.ViewModels.LightningProtectors;
 
 public class LightningProtectorsPageViewModel : PageViewModel
 {

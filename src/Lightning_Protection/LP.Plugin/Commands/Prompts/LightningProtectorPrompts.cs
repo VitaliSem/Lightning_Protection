@@ -10,6 +10,8 @@ public static class LightningProtectorPrompts
     public const string InsertionPoint = "\nInsertion point: ";
     public const string BaseHeight = "\nBase height, m <none>: ";
     public const string Number = "\nLightning protector number: ";
+    public const string Select = "\nSelect a lightning protector: ";
+    public const string SelectRejected = "\nThe object is not a block; select a lightning protector.";
 
     public const string Inserted = "\nLightning protector #{0} inserted.";
     public const string Updated ="\nLightning protector #{0} updated.";

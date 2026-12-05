@@ -1,0 +1,54 @@
+using LP.Core.Models.Calculation;
+using LP.UI.Tests.Fakes;
+using LP.UI.ViewModels.LightningProtectors;
+using LP.UI.ViewModels.ProtectionAreas;
+
+namespace LP.UI.Tests.ViewModels;
+
+public class CalculationMethodPageViewModelTests
+{
+    private readonly FakeLightningProtectorRepository _protectors = new();
+    private readonly FakeProtectionAreaRepository _areas = new();
+    private readonly FakeDialogService _dialogService = new();
+
+    private CalculationMethodPageViewModel Create() =>
+        new(CalculationMethodOption.All[0], _protectors, _areas, _dialogService);
+
+    [Fact]
+    public void Sidebar_ShowsTheCodeThenCountryAndYearInTheCalculationMethodsSection()
+    {
+        var page = Create();
+
+        Assert.Equal("SN 4.04.03", page.Title);
+        Assert.Equal("BY · 2020", page.Subtitle);
+        Assert.Equal("CALCULATION METHODS", page.Section);
+    }
+
+    [Fact]
+    public void ProtectorsPage_HasNoSection()
+    {
+        var page = new LightningProtectorsPageViewModel(_protectors, _dialogService);
+
+        Assert.Equal("", page.Section);
+    }
+
+    [Fact]
+    public void SingleRod_IsTheSelectedModel()
+    {
+        var page = Create();
+
+        Assert.True(page.IsSingleRodSelected);
+        Assert.NotNull(page.SingleRod);
+    }
+
+    [Fact]
+    public void Refresh_ReloadsTheProtectorsOfTheSingleRod()
+    {
+        var page = Create();
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2));
+
+        page.Refresh();
+
+        Assert.Equal([null, 1, 2], page.SingleRod.Protectors.Select(o => o.Number));
+    }
+}
