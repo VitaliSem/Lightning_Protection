@@ -1,0 +1,125 @@
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_565888935979f5::t_245e9d57777932 32-34
+src/Lightning_Protection/LP.Plugin/Acad/PromptHelper.cs
+  s_565888935979f5::t_c56ec8348103f7 2,12-13,125-137
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/LightningProtectorPrompts.cs
+  s_565888935979f5::t_8344df3090ecb1 13-14
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_565888935979f5::t_11ecd463594fd1 19-20,131-133
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_565888935979f5::t_bcb77136e72dbd 49,53,57,59,63,358
+src/Lightning_Protection/LP.Plugin/Commands/UserInterfaceCommands.cs
+  s_565888935979f5::t_953d72a9268302 5,34
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_565888935979f5::t_dc0deb1a18d925 27,125,148,171,194,208,210,212-213,215-217,219,221-222,224-233,237,242,248-249,252-254,256-257,261,265
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/Helpers/LightningProtectorFinder.cs
+  s_565888935979f5::t_b23a1510330487 17-18,68-81
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/SingleRodProtectionAreaBuild.cs
+  s_565888935979f5::t_99f0a1b8bf3931 15,18-29
+src/Lightning_Protection/LP.UI.App/App.xaml.cs
+  s_565888935979f5::t_ede9c61083e228 13-14
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_565888935979f5::t_a2e07aa16c20b1 86-88
+src/Lightning_Protection/LP.UI.App/Services/InMemoryProtectionAreaRepository.cs
+  s_565888935979f5::t_412b57ef6e7bb6 1-59
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDialogService.cs
+  s_565888935979f5::t_aaa3b21e276dfb 2,28-35
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_565888935979f5::t_c4484841dfee00 123-132
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_565888935979f5::t_3e6a3f85c758b2 1-54
+src/Lightning_Protection/LP.UI.Tests/ViewModels/DeleteConfirmationViewModelTests.cs
+  s_565888935979f5::t_a496d2deb79364 3
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorDialogViewModelTests.cs
+  s_565888935979f5::t_0ffbaec7c7aa3c 4
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorItemViewModelTests.cs
+  s_565888935979f5::t_cfdd4a18325e0c 3
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_565888935979f5::t_5131e1d6a63803 4
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_565888935979f5::t_5217c40776b9c4 2,15-40,44-45,50,53
+src/Lightning_Protection/LP.UI/Services/IDialogService.cs
+  s_565888935979f5::t_ff1a724faeb645 1,13-15
+src/Lightning_Protection/LP.UI/Themes/Icons.xaml
+  s_565888935979f5::t_f222da81de93a8 11-16
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/DeleteConfirmationViewModel.cs
+  s_565888935979f5::t_590e837beb4e7d 4
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorDialogViewModel.cs
+  s_565888935979f5::t_17f5e6a2205ca6 10
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorItemViewModel.cs
+  s_565888935979f5::t_151f37f01aa199 4
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorsPageViewModel.cs
+  s_565888935979f5::t_dd6b5851aa3eeb 12
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_565888935979f5::t_67103968248a80 3,6-7,18,22-26
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CalculationMethodPageViewModel.cs
+  s_565888935979f5::t_1121a9b02077cf 1-31
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ReliabilityOptionViewModel.cs
+  s_565888935979f5::t_5a3f2b913de83c 1-14
+src/Lightning_Protection/LP.UI/Views/CalculationMethodPage.xaml
+  s_565888935979f5::t_40adfc92bdb716 1-151
+src/Lightning_Protection/LP.UI/Views/DeleteConfirmationDialog.xaml
+  s_565888935979f5::t_6166db999bdbaf 6
+src/Lightning_Protection/LP.UI/Views/DeleteConfirmationDialog.xaml.cs
+  s_565888935979f5::t_c3190f49ce7e68 2
+src/Lightning_Protection/LP.UI/Views/LightningProtectorDialog.xaml
+  s_565888935979f5::t_886c23e2a2f43a 6
+src/Lightning_Protection/LP.UI/Views/LightningProtectorDialog.xaml.cs
+  s_565888935979f5::t_079ed461ea5524 2
+src/Lightning_Protection/LP.UI/Views/LightningProtectorsPage.xaml
+  s_565888935979f5::t_9371f0bfa18b18 6
+CLAUDE.md
+  s_565888935979f5::t_cfc59ba1887550 97
+design/lightning_protection_ui.html
+  s_565888935979f5::t_5f67a9794ff392 45,304,306,308,420,424-431
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_565888935979f5::t_4e1d07df6054da 42,72-73
+src/Lightning_Protection/LP.Core/Interfaces/IProtectionAreaRepository.cs
+  s_565888935979f5::t_25dcee1d8f651f 1-15
+src/Lightning_Protection/LP.Core/Models/Calculation/CalculationMethodOption.cs
+  s_565888935979f5::t_92f15a772206e5 10,21,23-24,28-29,32,34-35
+src/Lightning_Protection/LP.Core/Models/ProtectionAreas/SingleRodProtectionAreaBuildDto.cs
+  s_565888935979f5::t_e58cfea6500d98 1-13
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_565888935979f5::t_9d9412aad1c81f 21,24-25,41,55,60,65-66
+src/Lightning_Protection/LP.Plugin/Acad/DocumentHelper.cs
+  s_565888935979f5::t_7673b812f759fb 1-51
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/AcadProtectionAreaRepository.cs
+  s_565888935979f5::t_3c9779df43fb0e 1-108
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeProtectionAreaRepository.cs
+  s_565888935979f5::t_cc5d170d79b76c 1-38
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_565888935979f5::t_aa2518d55d4732 1-378
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_565888935979f5::t_3193aae1355b94 11-13,23,28-34,37,40,49,90-101,104
+src/Lightning_Protection/LP.UI/MainWindow.xaml
+  s_565888935979f5::t_ca939d1ddbdf6a 5-6,23,26-28,42,48-51
+src/Lightning_Protection/LP.UI/MainWindow.xaml.cs
+  s_565888935979f5::t_c065d5b3e321f9 2,11,15-19
+src/Lightning_Protection/LP.UI/Themes/Colors.xaml
+  s_565888935979f5::t_81e5b5f5266b05 22
+src/Lightning_Protection/LP.UI/Themes/Controls/Inputs.xaml
+  s_565888935979f5::t_9e210b2ace4e4d 78-122
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectorOptionViewModel.cs
+  s_565888935979f5::t_783efe19835f15 1-56
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/SingleRodAreaViewModel.cs
+  s_565888935979f5::t_82057d1a97ddac 1-314
+src/Lightning_Protection/LP.UI/Views/CalculationMethodPage.xaml.cs
+  s_565888935979f5::t_59d2c63753a271 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b5db38d4786efbf13f4dd9fe2161605bf6bd06c7",
+  "prompts": {},
+  "sessions": {
+    "s_565888935979f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f3340fe-0a23-4acf-9316-dc783d90a62b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
