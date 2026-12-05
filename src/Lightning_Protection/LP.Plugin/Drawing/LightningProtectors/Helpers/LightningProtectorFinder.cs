@@ -14,6 +14,8 @@ public static class LightningProtectorFinder
 {
     private const string NotFoundMessage = "Lightning protector #{0} not found.";
     private const string DuplicateNumberMessage = "Several lightning protectors have number #{0}; fix the numbering first.";
+    private const string NotAProtectorMessage = "The selected block is not a lightning protector.";
+    private const string NoNumberMessage = "The selected lightning protector has no valid number.";
 
     /// <summary>
     /// Returns all lightning protector references in model space and layouts with their attribute values,
@@ -61,6 +63,20 @@ public static class LightningProtectorFinder
             _ => OperationResult<LightningProtectorReferenceDto>.Fail(
                 string.Format(CultureInfo.InvariantCulture, DuplicateNumberMessage, number)),
         };
+    }
+
+    /// <summary>Returns the number of the lightning protector with the given block reference; fails for another block or an invalid number.</summary>
+    public static OperationResult<int> GetNumber(Transaction tr, Database db, ObjectId id)
+    {
+        var protector = FindAll(tr, db).FirstOrDefault(p => p.Id == id);
+
+        if (protector is null)
+            return OperationResult<int>.Fail(NotAProtectorMessage);
+
+        return protector.AttributeValues.TryGetValue(LightningProtectorAttributes.Number, out var value)
+               && AttributeValueHelper.TryParseNumber(value, out var number)
+            ? OperationResult<int>.Ok(number)
+            : OperationResult<int>.Fail(NoNumberMessage);
     }
 
     /// <summary>

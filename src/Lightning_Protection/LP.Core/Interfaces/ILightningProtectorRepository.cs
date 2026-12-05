@@ -29,5 +29,8 @@ namespace LP.Core.Interfaces
 
         /// <summary>Lets the user pick a position on the source; fails when no position is picked.</summary>
         OperationResult<Point3D> PickPosition();
+
+        /// <summary>Lets the user pick a lightning protector on the source; returns its number, fails when none is picked.</summary>
+        OperationResult<int> PickProtector();
     }
 }

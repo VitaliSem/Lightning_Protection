@@ -40,4 +40,19 @@
         <Setter Property="Foreground" Value="#55606C" />
     </Style>
 
+    <!-- Sidebar section header (header of a group of NavItems, bound to its CollectionViewGroup): a separator line and the
+         section caption; the group without a section (empty name) has no header -->
+    <DataTemplate x:Key="NavSectionHeader">
+        <StackPanel x:Name="Header">
+            <Border Height="1" Background="{StaticResource SidebarSeparatorBrush}" Margin="4,6,4,8" />
+            <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{StaticResource MutedBrush}" Margin="8,2,8,8" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Name}" Value="">
+                <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
 </ResourceDictionary>

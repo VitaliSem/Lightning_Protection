@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="SidebarBrush" Color="#EBEEF2" />
     <SolidColorBrush x:Key="SidebarHoverBrush" Color="#E0E5EB" />
     <SolidColorBrush x:Key="SidebarBorderBrush" Color="#DADFE5" />
+    <SolidColorBrush x:Key="SidebarSeparatorBrush" Color="#D3D9E0" />
     <SolidColorBrush x:Key="StatusBarBrush" Color="#FAFAFA" />
     <SolidColorBrush x:Key="RowHoverBrush" Color="#F6F9FC" />
     <SolidColorBrush x:Key="GhostHoverBrush" Color="#DCE8F4" />

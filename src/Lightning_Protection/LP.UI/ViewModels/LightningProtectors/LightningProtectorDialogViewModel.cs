@@ -7,7 +7,7 @@ using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.UI.Infrastructure;
 
-namespace LP.UI.ViewModels;
+namespace LP.UI.ViewModels.LightningProtectors;
 
 /// <summary>
 /// The add and edit dialog: collects the protector values, validates them and inserts a new protector

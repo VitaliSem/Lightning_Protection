@@ -12,9 +12,21 @@ using LP.Plugin.Models.ProtectionAreas;
 
 namespace LP.Plugin.Drawing.ProtectionAreas;
 
-/// <summary>Builds the protection area of a single-rod lightning protector; shared by the command and, later, the UI window.</summary>
+/// <summary>Builds the protection area of a single-rod lightning protector; shared by the command and the UI window.</summary>
 public static class SingleRodProtectionAreaBuild
 {
+    /// <summary>Returns the single-rod protection areas of the protector with the given number, without their labels.</summary>
+    public static OperationResult<List<ProtectionAreaReferenceDto>> FindExisting(Transaction tr, Database db, int number)
+    {
+        var found = LightningProtectorFinder.FindByNumber(tr, db, number);
+
+        if (!found.IsSuccess)
+            return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found.Message);
+
+        return OperationResult<List<ProtectionAreaReferenceDto>>.Ok(
+            ProtectionAreaFinder.FindByProtector(tr, db, found.Result.Id).Where(a => !a.IsLabel).ToList());
+    }
+
     /// <summary>
     /// Calculates the protection area of the protector with the given number by the chosen method and draws it with its label in
     /// model space on the protection area layer. The caller commits the transaction on success.

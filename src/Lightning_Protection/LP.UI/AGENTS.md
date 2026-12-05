@@ -8,9 +8,9 @@ SDK-style WPF class library (`UseWPF`), multi-target `net8.0-windows;net48` to m
 
 ## Hosting
 
-`MainWindow` takes an LP.Core `ILightningProtectorRepository` and has two hosts:
-- **AutoCAD** — the `lightning_protection_ui` command of LP.Plugin shows it modelessly with `AcadLightningProtectorRepository` (the active drawing).
-- **Standalone** — `LP.UI.App` (`net8.0-windows` `WinExe`) shows it with `InMemoryLightningProtectorRepository` (not connected to a drawing; added and edited protectors stay in memory, picking a position is not available). Run from `src/Lightning_Protection/`:
+`MainWindow` takes an LP.Core `ILightningProtectorRepository` and an `IProtectionAreaRepository` and has two hosts:
+- **AutoCAD** — the `lightning_protection_ui` command of LP.Plugin shows it modelessly with `AcadLightningProtectorRepository` and `AcadProtectionAreaRepository` (the active drawing).
+- **Standalone** — `LP.UI.App` (`net8.0-windows` `WinExe`) shows it with `InMemoryLightningProtectorRepository` and `InMemoryProtectionAreaRepository` (not connected to a drawing; added and edited protectors stay in memory, picking a position or a protector is not available; an area is calculated with the real LP.Core services, so errors are the same, but only the count of areas per protector is kept). Run from `src/Lightning_Protection/`:
 
   ```bash
   dotnet run --project LP.UI.App/LP.UI.App.csproj
@@ -20,20 +20,24 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 
 ## Design reference
 
-`design/lightning_protection_ui.html`, first screen (lightning protectors). All user-facing text is in English. The window is `ResizeMode="CanMinimize"` (no maximize).
+`design/lightning_protection_ui.html`: the first screen (lightning protectors) and the calculation-method panel (`methodPanel()`; the mock has no SN 4.04.03 entry, so its layout is adapted: the method page holds the model buttons, and the inputs of a model are in its dialog). All user-facing text is in English. The window is `ResizeMode="CanMinimize"` (no maximize).
 
 ## Folder layout
 
 - `Infrastructure/` — `ObservableObject` (INotifyPropertyChanged), `RelayCommand`, `RelayCommand<T>` (takes the `CommandParameter`, e.g. a grid row), `ValidatableViewModel` (`ObservableObject` with per-property errors through `INotifyDataErrorInfo`: `SetError`, `GetError`, `HasErrors`).
-- `ViewModels/` — `MainViewModel` (sidebar pages, selected page, source name, refresh), `PageViewModel` (base for sidebar pages: title, subtitle, icon path, refresh), `LightningProtectorsPageViewModel`, `LightningProtectorItemViewModel` (grid row), `LightningProtectorDialogViewModel` (add and edit dialog), `DeleteConfirmationViewModel` (delete confirmation).
-- `Views/` — `LightningProtectorsPage` (user control, mapped to its view model by a `DataTemplate` in `MainWindow`), `LightningProtectorDialog` (modal window for adding and editing), `DeleteConfirmationDialog` (modal delete confirmation).
-- `Services/` — `IDialogService` (opens modal dialogs: `ShowLightningProtectorDialog`, `ConfirmDelete`; replaced by a fake in the tests) and its implementation `DialogService` (created by `MainWindow`, which owns the dialogs).
+- `ViewModels/` (`LP.UI.ViewModels`) — `MainViewModel` (sidebar pages, selected page, source name, refresh), `PageViewModel` (base for sidebar pages: title, subtitle, icon path, section, refresh); the page view models are grouped by subject in subfolders whose namespaces follow the folders:
+  - `ViewModels/LightningProtectors/` (`LP.UI.ViewModels.LightningProtectors`) — `LightningProtectorsPageViewModel`, `LightningProtectorItemViewModel` (grid row), `LightningProtectorDialogViewModel` (add and edit dialog), `DeleteConfirmationViewModel` (delete confirmation).
+  - `ViewModels/ProtectionAreas/` (`LP.UI.ViewModels.ProtectionAreas`) — `CalculationMethodPageViewModel` (the page of a calculation method), `SingleRodAreaViewModel` (single-rod inputs of a method page) with its selector entries `ProtectorOptionViewModel` and `ReliabilityOptionViewModel`.
+
+  XAML maps each namespace with its own prefix (`vm` in a view of one subject; `protectors` / `areas` next to `vm` in `MainWindow`).
+- `Views/` — `LightningProtectorsPage` and `CalculationMethodPage` (user controls, mapped to their view models by `DataTemplate`s in `MainWindow`), `LightningProtectorDialog` (modal window for adding and editing), `DeleteConfirmationDialog` (modal delete confirmation).
+- `Services/` — `IDialogService` (opens modal dialogs: `ShowLightningProtectorDialog`, `ConfirmDelete`; `PickOnDrawing` runs a pick with the window hidden; replaced by a fake in the tests) and its implementation `DialogService` (created by `MainWindow`, which owns the dialogs).
 - `Themes/` — resources from the design, split by type. `Styles.xaml` is the single entry point that views merge; it only merges the files below:
   - `Colors.xaml` — palette brushes.
-  - `Icons.xaml` — icon geometries (16×16 box), `AppIcon`, `IconPath` style.
+  - `Icons.xaml` — icon geometries (16×16 box), calculation model glyphs (`ModelSingleRodMast` / `ModelSingleRodCone`, 26×22 box), `AppIcon`, `IconPath` style.
   - `Typography.xaml` — `HintText`, `PageHeader`, `FieldLabel`.
   - `Controls/Buttons.xaml` — `Btn`, `BtnPrimary`, `BtnDanger` (confirms a destructive action), `BtnGhostIcon`, `BtnToggleActive`.
-  - `Controls/Inputs.xaml` — `Input`, `UnitInput` (suffix in `Tag`), `Select`, `Check`; validation: `FieldErrorTemplate` (default `Validation.ErrorTemplate` of `Input`: red border and the message under the field), `GroupErrorTemplate` (red border only) and `ValidatedFieldMargin`.
+  - `Controls/Inputs.xaml` — `Input`, `UnitInput` (suffix in `Tag`), `Select`, `Check`, `ChoiceOption` (radio button drawn as a bordered box, e.g. reliability), `SegmentOption` (calculation model segment); validation: `FieldErrorTemplate` (default `Validation.ErrorTemplate` of `Input`: red border and the message under the field), `GroupErrorTemplate` (red border only) and `ValidatedFieldMargin`.
   - `Controls/Containers.xaml` — `Card`, `InfoBox`, `ErrorBox`.
   - `Controls/Navigation.xaml` — `NavItem` (sidebar).
   - `Controls/DataGrid.xaml` — `GridHeader`, `GridCell`, `GridRow`.
@@ -42,7 +46,7 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 
 ## Lightning protectors page
 
-- Sidebar: only **Lightning protectors** (settings and calculation methods come in follow-up tasks).
+- Sidebar: **Lightning protectors**, then a separator line and the **Calculation methods** caption over one page per calculation method (LP.Core `CalculationMethodOption.All`, SN 4.04.03 only so far; see below). Pages are grouped by `PageViewModel.Section` (a `PropertyGroupDescription` on the default view of `Pages`, added in `MainWindow.xaml.cs`); the group header `NavSectionHeader` (`Themes/Controls/Navigation.xaml`) draws the separator and the caption, and the group without a section has none. Settings and the protection-areas page come in follow-up tasks.
 - The grid is filled from `ILightningProtectorRepository.GetAll` on every refresh (window activation); the selected row is kept by protector number. A failed load empties the grid and shows its message in the strip under the grid; the next successful load clears it.
 - Columns: Status, No., Name, Title (the description is its tooltip), Type, h, Base, X; Y and the go-to-drawing button. Coordinates show up to 3 decimals (`LightningProtectorItemViewModel.FormatCoordinate`, also used for X / Y in the protector dialog). The type is also its tooltip (always, when set), so a long type cut off with an ellipsis can be read in full. Optional values that are not set show as empty cells. For a protector in paper space, X; Y are paper-space coordinates and an info icon says so (with the layout name).
 - The go-to-drawing button (`FocusCommand`, takes the row) selects the row and calls `ILightningProtectorRepository.Focus`; the outcome is shown in the strip under the grid.
@@ -83,9 +87,21 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 - The toolbar switch (`ToggleActiveCommand`, `BtnToggleActive`) shows the selected protector's status (`IsSelectedActive`, `ToggleText`) and, on click, calls `ILightningProtectorRepository.ToggleActive` with its number right away — no confirmation. The new status is the opposite of the *stored* one (not of the grid's), so a stale row cannot write the wrong value.
 - The page then reloads the list either way (selection kept by number), so the grid, the summary and the switch show the saved status, and reports "Lightning protector #N is now active/inactive." or the failure message in the strip; a failed reload shows its own message instead.
 
+## Calculation method page
+
+- `Views/CalculationMethodPage` with `ViewModels/CalculationMethodPageViewModel` (one per `CalculationMethodOption`; in the sidebar the method code as the title and its country and year as the second line, e.g. **SN 4.04.03** / BY · 2020; the page header shows the full name). Layout follows the design's method panel, all in the main window (no modal): a card with the method name and description, the **Calculation model** segment (four columns as in the design; only **Single rod** so far, always selected — other models come in follow-up tasks), then the inputs of the selected model; under the card the hint and the outcome boxes; the footer bar holds **Build area**.
+- The single-rod inputs are `ViewModels/SingleRodAreaViewModel` (`CalculationMethodPageViewModel.SingleRod`, the `DataContext` of the inputs). The page's `Refresh` (every window activation) reloads its protector list, keeping the selection while the protector is still available and re-checking the replace checkbox; a failed load shows its message until the next successful one.
+
+## Single-rod inputs
+
+- Fields: **Lightning protector** (selector starting at **None**, followed by the active protectors from `ILightningProtectorRepository.GetAll` as `#N Name — Type, h = … m`; inactive protectors are left out, and protectors on a layout are listed but cannot be selected; picking an inactive protector on the drawing says it is inactive), the pick button, **Protected height hx** (m, default 0), **Protection reliability Pз** (boxed options from the method's `Reliabilities`, `ChoiceOption` style, default 0.9) and **Replace existing protection area** (unchecked; enabled only while the selected protector has single-rod areas, from `IProtectionAreaRepository.CountSingleRodAreas`, re-checked after every selection and build).
+- Validation on **Build area**, then on every change: a protector is required (None is refused), hx is required, a number (`.` or `,`), not negative and below the protector height (height + base height). LP.Core checks the rest (e.g. hx at or above h0) and its message is shown.
+- **Build area** calls `IProtectionAreaRepository.BuildSingleRod` — in AutoCAD the same build as the `lightning_protection_area_single_rod` command. The inputs are kept, so several areas can be built in a row: success shows the repository's outcome text in the info box (no calculated values), a failure shows its message in the error box.
+- The pick button runs `IDialogService.PickOnDrawing`, which hides the main window while `ILightningProtectorRepository.PickProtector` runs; the protector list is then reloaded and the picked protector selected. A failed pick, or an unavailable protector, keeps the selection and says why.
+
 ## Tests
 
-`LP.UI.Tests` (`net8.0-windows`, xUnit) tests the view models (`ViewModels/`) against the fakes in `Fakes/` (namespace `LP.UI.Tests.Fakes`): `FakeLightningProtectorRepository` and `FakeDialogService`:
+`LP.UI.Tests` (`net8.0-windows`, xUnit) tests the view models (`ViewModels/`) against the fakes in `Fakes/` (namespace `LP.UI.Tests.Fakes`): `FakeLightningProtectorRepository`, `FakeProtectionAreaRepository` and `FakeDialogService`:
 
 ```bash
 dotnet test LP.UI.Tests/LP.UI.Tests.csproj

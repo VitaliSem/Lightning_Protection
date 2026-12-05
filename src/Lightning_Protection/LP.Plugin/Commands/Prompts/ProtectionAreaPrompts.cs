@@ -16,6 +16,8 @@ public static class ProtectionAreaPrompts
 
     public const string Removed = "\nRemoved {0} previous protection area(s) of lightning protector #{1}.";
 
+    public const string BuiltInWindow = "Protection area of lightning protector #{0} built at hx = {1:0.##} m (Pз = {2:0.000}, {3}).";
+
     public const string FirstSuspensionPoint = "\nFirst suspension point (lightning protector) number: ";
 
     public const string SecondSuspensionPoint = "\nSecond suspension point (lightning protector) number: ";
@@ -125,6 +127,9 @@ public static class ProtectionAreaPrompts
 
     public static string FormatBuilt(int number, double hx, double rx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, Built, number, hx, rx, ReliabilityHelper.ToValue(reliability), method.Name);
+
+    public static string FormatBuiltInWindow(int number, double hx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, BuiltInWindow, number, hx, ReliabilityHelper.ToValue(reliability), method.Name);
 
     public static string FormatBuiltWire(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
         FormatBuiltSpan(BuiltWire, dto, result, method);

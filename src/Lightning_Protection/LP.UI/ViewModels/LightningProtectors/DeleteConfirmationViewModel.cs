@@ -1,7 +1,7 @@
 using System.Windows.Input;
 using LP.UI.Infrastructure;
 
-namespace LP.UI.ViewModels;
+namespace LP.UI.ViewModels.LightningProtectors;
 
 public class DeleteConfirmationViewModel : ObservableObject
 {

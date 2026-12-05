@@ -46,26 +46,21 @@ public class ProtectionAreaCommands
 
             var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
-            OperationResult<LightningProtectorReferenceDto> found;
-            List<ProtectionAreaReferenceDto> existing = [];
+            OperationResult<List<ProtectionAreaReferenceDto>> existing;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                found = LightningProtectorFinder.FindByNumber(tr, db, number);
-
-                if (found.IsSuccess)
-                    existing = ProtectionAreaFinder.FindByProtector(tr, db, found.Result.Id);
-
+                existing = SingleRodProtectionAreaBuild.FindExisting(tr, db, number);
                 tr.Commit();
             }
 
-            if (!found.IsSuccess)
+            if (!existing.IsSuccess)
             {
-                ed.WriteMessage("\n" + found.Message);
+                ed.WriteMessage("\n" + existing.Message);
                 return;
             }
 
-            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var areas = existing.Result;
             var removeExisting = false;
 
             if (areas.Count > 0)
@@ -360,7 +355,7 @@ public class ProtectionAreaCommands
             var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
             var protectorIds = new List<ObjectId>();
-            List<ProtectionAreaReferenceDto> existing = [];
+            List<ProtectionAreaReferenceDto> existing;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {

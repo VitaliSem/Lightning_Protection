@@ -1,6 +1,6 @@
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
-using LP.UI.ViewModels;
+using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.Tests.ViewModels;
 

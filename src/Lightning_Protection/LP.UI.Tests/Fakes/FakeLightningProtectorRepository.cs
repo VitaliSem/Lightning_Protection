@@ -120,6 +120,16 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         return PickResult;
     }
 
+    public OperationResult<int> PickProtectorResult { get; set; } = OperationResult<int>.Fail("No lightning protector was picked.");
+
+    public int PickProtectorCount { get; private set; }
+
+    public OperationResult<int> PickProtector()
+    {
+        PickProtectorCount++;
+        return PickProtectorResult;
+    }
+
     public OperationResult<string> Focus(int number)
     {
         FocusedNumbers.Add(number);

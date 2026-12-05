@@ -8,6 +8,12 @@
     <Geometry x:Key="IconGoTo">M2,6 V2 H6 M10,2 H14 V6 M14,10 V14 H10 M6,14 H2 V10 M6.5,8 A1.5,1.5 0 1 1 9.5,8 A1.5,1.5 0 1 1 6.5,8</Geometry>
     <Geometry x:Key="IconInfo">M2.5,8 A5.5,5.5 0 1 1 13.5,8 A5.5,5.5 0 1 1 2.5,8 M8,7 V11.5 M8,4.6 V5.6</Geometry>
     <Geometry x:Key="IconPick">M8,1.5 V5 M8,11 V14.5 M1.5,8 H5 M11,8 H14.5 M5,8 A3,3 0 1 1 11,8 A3,3 0 1 1 5,8</Geometry>
+    <Geometry x:Key="IconDoc">M4,1.5 H9.5 L12.5,4.5 V14.5 H4 Z M6,7 H11 M6,9.5 H11 M6,12 H9</Geometry>
+    <Geometry x:Key="IconZone">M8,2 V14 M2,14 L8,4 L14,14</Geometry>
+
+    <!-- Calculation model glyphs: a 26×22 box, the mast and its dashed protection cone drawn as two paths -->
+    <Geometry x:Key="ModelSingleRodMast">M13,2 V20</Geometry>
+    <Geometry x:Key="ModelSingleRodCone">M3,20 L13,5 L23,20</Geometry>
 
     <DrawingImage x:Key="AppIcon">
         <DrawingImage.Drawing>

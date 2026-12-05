@@ -24,6 +24,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 {
     private const string NoDrawingMessage = "No drawing is open.";
     private const string NoPointPickedMessage = "No position was picked on the drawing.";
+    private const string NoProtectorPickedMessage = "No lightning protector was picked on the drawing.";
 
     public string SourceName
     {
@@ -121,7 +122,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            return ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, dto));
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, dto));
         }
         catch (AcException ex)
         {
@@ -144,7 +145,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            return ChangeDrawing(doc, tr => LightningProtectorUpdate.Update(tr, doc.Database, number, dto));
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorUpdate.Update(tr, doc.Database, number, dto));
         }
         catch (AcException ex)
         {
@@ -167,7 +168,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            return ChangeDrawing(doc, tr => LightningProtectorDelete.Delete(tr, doc.Database, number));
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorDelete.Delete(tr, doc.Database, number));
         }
         catch (AcException ex)
         {
@@ -190,7 +191,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            return ChangeDrawing(doc, tr => LightningProtectorToggleActive.Toggle(tr, doc.Database, number));
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorToggleActive.Toggle(tr, doc.Database, number));
         }
         catch (AcException ex)
         {
@@ -201,35 +202,6 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         {
             return OperationResult<bool>.Fail(
                 "Error while switching the status of the lightning protector: " + ex.Message, ex);
-        }
-    }
-
-    /// <summary>
-    /// Applies a change to the drawing in one transaction under the document lock, committing it on success.
-    /// The window is modeless, so AutoCAD does not redraw on its own: a committed change is flushed to the screen.
-    /// </summary>
-    private static OperationResult<T> ChangeDrawing<T>(Document doc, Func<Transaction, OperationResult<T>> change)
-    {
-        using (doc.LockDocument())
-        {
-            OperationResult<T> result;
-
-            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
-            {
-                result = change(tr);
-
-                if (result.IsSuccess)
-                    tr.Commit();
-            }
-
-            if (result.IsSuccess)
-            {
-                doc.TransactionManager.QueueForGraphicsFlush();
-                doc.TransactionManager.FlushGraphics();
-                doc.Editor.UpdateScreen();
-            }
-
-            return result;
         }
     }
 
@@ -259,6 +231,38 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         catch (System.Exception ex)
         {
             return OperationResult<Point3D>.Fail("Error: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<int> PickProtector()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<int>.Fail(NoDrawingMessage);
+
+        try
+        {
+            AcUtils.SetFocusToDwgView();
+
+            ObjectId id;
+
+            using (doc.LockDocument())
+            {
+                if (!PromptHelper.TryGetBlockReference(doc.Editor, LightningProtectorPrompts.Select,
+                        LightningProtectorPrompts.SelectRejected, out id))
+                    return OperationResult<int>.Fail(NoProtectorPickedMessage);
+            }
+
+            return DocumentHelper.ReadDrawing(doc, tr => LightningProtectorFinder.GetNumber(tr, doc.Database, id));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<int>.Fail($"AutoCAD error: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<int>.Fail("Error: " + ex.Message, ex);
         }
     }
 }

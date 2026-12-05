@@ -2,6 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:LP.UI.ViewModels"
+        xmlns:protectors="clr-namespace:LP.UI.ViewModels.LightningProtectors"
+        xmlns:areas="clr-namespace:LP.UI.ViewModels.ProtectionAreas"
         xmlns:views="clr-namespace:LP.UI.Views"
         Title="{Binding WindowTitle}"
         Icon="{DynamicResource AppIcon}"
@@ -18,8 +20,11 @@
                 <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <DataTemplate DataType="{x:Type vm:LightningProtectorsPageViewModel}">
+            <DataTemplate DataType="{x:Type protectors:LightningProtectorsPageViewModel}">
                 <views:LightningProtectorsPage />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type areas:CalculationMethodPageViewModel}">
+                <views:CalculationMethodPage />
             </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
@@ -34,12 +39,16 @@
         </Border>
 
         <!-- Sidebar -->
-        <Border DockPanel.Dock="Left" Width="178" Background="{StaticResource SidebarBrush}"
+        <Border DockPanel.Dock="Left" Width="200" Background="{StaticResource SidebarBrush}"
                 BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="8,10">
             <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
                      ItemContainerStyle="{StaticResource NavItem}"
                      Background="Transparent" BorderThickness="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <!-- Pages are grouped by Section (MainWindow.xaml.cs) -->
+                <ListBox.GroupStyle>
+                    <GroupStyle HeaderTemplate="{StaticResource NavSectionHeader}" />
+                </ListBox.GroupStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:PageViewModel}">
                         <DockPanel>

@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using LP.Core.Interfaces;
+using LP.Core.Models.Calculation;
 using LP.UI.Infrastructure;
 using LP.UI.Services;
+using LP.UI.ViewModels.LightningProtectors;
+using LP.UI.ViewModels.ProtectionAreas;
 
 namespace LP.UI.ViewModels;
 
@@ -12,11 +15,15 @@ public class MainViewModel : ObservableObject
     private PageViewModel _selectedPage;
     private string _sourceName;
 
-    public MainViewModel(ILightningProtectorRepository repository, IDialogService dialogService)
+    public MainViewModel(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, IDialogService dialogService)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _sourceName = repository.SourceName;
-        Pages = [new LightningProtectorsPageViewModel(repository, dialogService)];
+        Pages =
+        [
+            new LightningProtectorsPageViewModel(repository, dialogService),
+            .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, repository, areaRepository, dialogService)),
+        ];
         _selectedPage = Pages[0];
     }
 

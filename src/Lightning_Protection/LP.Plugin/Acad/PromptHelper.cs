@@ -1,4 +1,5 @@
 using System.Globalization;
+using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using LP.Core.Services;
@@ -8,6 +9,8 @@ namespace LP.Plugin.Acad;
 
 public static class PromptHelper
 {
+    public const string ClearTextInput = ".";
+
     /// <summary>Prompts for a point and returns it in world coordinates.</summary>
     public static bool TryGetPoint(Editor ed, string message, out Point3d point)
     {
@@ -16,8 +19,6 @@ public static class PromptHelper
 
         return res.Status == PromptStatus.OK;
     }
-
-    public const string ClearTextInput = ".";
 
     /// <summary>
     /// Prompts for optional text, repeating the prompt until the input is valid.
@@ -119,6 +120,19 @@ public static class PromptHelper
 
             ed.WriteMessage($"\n{prompt.FieldName} must be a number, or {ClearTextInput} to clear.");
         }
+    }
+
+    /// <summary>Prompts to select a block reference; other entities are rejected and the prompt repeats.</summary>
+    public static bool TryGetBlockReference(Editor ed, string message, string rejectMessage, out ObjectId id)
+    {
+        var peo = new PromptEntityOptions(message);
+        peo.SetRejectMessage(rejectMessage);
+        peo.AddAllowedClass(typeof(BlockReference), true);
+
+        PromptEntityResult res = ed.GetEntity(peo);
+        id = res.Status == PromptStatus.OK ? res.ObjectId : ObjectId.Null;
+
+        return res.Status == PromptStatus.OK;
     }
 
     public static bool TryGetPositiveInt(Editor ed, string message, out int value)
