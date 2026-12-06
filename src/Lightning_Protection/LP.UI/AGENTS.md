@@ -16,7 +16,7 @@ SDK-style WPF class library (`UseWPF`), multi-target `net8.0-windows;net48` to m
   dotnet run --project LP.UI.App/LP.UI.App.csproj
   ```
 
-Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF `Application` inside AutoCAD, so nothing may depend on `App` resources. The window refreshes on every activation (the drawing may have changed meanwhile).
+Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF `Application` inside AutoCAD, so nothing may depend on `App` resources. The window refreshes on every activation (the drawing may have changed meanwhile), and a page refreshes when it is selected in the sidebar (another page may have changed the drawing, e.g. a protector edited, deleted or switched inactive, with no activation to report it).
 
 ## Design reference
 
@@ -94,7 +94,7 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 
 ## Single-rod inputs
 
-- Fields: **Lightning protector** (selector starting at **None**, followed by the active protectors from `ILightningProtectorRepository.GetAll` as `#N Name — Type, h = … m`; inactive protectors are left out, and protectors on a layout are listed but cannot be selected; picking an inactive protector on the drawing says it is inactive), the pick button, **Protected height hx** (m, default 0), **Protection reliability Pз** (boxed options from the method's `Reliabilities`, `ChoiceOption` style, default 0.9) and **Replace existing protection area** (unchecked; enabled only while the selected protector has single-rod areas, from `IProtectionAreaRepository.CountSingleRodAreas`, re-checked after every selection and build).
+- Fields: **Lightning protector** (selector starting at **None**, followed by the active protectors from `ILightningProtectorRepository.GetAll` as `#N • Name • Type • h = … m` (a name or type that is not set is left out; a protector on a layout ends with `• on a layout`); inactive protectors are left out, and protectors on a layout are listed but cannot be selected; picking an inactive protector on the drawing says it is inactive), the pick button, **Protected height hx** (m, default 0), **Protection reliability Pз** (boxed options from the method's `Reliabilities`, `ChoiceOption` style, default 0.9) and **Replace existing protection areas** (unchecked; enabled only while the selected protector has single-rod areas, from `IProtectionAreaRepository.CountSingleRodAreas`, re-checked after every selection and build).
 - Validation on **Build area**, then on every change: a protector is required (None is refused), hx is required, a number (`.` or `,`), not negative and below the protector height (height + base height). LP.Core checks the rest (e.g. hx at or above h0) and its message is shown.
 - **Build area** calls `IProtectionAreaRepository.BuildSingleRod` — in AutoCAD the same build as the `lightning_protection_area_single_rod` command. The inputs are kept, so several areas can be built in a row: success shows the repository's outcome text in the info box (no calculated values), a failure shows its message in the error box.
 - The pick button runs `IDialogService.PickOnDrawing`, which hides the main window while `ILightningProtectorRepository.PickProtector` runs; the protector list is then reloaded and the picked protector selected. A failed pick, or an unavailable protector, keeps the selection and says why.

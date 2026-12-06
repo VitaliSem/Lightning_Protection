@@ -38,9 +38,8 @@ public class MainViewModel : ObservableObject
         get => _selectedPage;
         set
         {
-            // The sidebar always keeps one page selected.
-            if (value is not null)
-                SetProperty(ref _selectedPage, value);
+            if (SetProperty(ref _selectedPage, value))
+                value.Refresh();
         }
     }
 

@@ -8,6 +8,8 @@ namespace LP.UI.ViewModels.ProtectionAreas;
 /// <summary>An entry of the lightning protector selector of a protection-area dialog; None means no protector is selected.</summary>
 public class ProtectorOptionViewModel
 {
+    private const string Separator = " • ";
+
     private ProtectorOptionViewModel(int? number, string text, double? protectorHeightM, string unavailableReason)
     {
         Number = number;
@@ -34,10 +36,15 @@ public class ProtectorOptionViewModel
                 data.Number, entry.LayoutName)
             : "";
 
-        var suffix = isOnLayout ? " (on a layout)" : "";
-        var type = string.IsNullOrWhiteSpace(data.Type) ? "" : " — " + data.Type;
-        var text = string.Format(CultureInfo.InvariantCulture, "{0}{1}, h = {2} m{3}",
-            item.DisplayName, type, LightningProtectorItemViewModel.FormatMeters(heightM), suffix);
+        var parts = new[]
+        {
+            item.NumberText,
+            data.Name?.Trim() ?? "",
+            data.Type?.Trim() ?? "",
+            "h = " + LightningProtectorItemViewModel.FormatMeters(heightM) + " m",
+            isOnLayout ? "on a layout" : "",
+        };
+        var text = string.Join(Separator, parts.Where(p => p.Length > 0));
 
         return new ProtectorOptionViewModel(data.Number, text, heightM, reason);
     }
