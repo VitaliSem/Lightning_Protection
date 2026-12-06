@@ -124,7 +124,7 @@
                             </ListBox>
 
                             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding ReplaceExisting}" IsEnabled="{Binding CanReplaceExisting}"
-                                      Content="Replace existing protection area" AutomationProperties.Name="Replace existing protection area"
+                                      Content="Replace existing protection areas" AutomationProperties.Name="Replace existing protection areas"
                                       ToolTip="Removes the single-rod protection areas of the selected lightning protector before building the new one"
                                       ToolTipService.ShowOnDisabled="True" />
                         </StackPanel>
