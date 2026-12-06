@@ -1,0 +1,31 @@
+design/lightning_protection_ui.html
+  s_565888935979f5::t_ad67d1ca4b82da 304,306,308,420
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_565888935979f5::t_867c16a7059c38 57-58,70
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_565888935979f5::t_9ec14c94e17d93 19,97
+src/Lightning_Protection/LP.UI/Views/CalculationMethodPage.xaml
+  s_565888935979f5::t_bf78158c6a19be 127
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_565888935979f5::t_370990c6442a37 1-56
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_565888935979f5::t_56d5253299f8dd 41-42
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectorOptionViewModel.cs
+  s_565888935979f5::t_aaf46796efee4b 11-12,39-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "200219d700f895f31fb84a853cf49eaa54d281c6",
+  "prompts": {},
+  "sessions": {
+    "s_565888935979f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f3340fe-0a23-4acf-9316-dc783d90a62b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
