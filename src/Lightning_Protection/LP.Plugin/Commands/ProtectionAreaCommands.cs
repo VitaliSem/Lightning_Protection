@@ -11,7 +11,6 @@ using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Drawing.ProtectionAreas;
 using LP.Plugin.Drawing.ProtectionAreas.Helpers;
-using LP.Plugin.Models.Blocks;
 using LP.Plugin.Models.ProtectionAreas;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -40,7 +39,7 @@ public class ProtectionAreaCommands
 
             var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
 
-            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.Number, out var number)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.ProtectionAreas.Number, out var number)) return;
             if (!PromptHelper.TryGetDouble(ed, ProtectionAreaPrompts.Hx, out var hx)) return;
             if (!PromptHelper.TryGetKeyword(ed, ProtectionAreaPrompts.Reliability(method), out var reliabilityKeyword)) return;
 
@@ -96,7 +95,7 @@ public class ProtectionAreaCommands
                 ed.WriteMessage("\n" + result.Message);
 
             if (removeExisting && areas.Count > 0)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Removed, areas.Count, number));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.Removed, areas.Count, number));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuilt(number, hx, result.Result, reliability, method));
         }
@@ -127,12 +126,12 @@ public class ProtectionAreaCommands
 
             var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
 
-            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.FirstSuspensionPoint, out var number1)) return;
-            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.SecondSuspensionPoint, out var number2)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.ProtectionAreas.FirstSuspensionPoint, out var number1)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.ProtectionAreas.SecondSuspensionPoint, out var number2)) return;
 
             if (number1 == number2)
             {
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SameSuspensionPoints, number1));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.SameSuspensionPoints, number1));
                 return;
             }
 
@@ -141,28 +140,21 @@ public class ProtectionAreaCommands
 
             var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
-            OperationResult<LightningProtectorReferenceDto> found1;
-            OperationResult<LightningProtectorReferenceDto> found2;
-            List<ProtectionAreaReferenceDto> existing = [];
+            OperationResult<List<ProtectionAreaReferenceDto>> existing;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
-                found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
-
-                if (found1.IsSuccess && found2.IsSuccess)
-                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.SingleWire);
-
+                existing = SingleWireProtectionAreaBuild.FindExisting(tr, db, number1, number2);
                 tr.Commit();
             }
 
-            if (!found1.IsSuccess || !found2.IsSuccess)
+            if (!existing.IsSuccess)
             {
-                ed.WriteMessage("\n" + (found1.IsSuccess ? found2.Message : found1.Message));
+                ed.WriteMessage("\n" + existing.Message);
                 return;
             }
 
-            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var areas = existing.Result;
             var removeExisting = false;
 
             if (areas.Count > 0)
@@ -202,9 +194,9 @@ public class ProtectionAreaCommands
                 ed.WriteMessage("\n" + result.Message);
 
             if (removeExisting)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedWire, areas.Count, number1, number2));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.RemovedWire, areas.Count, number1, number2));
 
-            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltWire(dto, result.Result, method));
+            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltSpan(dto, result.Result, method));
         }
         catch (AcException ex)
         {
@@ -233,12 +225,12 @@ public class ProtectionAreaCommands
 
             var method = ProtectionAreaPrompts.MethodFromKeyword(methodKeyword);
 
-            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.FirstRod, out var number1)) return;
-            if (!PromptHelper.TryGetPositiveInt(ed, ProtectionAreaPrompts.SecondRod, out var number2)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.ProtectionAreas.FirstRod, out var number1)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.ProtectionAreas.SecondRod, out var number2)) return;
 
             if (number1 == number2)
             {
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SameRods, number1));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.SameRods, number1));
                 return;
             }
 
@@ -301,9 +293,9 @@ public class ProtectionAreaCommands
                 ed.WriteMessage("\n" + result.Message);
 
             if (removeExisting)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedDoubleRod, areas.Count, number1, number2));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.RemovedDoubleRod, areas.Count, number1, number2));
 
-            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltDoubleRod(dto, result.Result, method));
+            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltSpan(dto, result.Result, method));
         }
         catch (AcException ex)
         {
@@ -408,16 +400,16 @@ public class ProtectionAreaCommands
                 ed.WriteMessage("\n" + result.Result.Warning);
 
             if (removeExisting)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.RemovedCombined, areas.Count));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.RemovedCombined, areas.Count));
 
             if (result.Result.BeyondLmaxCount > 0)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.BeyondLmax, result.Result.BeyondLmaxCount));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.BeyondLmax, result.Result.BeyondLmaxCount));
 
             foreach (var skipped in result.Result.SkippedPairs)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.SkippedPair, skipped));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.SkippedPair, skipped));
 
             if (result.Result.UnpairedNumbers.Count > 0)
-                ed.WriteMessage(string.Format(ProtectionAreaPrompts.Unpaired, ProtectionAreaPrompts.FormatNumbers(result.Result.UnpairedNumbers)));
+                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.Unpaired, ProtectionAreaPrompts.FormatNumbers(result.Result.UnpairedNumbers)));
 
             ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltCombined(dto, result.Result, method));
         }

@@ -8,6 +8,7 @@ using LP.Core.Models.Calculation;
 using LP.Core.Models.ProtectionAreas;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
+using LP.Plugin.Constants;
 using LP.Plugin.Models.ProtectionAreas;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using AcException = Autodesk.AutoCAD.Runtime.Exception;
@@ -28,6 +29,9 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
     public OperationResult<int> CountDoubleRodAreas(int number1, int number2) =>
         CountAreas((tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, number1, number2));
 
+    public OperationResult<int> CountSingleWireAreas(int number1, int number2) =>
+        CountAreas((tr, db) => SingleWireProtectionAreaBuild.FindExisting(tr, db, number1, number2));
+
     public OperationResult<string> BuildSingleRod(SingleRodProtectionAreaBuildDto dto) =>
         BuildArea(dto.RemoveExisting,
             (tr, db) => SingleRodProtectionAreaBuild.FindExisting(tr, db, dto.Number),
@@ -39,24 +43,72 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
                 Method = dto.Method,
                 RemoveExisting = dto.RemoveExisting,
             }),
-            removedCount => string.Format(CultureInfo.InvariantCulture, ProtectionAreaPrompts.Removed, removedCount, dto.Number),
+            removedCount => string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.Removed, removedCount, dto.Number),
             ProtectionAreaPrompts.FormatBuiltInWindow(dto.Number, dto.HxM, dto.Reliability, GetMethod(dto.Method)));
 
-    public OperationResult<string> BuildDoubleRod(DoubleRodProtectionAreaBuildDto dto) =>
-        BuildArea(dto.RemoveExisting,
-            (tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, dto.Number1, dto.Number2),
-            (tr, db) => DoubleRodProtectionAreaBuild.Build(tr, db, new ProtectionAreaSpanDto
-            {
-                Kind = ProtectionAreaKind.DoubleRod,
-                Number1 = dto.Number1,
-                Number2 = dto.Number2,
-                HxM = dto.HxM,
-                Reliability = dto.Reliability,
-                Method = dto.Method,
-                RemoveExisting = dto.RemoveExisting,
-            }),
-            removedCount => string.Format(CultureInfo.InvariantCulture, ProtectionAreaPrompts.RemovedDoubleRod, removedCount, dto.Number1, dto.Number2),
-            ProtectionAreaPrompts.FormatBuiltDoubleRodInWindow(dto.Number1, dto.Number2, dto.HxM, dto.Reliability, GetMethod(dto.Method)));
+    public OperationResult<string> BuildDoubleRod(DoubleRodProtectionAreaBuildDto dto)
+    {
+        var span = new ProtectionAreaSpanDto
+        {
+            Kind = ProtectionAreaKind.DoubleRod,
+            Number1 = dto.Number1,
+            Number2 = dto.Number2,
+            HxM = dto.HxM,
+            Reliability = dto.Reliability,
+            Method = dto.Method,
+            RemoveExisting = dto.RemoveExisting,
+        };
+
+        return BuildArea(span.RemoveExisting,
+            (tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, span.Number1, span.Number2),
+            (tr, db) => DoubleRodProtectionAreaBuild.Build(tr, db, span),
+            removedCount => string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.RemovedDoubleRod, removedCount,
+                span.Number1, span.Number2),
+            ProtectionAreaPrompts.FormatBuiltSpanInWindow(span, GetMethod(span.Method)));
+    }
+
+    public OperationResult<string> BuildSingleWire(SingleWireProtectionAreaBuildDto dto)
+    {
+        var span = new ProtectionAreaSpanDto
+        {
+            Kind = ProtectionAreaKind.SingleWire,
+            Number1 = dto.Number1,
+            Number2 = dto.Number2,
+            HxM = dto.HxM,
+            Reliability = dto.Reliability,
+            Method = dto.Method,
+            RemoveExisting = dto.RemoveExisting,
+        };
+
+        return BuildArea(span.RemoveExisting,
+            (tr, db) => SingleWireProtectionAreaBuild.FindExisting(tr, db, span.Number1, span.Number2),
+            (tr, db) => SingleWireProtectionAreaBuild.Build(tr, db, span),
+            removedCount => string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.RemovedWire, removedCount,
+                span.Number1, span.Number2),
+            ProtectionAreaPrompts.FormatBuiltSpanInWindow(span, GetMethod(span.Method)));
+    }
+
+    public OperationResult<double> GetSpanLength(int number1, int number2)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<double>.Fail(NoDrawingMessage);
+
+        try
+        {
+            return DocumentHelper.ReadDrawing(doc, tr => SingleWireProtectionAreaBuild.GetSpanLength(tr, doc.Database, number1, number2));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<double>.Fail(
+                $"AutoCAD error while reading lightning protectors: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<double>.Fail("Error while reading lightning protectors: " + ex.Message, ex);
+        }
+    }
 
     private static OperationResult<int> CountAreas(Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting)
     {
