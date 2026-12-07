@@ -1,6 +1,6 @@
 using System.Windows;
 using LP.UI.ViewModels.LightningProtectors;
-using LP.UI.Views;
+using LP.UI.Views.Dialogs;
 
 namespace LP.UI.Services;
 

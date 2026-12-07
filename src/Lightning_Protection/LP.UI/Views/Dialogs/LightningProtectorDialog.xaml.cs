@@ -1,7 +1,7 @@
 using System.Windows;
 using LP.UI.ViewModels.LightningProtectors;
 
-namespace LP.UI.Views;
+namespace LP.UI.Views.Dialogs;
 
 public partial class LightningProtectorDialog : Window
 {

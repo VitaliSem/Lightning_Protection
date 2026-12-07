@@ -108,6 +108,12 @@
         </Setter>
     </Style>
 
+    <!-- Protector selector item: entries that cannot be selected (IsAvailable false, e.g. on a layout) are disabled -->
+    <Style x:Key="ProtectorSelectItem" TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+    </Style>
+
     <!-- Calculation model segment: a boxed choice with a glyph above its caption -->
     <Style x:Key="SegmentOption" TargetType="RadioButton" BasedOn="{StaticResource ChoiceOption}">
         <Setter Property="Padding" Value="4,7,4,6" />

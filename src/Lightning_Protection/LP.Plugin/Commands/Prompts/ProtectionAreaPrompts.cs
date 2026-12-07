@@ -38,6 +38,8 @@ public static class ProtectionAreaPrompts
 
     public const string RemovedDoubleRod = "\nRemoved {0} previous protection area(s) of the double rod #{1} – #{2}.";
 
+    public const string BuiltDoubleRodInWindow = "Protection area of the double rod #{0} – #{1} built at hx = {2:0.##} m (Pз = {3:0.000}, {4}).";
+
     public const string BuiltCombined = "\nCombined protection area of lightning protectors {0} at hx = {1:0.##} m: {2} double rod(s), {3} boundary outline(s) (Pз = {4:0.000}, {5}).";
 
     public const string RemovedCombined = "\nRemoved {0} previous combined protection area(s) of these lightning protectors.";
@@ -136,6 +138,10 @@ public static class ProtectionAreaPrompts
 
     public static string FormatBuiltDoubleRod(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
         FormatBuiltSpan(BuiltDoubleRod, dto, result, method);
+
+    public static string FormatBuiltDoubleRodInWindow(int number1, int number2, double hx, LightningProtectionReliability reliability,
+        CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, BuiltDoubleRodInWindow, number1, number2, hx, ReliabilityHelper.ToValue(reliability), method.Name);
 
     public static string FormatBuiltCombined(CombinedProtectionAreaDto dto, CombinedProtectionAreaResultDto result, CalculationMethodOption method) =>
         string.Format(CultureInfo.InvariantCulture, BuiltCombined, FormatNumbers(result.PairedNumbers), dto.HxM, result.PairCount,

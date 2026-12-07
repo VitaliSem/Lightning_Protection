@@ -12,6 +12,8 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
+                <ResourceDictionary Source="/LP.UI;component/Views/Templates/SingleRodAreaTemplate.xaml" />
+                <ResourceDictionary Source="/LP.UI;component/Views/Templates/DoubleRodAreaTemplate.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         </ResourceDictionary>
@@ -22,7 +24,7 @@
         <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0"
                 Padding="10">
             <Button Style="{StaticResource BtnPrimary}" MinWidth="160" HorizontalAlignment="Right"
-                    Command="{Binding SingleRod.BuildCommand}" AutomationProperties.Name="Build area">
+                    Command="{Binding SelectedModel.BuildCommand}" AutomationProperties.Name="Build area">
                 <StackPanel Orientation="Horizontal">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZone}" Margin="0,0,5,0" />
                     <TextBlock Text="Build area" />
@@ -47,11 +49,11 @@
                             </DockPanel>
                         </Border>
 
-                        <StackPanel Margin="10" DataContext="{Binding SingleRod}">
+                        <StackPanel Margin="10">
                             <TextBlock Text="Calculation model" Style="{StaticResource FieldLabel}" />
                             <UniformGrid Columns="4" Margin="0,0,0,12">
                                 <RadioButton Style="{StaticResource SegmentOption}" Margin="0,0,6,0" GroupName="CalculationModel"
-                                             IsChecked="{Binding DataContext.IsSingleRodSelected, Mode=OneWay, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             IsChecked="{Binding IsSingleRodSelected}"
                                              AutomationProperties.Name="Single rod" ToolTip="Protection area of one rod lightning protector">
                                     <StackPanel>
                                         <Grid Width="26" Height="22" HorizontalAlignment="Center" Margin="0,0,0,3">
@@ -63,70 +65,63 @@
                                         <TextBlock Text="Single rod" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
+                                <RadioButton Style="{StaticResource SegmentOption}" Margin="0,0,6,0" GroupName="CalculationModel"
+                                             IsChecked="{Binding IsDoubleRodSelected}"
+                                             AutomationProperties.Name="Double rod" ToolTip="Protection area of two rod lightning protectors working as a pair">
+                                    <StackPanel>
+                                        <Grid Width="26" Height="22" HorizontalAlignment="Center" Margin="0,0,0,3">
+                                            <Path Data="{StaticResource ModelDoubleRodMasts}" StrokeThickness="2"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                            <Path Data="{StaticResource ModelDoubleRodCone}" StrokeThickness="1" StrokeDashArray="2 2"
+                                                  Stroke="#3366AA" />
+                                        </Grid>
+                                        <TextBlock Text="Double rod" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
                             </UniformGrid>
 
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Lightning protector" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
-                            </TextBlock>
-                            <Grid Margin="{StaticResource ValidatedFieldMargin}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="6" />
-                                    <ColumnDefinition Width="28" />
-                                </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Style="{StaticResource Select}"
-                                          Validation.ErrorTemplate="{StaticResource FieldErrorTemplate}" AutomationProperties.Name="Lightning protector"
-                                          ItemsSource="{Binding Protectors}" SelectedItem="{Binding SelectedProtector}" DisplayMemberPath="Text">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style TargetType="ComboBoxItem">
-                                            <Setter Property="Padding" Value="8,5" />
-                                            <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                            <!-- Inputs of the selected model: its protectors (by template), then hx, reliability and replace -->
+                            <StackPanel DataContext="{Binding SelectedModel}">
+                                <ContentControl Content="{Binding}" Focusable="False" />
+
+                                <TextBlock Style="{StaticResource FieldLabel}">
+                                    <Run Text="Protected height hx" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                                </TextBlock>
+                                <TextBox Style="{StaticResource UnitInput}" Tag="m" HorizontalAlignment="Left" Width="200"
+                                         Margin="{StaticResource ValidatedFieldMargin}" AutomationProperties.Name="Protected height hx"
+                                         Text="{Binding HxText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Height of the protected level above ground" />
+
+                                <TextBlock Text="Protection reliability Pз" Style="{StaticResource FieldLabel}" />
+                                <ListBox ItemsSource="{Binding Reliabilities}" SelectedItem="{Binding SelectedReliability}"
+                                         Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8"
+                                         AutomationProperties.Name="Protection reliability"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <RadioButton Style="{StaticResource ChoiceOption}" Content="{Binding Text}" Margin="0,0,6,0"
+                                                                     IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
                                         </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <Button Grid.Column="2" Style="{StaticResource Btn}" Padding="0" Command="{Binding PickCommand}"
-                                        AutomationProperties.Name="Pick on the drawing" ToolTip="Pick the lightning protector on the drawing">
-                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" />
-                                </Button>
-                            </Grid>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
 
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Protected height hx" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
-                            </TextBlock>
-                            <TextBox Style="{StaticResource UnitInput}" Tag="m" HorizontalAlignment="Left" Width="200"
-                                     Margin="{StaticResource ValidatedFieldMargin}" AutomationProperties.Name="Protected height hx"
-                                     Text="{Binding HxText, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="Height of the protected level above ground" />
-
-                            <TextBlock Text="Protection reliability Pз" Style="{StaticResource FieldLabel}" />
-                            <ListBox ItemsSource="{Binding Reliabilities}" SelectedItem="{Binding SelectedReliability}"
-                                     Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8"
-                                     AutomationProperties.Name="Protection reliability"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Rows="1" />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <RadioButton Style="{StaticResource ChoiceOption}" Content="{Binding Text}" Margin="0,0,6,0"
-                                                                 IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                            </ListBox>
-
-                            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding ReplaceExisting}" IsEnabled="{Binding CanReplaceExisting}"
-                                      Content="Replace existing protection areas" AutomationProperties.Name="Replace existing protection areas"
-                                      ToolTip="Removes the single-rod protection areas of the selected lightning protector before building the new one"
-                                      ToolTipService.ShowOnDisabled="True" />
+                                <CheckBox Style="{StaticResource Check}" IsChecked="{Binding ReplaceExisting}" IsEnabled="{Binding CanReplaceExisting}"
+                                          Content="Replace existing protection areas" AutomationProperties.Name="Replace existing protection areas"
+                                          ToolTip="Removes the protection areas of this model built for the selected lightning protectors before building the new one"
+                                          ToolTipService.ShowOnDisabled="True" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -135,15 +130,15 @@
                            Text="Inactive lightning protectors are not listed: they are excluded from protection-area calculations." />
 
                 <Border Margin="0,8,0,0" Style="{StaticResource InfoBox}"
-                        Visibility="{Binding SingleRod.HasResultMessage, Converter={StaticResource BoolToVisibility}}">
+                        Visibility="{Binding SelectedModel.HasResultMessage, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock FontSize="11.5" TextWrapping="Wrap">
                         <Run Text="Last action result:" FontWeight="SemiBold" />
-                        <Run Text="{Binding SingleRod.ResultMessage, Mode=OneWay}" />
+                        <Run Text="{Binding SelectedModel.ResultMessage, Mode=OneWay}" />
                     </TextBlock>
                 </Border>
                 <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
-                        Visibility="{Binding SingleRod.HasErrorMessage, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding SingleRod.ErrorMessage}" FontSize="11.5" TextWrapping="Wrap" />
+                        Visibility="{Binding SelectedModel.HasErrorMessage, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding SelectedModel.ErrorMessage}" FontSize="11.5" TextWrapping="Wrap" />
                 </Border>
             </StackPanel>
         </ScrollViewer>
