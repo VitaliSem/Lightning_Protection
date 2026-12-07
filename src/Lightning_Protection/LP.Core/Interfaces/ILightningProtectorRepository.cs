@@ -32,5 +32,8 @@ namespace LP.Core.Interfaces
 
         /// <summary>Lets the user pick a lightning protector on the source; returns its number, fails when none is picked.</summary>
         OperationResult<int> PickProtector();
+
+        /// <summary>Lets the user select several lightning protectors on the source; returns their numbers, fails when none is selected.</summary>
+        OperationResult<List<int>> PickProtectors();
     }
 }

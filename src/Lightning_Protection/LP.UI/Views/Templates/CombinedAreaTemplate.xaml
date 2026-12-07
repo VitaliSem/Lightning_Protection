@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:LP.UI.ViewModels.ProtectionAreas">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Combined rods: the protector inputs of the calculation method page, a check list of every protector -->
+    <DataTemplate DataType="{x:Type vm:CombinedAreaViewModel}">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Width="28" Padding="0" Margin="6,0,0,0"
+                        Command="{Binding ClearCommand}" AutomationProperties.Name="Clear selection" ToolTip="Clear selection">
+                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" />
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Command="{Binding PickCommand}"
+                        AutomationProperties.Name="Select on the drawing" ToolTip="Select lightning protectors on the drawing with a window (inactive ones are left out)">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconFrame}" StrokeDashArray="2 1.5" Margin="0,0,5,0" />
+                        <TextBlock Text="Select on the drawing" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center">
+                    <Run Text="{Binding SelectedCountText, Mode=OneWay}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                </TextBlock>
+            </DockPanel>
+
+            <!-- The list error is bound through Tag so it is drawn outside the scrolling list -->
+            <Border Style="{StaticResource CheckList}" Margin="{StaticResource ValidatedFieldMargin}"
+                    Tag="{Binding Items, Mode=OneWay}" Validation.ErrorTemplate="{StaticResource FieldErrorTemplate}">
+                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Items}" AutomationProperties.Name="Lightning protectors" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CombinedProtectorItemViewModel}">
+                                <Border x:Name="Row" BorderBrush="{StaticResource RowSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,0"
+                                        ToolTip="{Binding UnavailableReason}" ToolTipService.ShowOnDisabled="True">
+                                    <CheckBox Style="{StaticResource Check}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
+                                              HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding NumberText}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding HeightText}" Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11.5" Margin="8,0,0,0" />
+                                            <TextBlock TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding NumberText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                <Run Text="{Binding Text, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </CheckBox>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                        <Setter TargetName="Row" Property="Background" Value="{StaticResource RowDisabledBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+</ResourceDictionary>

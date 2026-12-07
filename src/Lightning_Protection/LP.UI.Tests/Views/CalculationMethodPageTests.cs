@@ -118,6 +118,37 @@ public class CalculationMethodPageTests
         });
     }
 
+    [Fact]
+    public void Combined_ShowsACheckRowPerActiveProtector_LayoutOnesDisabled_ChecksKeptOnRefresh()
+    {
+        _protectors.SetEntries(
+            FakeLightningProtectorRepository.Entry(1),
+            FakeLightningProtectorRepository.Entry(2, layoutName: "Sheet 1"),
+            FakeLightningProtectorRepository.Entry(3),
+            FakeLightningProtectorRepository.Entry(4, isActive: false));
+
+        WithWindow(page => page.IsCombinedSelected = true, (page, window) =>
+        {
+            List<CheckBox> Rows()
+            {
+                Pump();
+                return FindAll<CheckBox>(window)
+                    .Where(c => c.DataContext is CombinedProtectorItemViewModel).ToList();
+            }
+
+            var rows = Rows();
+            Assert.Equal(["#1", "#2", "#3"], rows.Select(r => System.Windows.Automation.AutomationProperties.GetName(r)));
+            Assert.Equal([true, false, true], rows.Select(r => r.IsEnabled));
+
+            rows[0].IsChecked = true;
+            rows[2].IsChecked = true;
+            page.Refresh();
+
+            Assert.Equal([true, false, true], Rows().Select(r => r.IsChecked == true));
+            Assert.Equal("Selected lightning protectors (2)", page.Combined.SelectedCountText);
+        });
+    }
+
     /// <summary>
     /// Shows the page on an STA thread with the double rod selected and protectors 1 and 2 chosen through the selectors,
     /// then runs the test body.
@@ -136,7 +167,11 @@ public class CalculationMethodPageTests
         WithPage(page => page.IsDoubleRodSelected = isDoubleRod, test);
 
     /// <summary>Shows the page on an STA thread, selects a model, then runs the test body with its protector selectors.</summary>
-    private void WithPage(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test)
+    private void WithPage(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test) =>
+        WithWindow(selectModel, (page, window) => test(page, FindAll<ComboBox>(window)));
+
+    /// <summary>Shows the page on an STA thread, selects a model, then runs the test body with the window.</summary>
+    private void WithWindow(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, Window> test)
     {
         Exception? error = null;
 
@@ -153,7 +188,7 @@ public class CalculationMethodPageTests
                 selectModel(page);
                 Pump();
 
-                test(page, FindAll<ComboBox>(window));
+                test(page, window);
             }
             catch (Exception ex)
             {

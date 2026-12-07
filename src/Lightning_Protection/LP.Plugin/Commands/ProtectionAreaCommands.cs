@@ -8,9 +8,7 @@ using LP.Core.Models.Base;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
-using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Drawing.ProtectionAreas;
-using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 using LP.Plugin.Models.ProtectionAreas;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -339,30 +337,21 @@ public class ProtectionAreaCommands
 
             var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
-            var protectorIds = new List<ObjectId>();
-            List<ProtectionAreaReferenceDto> existing;
+            OperationResult<List<ProtectionAreaReferenceDto>> existing;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                foreach (var number in numbers.Result)
-                {
-                    var found = LightningProtectorFinder.FindByNumber(tr, db, number);
-
-                    if (!found.IsSuccess)
-                    {
-                        ed.WriteMessage("\n" + found.Message);
-                        return;
-                    }
-
-                    protectorIds.Add(found.Result.Id);
-                }
-
-                existing = ProtectionAreaFinder.FindCombined(tr, db, protectorIds);
-
+                existing = CombinedProtectionAreaBuild.FindExisting(tr, db, numbers.Result);
                 tr.Commit();
             }
 
-            var areas = existing.Where(a => !a.IsLabel).ToList();
+            if (!existing.IsSuccess)
+            {
+                ed.WriteMessage("\n" + existing.Message);
+                return;
+            }
+
+            var areas = existing.Result;
             var removeExisting = false;
 
             if (areas.Count > 0)
@@ -396,22 +385,8 @@ public class ProtectionAreaCommands
                 tr.Commit();
             }
 
-            if (!string.IsNullOrEmpty(result.Result.Warning))
-                ed.WriteMessage("\n" + result.Result.Warning);
-
-            if (removeExisting)
-                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.RemovedCombined, areas.Count));
-
-            if (result.Result.BeyondLmaxCount > 0)
-                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.BeyondLmax, result.Result.BeyondLmaxCount));
-
-            foreach (var skipped in result.Result.SkippedPairs)
-                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.SkippedPair, skipped));
-
-            if (result.Result.UnpairedNumbers.Count > 0)
-                ed.WriteMessage(string.Format(PromptConstants.ProtectionAreas.Unpaired, ProtectionAreaPrompts.FormatNumbers(result.Result.UnpairedNumbers)));
-
-            ed.WriteMessage(ProtectionAreaPrompts.FormatBuiltCombined(dto, result.Result, method));
+            foreach (var line in ProtectionAreaPrompts.FormatCombinedOutcome(dto, result.Result, removeExisting ? areas.Count : 0, method))
+                ed.WriteMessage("\n" + line);
         }
         catch (AcException ex)
         {

@@ -36,12 +36,12 @@ public class LightningProtectorCommands
 
         try
         {
-            if (!PromptHelper.TryGetPoint(ed, LightningProtectorPrompts.InsertionPoint, out Point3d position)) return;
+            if (!PromptHelper.TryGetPoint(ed, PromptConstants.LightningProtectors.InsertionPoint, out Point3d position)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Name, out var name)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Title, out var title)) return;
             if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.TypeChoice, out var typeKeyword)) return;
             if (!PromptHelper.TryGetDouble(ed, LightningProtectorPrompts.Height, out var height)) return;
-            if (!PromptHelper.TryGetOptionalDouble(ed, LightningProtectorPrompts.BaseHeight, out var baseHeight)) return;
+            if (!PromptHelper.TryGetOptionalDouble(ed, PromptConstants.LightningProtectors.BaseHeight, out var baseHeight)) return;
             if (!PromptHelper.TryGetString(ed, LightningProtectorPrompts.Description, out var description)) return;
 
             using Transaction tr = db.TransactionManager.StartTransaction();
@@ -65,7 +65,7 @@ public class LightningProtectorCommands
             }
 
             tr.Commit();
-            ed.WriteMessage(string.Format(LightningProtectorPrompts.Inserted, result.Result.Number));
+            ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Inserted, result.Result.Number));
         }
         catch (AcException ex)
         {
@@ -90,7 +90,7 @@ public class LightningProtectorCommands
 
         try
         {
-            if (!PromptHelper.TryGetPositiveInt(ed, LightningProtectorPrompts.Number, out var number)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             OperationResult<LightningProtectorReferenceDto> found;
 
@@ -150,7 +150,7 @@ public class LightningProtectorCommands
                 tr.Commit();
             }
 
-            ed.WriteMessage(string.Format(LightningProtectorPrompts.Updated, number));
+            ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Updated, number));
         }
         catch (AcException ex)
         {
@@ -175,7 +175,7 @@ public class LightningProtectorCommands
 
         try
         {
-            if (!PromptHelper.TryGetPositiveInt(ed, LightningProtectorPrompts.Number, out var number)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             using Transaction tr = db.TransactionManager.StartTransaction();
 
@@ -188,7 +188,7 @@ public class LightningProtectorCommands
             }
 
             tr.Commit();
-            ed.WriteMessage(string.Format(toggled.Result ? LightningProtectorPrompts.Activated : LightningProtectorPrompts.Deactivated, number));
+            ed.WriteMessage(string.Format(toggled.Result ? PromptConstants.LightningProtectors.Activated : PromptConstants.LightningProtectors.Deactivated, number));
         }
         catch (AcException ex)
         {
@@ -213,7 +213,7 @@ public class LightningProtectorCommands
 
         try
         {
-            if (!PromptHelper.TryGetPositiveInt(ed, LightningProtectorPrompts.Number, out var number)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             OperationResult<LightningProtectorReferenceDto> found;
 
@@ -234,7 +234,7 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.ConfirmDelete(number, name ?? ""), out var confirmKeyword)
                 || !CommonPrompts.IsYes(confirmKeyword))
             {
-                ed.WriteMessage(string.Format(LightningProtectorPrompts.DeleteCancelled, number));
+                ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.DeleteCancelled, number));
                 return;
             }
 
@@ -251,7 +251,7 @@ public class LightningProtectorCommands
                 tr.Commit();
             }
 
-            ed.WriteMessage(string.Format(LightningProtectorPrompts.Deleted, number));
+            ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Deleted, number));
         }
         catch (AcException ex)
         {
@@ -276,7 +276,7 @@ public class LightningProtectorCommands
 
         try
         {
-            if (!PromptHelper.TryGetPositiveInt(ed, LightningProtectorPrompts.Number, out var number)) return;
+            if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             OperationResult<string> focused = LightningProtectorFocus.Focus(doc, number);
 

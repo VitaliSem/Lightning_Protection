@@ -16,6 +16,8 @@
     <SolidColorBrush x:Key="DangerLightBrush" Color="#FDE7E9" />
     <SolidColorBrush x:Key="InfoBrush" Color="#0B3D6B" />
     <SolidColorBrush x:Key="InfoLightBrush" Color="#EAF3FB" />
+    <SolidColorBrush x:Key="RowDisabledBrush" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="RowSeparatorBrush" Color="#F1F1F1" />
     <SolidColorBrush x:Key="SidebarBrush" Color="#EBEEF2" />
     <SolidColorBrush x:Key="SidebarHoverBrush" Color="#E0E5EB" />
     <SolidColorBrush x:Key="SidebarBorderBrush" Color="#DADFE5" />

@@ -105,5 +105,37 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
     public OperationResult<double> GetSpanLength(int number1, int number2) =>
         SpanLengthResult ?? OperationResult<double>.Ok(SpanLengths.TryGetValue(PairKey(number1, number2), out var length) ? length : 0);
 
+    public List<HashSet<int>> CombinedAreas { get; } = [];
+
+    public OperationResult<int>? CountCombinedResult { get; set; }
+
+    public List<List<int>> CountedCombined { get; } = [];
+
+    public OperationResult<string>? BuildCombinedResult { get; set; }
+
+    public List<CombinedProtectionAreaBuildDto> BuiltCombined { get; } = [];
+
+    public OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers)
+    {
+        CountedCombined.Add(numbers.ToList());
+
+        return CountCombinedResult ?? OperationResult<int>.Ok(CombinedAreas.Count(a => a.Overlaps(numbers)));
+    }
+
+    public OperationResult<string> BuildCombined(CombinedProtectionAreaBuildDto dto)
+    {
+        BuiltCombined.Add(dto);
+
+        if (BuildCombinedResult is not null)
+            return BuildCombinedResult;
+
+        if (dto.RemoveExisting)
+            CombinedAreas.RemoveAll(a => a.Overlaps(dto.Numbers));
+
+        CombinedAreas.Add([.. dto.Numbers]);
+
+        return OperationResult<string>.Ok("Combined protection area built.");
+    }
+
     public static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
 }

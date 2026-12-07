@@ -10,6 +10,8 @@
     <Geometry x:Key="IconPick">M8,1.5 V5 M8,11 V14.5 M1.5,8 H5 M11,8 H14.5 M5,8 A3,3 0 1 1 11,8 A3,3 0 1 1 5,8</Geometry>
     <Geometry x:Key="IconDoc">M4,1.5 H9.5 L12.5,4.5 V14.5 H4 Z M6,7 H11 M6,9.5 H11 M6,12 H9</Geometry>
     <Geometry x:Key="IconZone">M8,2 V14 M2,14 L8,4 L14,14</Geometry>
+    <Geometry x:Key="IconFrame">M2,2 H14 V14 H2 Z M8,5.5 V10.5 M5.5,8 H10.5</Geometry>
+    <Geometry x:Key="IconClear">M4,4 L12,12 M12,4 L4,12</Geometry>
 
     <!-- Calculation model glyphs: a 26×22 box, the mast and its dashed protection cone drawn as two paths -->
     <Geometry x:Key="ModelSingleRodMast">M13,2 V20</Geometry>
@@ -19,6 +21,8 @@
     <Geometry x:Key="ModelSingleWireMasts">M4,4 V20 M22,4 V20</Geometry>
     <Geometry x:Key="ModelSingleWireWire">M4,4 Q13,10 22,4</Geometry>
     <Geometry x:Key="ModelSingleWireCone">M1,20 L4,9 Q13,15 22,9 L25,20</Geometry>
+    <Geometry x:Key="ModelCombinedMasts">M5,6 V20 M13,3 V20 M21,8 V20 M3.8,6 A1.2,1.2 0 1 1 6.2,6 A1.2,1.2 0 1 1 3.8,6 M11.8,3 A1.2,1.2 0 1 1 14.2,3 A1.2,1.2 0 1 1 11.8,3 M19.8,8 A1.2,1.2 0 1 1 22.2,8 A1.2,1.2 0 1 1 19.8,8</Geometry>
+    <Geometry x:Key="ModelCombinedCone">M1,20 L5,10 L9,14 L13,7 L17,13 L21,11 L25,20</Geometry>
 
     <DrawingImage x:Key="AppIcon">
         <DrawingImage.Drawing>

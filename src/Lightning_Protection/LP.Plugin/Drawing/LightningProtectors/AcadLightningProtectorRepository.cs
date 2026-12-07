@@ -6,7 +6,7 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.Plugin.Acad;
-using LP.Plugin.Commands.Prompts;
+using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -25,6 +25,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
     private const string NoDrawingMessage = "No drawing is open.";
     private const string NoPointPickedMessage = "No position was picked on the drawing.";
     private const string NoProtectorPickedMessage = "No lightning protector was picked on the drawing.";
+    private const string NoProtectorsSelectedMessage = "No lightning protectors were selected on the drawing.";
 
     public string SourceName
     {
@@ -218,7 +219,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
             using (doc.LockDocument())
             {
-                if (!PromptHelper.TryGetPoint(doc.Editor, LightningProtectorPrompts.InsertionPoint, out Point3d point))
+                if (!PromptHelper.TryGetPoint(doc.Editor, PromptConstants.LightningProtectors.InsertionPoint, out Point3d point))
                     return OperationResult<Point3D>.Fail(NoPointPickedMessage);
 
                 return OperationResult<Point3D>.Ok(new Point3D(point.X, point.Y, point.Z));
@@ -249,8 +250,8 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
             using (doc.LockDocument())
             {
-                if (!PromptHelper.TryGetBlockReference(doc.Editor, LightningProtectorPrompts.Select,
-                        LightningProtectorPrompts.SelectRejected, out id))
+                if (!PromptHelper.TryGetBlockReference(doc.Editor, PromptConstants.LightningProtectors.Select,
+                        PromptConstants.LightningProtectors.SelectRejected, out id))
                     return OperationResult<int>.Fail(NoProtectorPickedMessage);
             }
 
@@ -263,6 +264,41 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         catch (System.Exception ex)
         {
             return OperationResult<int>.Fail("Error: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<List<int>> PickProtectors()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<List<int>>.Fail(NoDrawingMessage);
+
+        try
+        {
+            AcUtils.SetFocusToDwgView();
+
+            List<ObjectId> ids;
+
+            using (doc.LockDocument())
+            {
+                if (!PromptHelper.TryGetBlockReferences(doc.Editor, PromptConstants.LightningProtectors.SelectSeveral, out ids))
+                    return OperationResult<List<int>>.Fail(NoProtectorsSelectedMessage);
+            }
+
+            var numbers = DocumentHelper.ReadDrawing(doc, tr => LightningProtectorFinder.GetNumbers(tr, doc.Database, ids));
+
+            return numbers.Count > 0
+                ? OperationResult<List<int>>.Ok(numbers)
+                : OperationResult<List<int>>.Fail(NoProtectorsSelectedMessage);
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<List<int>>.Fail($"AutoCAD error: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<List<int>>.Fail("Error: " + ex.Message, ex);
         }
     }
 }

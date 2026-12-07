@@ -7,19 +7,6 @@ namespace LP.Plugin.Commands.Prompts;
 
 public static class LightningProtectorPrompts
 {
-    public const string InsertionPoint = "\nInsertion point: ";
-    public const string BaseHeight = "\nBase height, m <none>: ";
-    public const string Number = "\nLightning protector number: ";
-    public const string Select = "\nSelect a lightning protector: ";
-    public const string SelectRejected = "\nThe object is not a block; select a lightning protector.";
-
-    public const string Inserted = "\nLightning protector #{0} inserted.";
-    public const string Updated ="\nLightning protector #{0} updated.";
-    public const string Activated = "\nLightning protector #{0} is now active.";
-    public const string Deactivated = "\nLightning protector #{0} is now inactive.";
-    public const string Deleted = "\nLightning protector #{0} deleted.";
-    public const string DeleteCancelled = "\nLightning protector #{0} was not deleted.";
-
     private const string ClearHint = " (" + PromptHelper.ClearTextInput + " to clear)";
 
     public static readonly TextPromptDto Name = new()

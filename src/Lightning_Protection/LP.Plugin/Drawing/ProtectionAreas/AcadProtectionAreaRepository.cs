@@ -32,8 +32,11 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
     public OperationResult<int> CountSingleWireAreas(int number1, int number2) =>
         CountAreas((tr, db) => SingleWireProtectionAreaBuild.FindExisting(tr, db, number1, number2));
 
+    public OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers) =>
+        CountAreas((tr, db) => CombinedProtectionAreaBuild.FindExisting(tr, db, numbers));
+
     public OperationResult<string> BuildSingleRod(SingleRodProtectionAreaBuildDto dto) =>
-        BuildArea(dto.RemoveExisting,
+        BuildAreaWithText(dto.RemoveExisting,
             (tr, db) => SingleRodProtectionAreaBuild.FindExisting(tr, db, dto.Number),
             (tr, db) => SingleRodProtectionAreaBuild.Build(tr, db, new SingleRodProtectionAreaDto
             {
@@ -59,7 +62,7 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
             RemoveExisting = dto.RemoveExisting,
         };
 
-        return BuildArea(span.RemoveExisting,
+        return BuildAreaWithText(span.RemoveExisting,
             (tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, span.Number1, span.Number2),
             (tr, db) => DoubleRodProtectionAreaBuild.Build(tr, db, span),
             removedCount => string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.RemovedDoubleRod, removedCount,
@@ -80,12 +83,29 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
             RemoveExisting = dto.RemoveExisting,
         };
 
-        return BuildArea(span.RemoveExisting,
+        return BuildAreaWithText(span.RemoveExisting,
             (tr, db) => SingleWireProtectionAreaBuild.FindExisting(tr, db, span.Number1, span.Number2),
             (tr, db) => SingleWireProtectionAreaBuild.Build(tr, db, span),
             removedCount => string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.RemovedWire, removedCount,
                 span.Number1, span.Number2),
             ProtectionAreaPrompts.FormatBuiltSpanInWindow(span, GetMethod(span.Method)));
+    }
+
+    public OperationResult<string> BuildCombined(CombinedProtectionAreaBuildDto dto)
+    {
+        var combined = new CombinedProtectionAreaDto
+        {
+            Numbers = dto.Numbers.ToList(),
+            HxM = dto.HxM,
+            Reliability = dto.Reliability,
+            Method = dto.Method,
+            RemoveExisting = dto.RemoveExisting,
+        };
+
+        return BuildAreaWithOutcome(combined.RemoveExisting,
+            (tr, db) => CombinedProtectionAreaBuild.FindExisting(tr, db, combined.Numbers),
+            (tr, db) => CombinedProtectionAreaBuild.Build(tr, db, combined),
+            (built, removedCount) => ProtectionAreaPrompts.FormatCombinedOutcome(combined, built.Result, removedCount, GetMethod(combined.Method)));
     }
 
     public OperationResult<double> GetSpanLength(int number1, int number2)
@@ -136,13 +156,27 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
         }
     }
 
-    /// <summary>
-    /// Builds an area through the same drawing code as the command, in one transaction. The outcome text names the
-    /// replaced areas and adds the warning of the build, if any.
-    /// </summary>
-    private static OperationResult<string> BuildArea<T>(bool removeExisting,
+    private static OperationResult<string> BuildAreaWithText<T>(bool removeExisting,
         Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting,
-        Func<Transaction, Database, OperationResult<T>> build, Func<int, string> formatRemoved, string builtText)
+        Func<Transaction, Database, OperationResult<T>> build, Func<int, string> formatRemoved, string builtText) =>
+        BuildAreaWithOutcome(removeExisting, findExisting, build, (built, removedCount) =>
+        {
+            var lines = new List<string>();
+
+            if (removedCount > 0)
+                lines.Add(formatRemoved(removedCount).Trim());
+
+            lines.Add(builtText);
+
+            if (!string.IsNullOrEmpty(built.Message))
+                lines.Add(built.Message.Trim());
+
+            return lines;
+        });
+
+    private static OperationResult<string> BuildAreaWithOutcome<T>(bool removeExisting,
+        Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting,
+        Func<Transaction, Database, OperationResult<T>> build, Func<OperationResult<T>, int, List<string>> describe)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;
 
@@ -167,17 +201,7 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
             if (!built.IsSuccess)
                 return OperationResult<string>.Fail(built.Message, built.Exception);
 
-            var lines = new List<string>();
-
-            if (removedCount > 0)
-                lines.Add(formatRemoved(removedCount).Trim());
-
-            lines.Add(builtText);
-
-            if (!string.IsNullOrEmpty(built.Message))
-                lines.Add(built.Message.Trim());
-
-            return OperationResult<string>.Ok(string.Join("\n", lines));
+            return OperationResult<string>.Ok(string.Join("\n", describe(built, removedCount)));
         }
         catch (AcException ex)
         {

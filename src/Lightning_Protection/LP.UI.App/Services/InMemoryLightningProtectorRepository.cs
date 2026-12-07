@@ -86,6 +86,9 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
     public OperationResult<int> PickProtector() =>
         OperationResult<int>.Fail("Not connected to a drawing: select the lightning protector from the list instead of picking it.");
 
+    public OperationResult<List<int>> PickProtectors() =>
+        OperationResult<List<int>>.Fail("Not connected to a drawing: check the lightning protectors in the list instead of selecting them.");
+
     private static List<LightningProtectorListEntry> CreateSamples()
     {
         var entries = new List<LightningProtectorListEntry>();

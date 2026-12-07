@@ -15,7 +15,7 @@ namespace LP.UI.App.Services;
 
 /// <summary>
 /// Protection areas without a drawing: an area is calculated with the real services, so the window reports the same errors,
-/// but only the count of areas per protector (or pair of protectors) is kept in memory.
+/// but only the count of areas per protector (or pair of protectors) and the protectors of each combined area are kept in memory.
 /// </summary>
 public class InMemoryProtectionAreaRepository(ILightningProtectorRepository protectors) : IProtectionAreaRepository
 {
@@ -23,6 +23,7 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
     private readonly Dictionary<int, int> _singleRodAreaCounts = new();
     private readonly Dictionary<(int, int), int> _doubleRodAreaCounts = new();
     private readonly Dictionary<(int, int), int> _singleWireAreaCounts = new();
+    private readonly List<HashSet<int>> _combinedAreas = [];
 
     public OperationResult<int> CountSingleRodAreas(int number) =>
         OperationResult<int>.Ok(_singleRodAreaCounts.TryGetValue(number, out var count) ? count : 0);
@@ -32,6 +33,9 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
 
     public OperationResult<int> CountSingleWireAreas(int number1, int number2) =>
         OperationResult<int>.Ok(_singleWireAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+
+    public OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers) =>
+        OperationResult<int>.Ok(_combinedAreas.Count(a => a.Overlaps(numbers)));
 
     public OperationResult<double> GetSpanLength(int number1, int number2)
     {
@@ -159,6 +163,65 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
             : built);
     }
 
+    public OperationResult<string> BuildCombined(CombinedProtectionAreaBuildDto dto)
+    {
+        var numbers = dto.Numbers.Distinct().ToList();
+
+        if (numbers.Count < 2)
+            return OperationResult<string>.Fail("A combined protection area needs at least two different lightning protectors.");
+
+        var rods = new List<SingleRodLightningProtector>();
+
+        foreach (var number in numbers)
+        {
+            var found = FindToBuildArea(number);
+
+            if (!found.IsSuccess)
+                return OperationResult<string>.Fail(found.Message);
+
+            rods.Add(ToRod(found.Result));
+        }
+
+        var service = LightningProtectionServiceFactory.Create(dto.Method);
+
+        if (!service.IsSuccess)
+            return OperationResult<string>.Fail(service.Message);
+
+        var areas = service.Result.GetCombinedProtectionAreas(rods, dto.Reliability, dto.HxM);
+
+        if (!areas.IsSuccess)
+            return OperationResult<string>.Fail(areas.Message);
+
+        var lines = new List<string>();
+
+        if (dto.RemoveExisting)
+        {
+            var removed = _combinedAreas.RemoveAll(a => a.Overlaps(numbers));
+
+            if (removed > 0)
+                lines.Add(string.Format(CultureInfo.InvariantCulture,
+                    "Removed {0} previous combined protection area(s) of these lightning protectors.", removed));
+        }
+
+        foreach (var skipped in areas.Result.SkippedPairs)
+            lines.Add(string.Format(CultureInfo.InvariantCulture, "Left out pair #{0} – #{1}: {2}",
+                numbers[skipped.Index1], numbers[skipped.Index2], skipped.Message));
+
+        if (areas.Result.UnpairedIndices.Count > 0)
+            lines.Add(string.Format(CultureInfo.InvariantCulture,
+                "Lightning protector(s) {0} work as a double rod with none of the listed protectors and are left out of the combined area.",
+                FormatNumbers(areas.Result.UnpairedIndices.Select(i => numbers[i]))));
+
+        var paired = areas.Result.Pairs.SelectMany(p => new[] { numbers[p.Index1], numbers[p.Index2] }).Distinct().OrderBy(n => n).ToList();
+        _combinedAreas.Add([.. paired]);
+
+        lines.Add(string.Format(CultureInfo.InvariantCulture,
+            "Combined protection area of lightning protectors {0} built at hx = {1:0.##} m from {2} double rod(s) (Pз = {3}, {4}) — in memory, no drawing.",
+            FormatNumbers(paired), dto.HxM, areas.Result.Pairs.Count, FormatReliability(dto.Reliability), GetMethodName(dto.Method)));
+
+        return OperationResult<string>.Ok(string.Join("\n", lines));
+    }
+
     private OperationResult<LightningProtectorListEntry> FindToBuildArea(int number)
     {
         var entry = _protectors.GetAll().Result?.FirstOrDefault(e => e.Data.Number == number);
@@ -176,6 +239,8 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
 
     private static SingleRodLightningProtector ToRod(LightningProtectorListEntry entry) =>
         new(entry.Position, LightningProtectorBlockService.GetProtectorHeight(entry.Data));
+
+    private static string FormatNumbers(IEnumerable<int> numbers) => string.Join(", ", numbers.Select(n => "#" + n));
 
     private static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
 

@@ -108,6 +108,31 @@ public static class ProtectionAreaPrompts
         string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BuiltCombined, FormatNumbers(result.PairedNumbers), dto.HxM,
             result.PairCount, result.OutlineCount, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 
+    public static List<string> FormatCombinedOutcome(CombinedProtectionAreaDto dto, CombinedProtectionAreaResultDto result, int removedCount,
+        CalculationMethodOption method)
+    {
+        var lines = new List<string>();
+
+        if (!string.IsNullOrEmpty(result.Warning))
+            lines.Add(result.Warning!);
+
+        if (removedCount > 0)
+            lines.Add(string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.RemovedCombined, removedCount));
+
+        if (result.BeyondLmaxCount > 0)
+            lines.Add(string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BeyondLmax, result.BeyondLmaxCount));
+
+        foreach (var skipped in result.SkippedPairs)
+            lines.Add(string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.SkippedPair, skipped));
+
+        if (result.UnpairedNumbers.Count > 0)
+            lines.Add(string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.Unpaired, FormatNumbers(result.UnpairedNumbers)));
+
+        lines.Add(FormatBuiltCombined(dto, result, method));
+
+        return lines.Select(l => l.Trim()).ToList();
+    }
+
     public static string FormatNumbers(IEnumerable<int> numbers) => string.Join(", ", numbers.Select(n => "#" + n));
 
     private static string GetSpanSubject(ProtectionAreaKind kind) =>
