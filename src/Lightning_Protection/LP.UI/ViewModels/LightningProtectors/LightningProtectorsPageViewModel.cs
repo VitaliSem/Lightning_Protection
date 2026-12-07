@@ -72,9 +72,12 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(Subtitle));
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
     public ObservableCollection<LightningProtectorItemViewModel> Items { get; } = [];
+
+    public bool IsEmpty => Items.Count == 0;
 
     public LightningProtectorItemViewModel? SelectedItem
     {

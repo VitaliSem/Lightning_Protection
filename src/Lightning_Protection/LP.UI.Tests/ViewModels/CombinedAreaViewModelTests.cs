@@ -65,6 +65,18 @@ public class CombinedAreaViewModelTests
         Assert.Equal("MP-1 • Rod", Item(panel, 1).Text);
         Assert.Equal("MP-3 • Rod — on a layout", Item(panel, 3).Text);
         Assert.Equal("h = 20 m", Item(panel, 1).HeightText);
+        Assert.False(panel.IsEmpty);
+    }
+
+    [Fact]
+    public void Items_NoActiveProtectors_IsEmpty()
+    {
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(2, isActive: false));
+
+        var panel = Create();
+
+        Assert.Empty(panel.Items);
+        Assert.True(panel.IsEmpty);
     }
 
     [Fact]
