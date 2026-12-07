@@ -1,4 +1,5 @@
 using LP.UI.ViewModels.LightningProtectors;
+using LP.UI.ViewModels.ProtectionAreas;
 
 namespace LP.UI.Services;
 
@@ -10,6 +11,9 @@ public interface IDialogService
 
     /// <summary>Asks to confirm the deletion of a lightning protector; returns true when it is confirmed.</summary>
     bool ConfirmDelete(DeleteConfirmationViewModel viewModel);
+
+    /// <summary>Asks to confirm the deletion of the selected protection areas; returns true when it is confirmed.</summary>
+    bool ConfirmDeleteAreas(DeleteAreasConfirmationViewModel viewModel);
 
     /// <summary>Runs a pick on the drawing with the window hidden, so the drawing is free for the pick.</summary>
     void PickOnDrawing(Action pick);

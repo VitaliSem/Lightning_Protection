@@ -2,6 +2,7 @@ namespace LP.Core.Enums
 {
     public enum CalculationMethod
     {
-        SN_4_04_03 = 0
+        NotSpecified = 0,
+        SN_4_04_03 = 1
     }
 }

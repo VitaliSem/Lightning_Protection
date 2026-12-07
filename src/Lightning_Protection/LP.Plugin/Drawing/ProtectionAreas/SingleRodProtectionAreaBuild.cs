@@ -70,7 +70,7 @@ public static class SingleRodProtectionAreaBuild
 
         if (dto.RemoveExisting)
             ProtectionAreaBuildHelper.Erase(tr,
-                ProtectionAreaFinder.FindByProtector(tr, db, protector.Reference.Id));
+                ProtectionAreaFinder.FindByProtector(tr, db, protector.Reference.Id).Select(a => a.Id));
 
         var radius = area.Result.Points[0].Radius ?? 0;
 

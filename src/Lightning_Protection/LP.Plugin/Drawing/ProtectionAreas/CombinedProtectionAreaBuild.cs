@@ -116,7 +116,8 @@ public static class CombinedProtectionAreaBuild
         XDataHelper.EnsureRegApp(tr, db, AcadConstants.ProtectionAreaAppName);
 
         if (dto.RemoveExisting)
-            ProtectionAreaBuildHelper.Erase(tr, ProtectionAreaFinder.FindCombined(tr, db, protectors.Select(p => p.Reference.Id)));
+            ProtectionAreaBuildHelper.Erase(tr,
+                ProtectionAreaFinder.FindCombined(tr, db, protectors.Select(p => p.Reference.Id)).Select(a => a.Id));
 
         var paired = areas.Result.Pairs
             .SelectMany(p => new[] { p.Index1, p.Index2 })
