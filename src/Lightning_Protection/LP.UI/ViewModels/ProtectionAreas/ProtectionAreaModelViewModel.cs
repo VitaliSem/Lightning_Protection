@@ -131,8 +131,8 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 
         var selectedNumbers = GetSelectedNumbers();
 
-        Protectors.Clear();
-        Protectors.Add(ProtectorOptionViewModel.None);
+        while (Protectors.Count > 1)
+            Protectors.RemoveAt(Protectors.Count - 1);
 
         _inactiveNumbers.Clear();
 
