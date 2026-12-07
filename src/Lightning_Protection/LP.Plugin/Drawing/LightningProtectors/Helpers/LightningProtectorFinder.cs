@@ -95,6 +95,12 @@ public static class LightningProtectorFinder
         return numbers.ToList();
     }
 
+    /// <summary>Returns the names of all lightning protectors keyed by the handle of their block reference.</summary>
+    public static Dictionary<string, string> GetNames(Transaction tr, Database db) =>
+        FindAll(tr, db).ToDictionary(
+            p => p.Id.Handle.ToString(),
+            p => AttributeValueHelper.GetValue(p.AttributeValues, LightningProtectorAttributes.Name));
+
     /// <summary>
     /// Finds the lightning protector with the given number to build a protection area for: it must be in model space, have valid
     /// attributes and be active. Returns the reference with its block data.

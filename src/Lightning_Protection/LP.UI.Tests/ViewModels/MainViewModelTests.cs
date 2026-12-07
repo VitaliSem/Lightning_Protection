@@ -17,13 +17,26 @@ public class MainViewModelTests
         main.Pages.OfType<CalculationMethodPageViewModel>().First();
 
     [Fact]
-    public void Pages_AreTheProtectorsThenTheCalculationMethods()
+    public void Pages_AreTheProtectorsThenTheProtectionAreasThenTheCalculationMethods()
     {
         var main = Create();
 
         Assert.IsType<LightningProtectorsPageViewModel>(main.Pages[0]);
-        Assert.IsType<CalculationMethodPageViewModel>(main.Pages[1]);
+        Assert.IsType<ProtectionAreasPageViewModel>(main.Pages[1]);
+        Assert.IsType<CalculationMethodPageViewModel>(main.Pages[2]);
         Assert.Same(main.Pages[0], main.SelectedPage);
+    }
+
+    [Fact]
+    public void Sections_SeparateTheProtectionAreasWithoutACaption()
+    {
+        var main = Create();
+
+        Assert.Equal("", main.Pages[0].Section);
+        Assert.NotEqual("", main.Pages[1].Section);
+        Assert.False(main.Pages[1].HasSectionCaption);
+        Assert.NotEqual(main.Pages[1].Section, main.Pages[2].Section);
+        Assert.True(main.Pages[2].HasSectionCaption);
     }
 
     [Fact]

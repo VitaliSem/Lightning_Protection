@@ -33,5 +33,11 @@ namespace LP.Core.Interfaces
 
         /// <summary>Builds one combined protection area of several lightning protectors; returns the text describing the outcome.</summary>
         OperationResult<string> BuildCombined(CombinedProtectionAreaBuildDto dto);
+
+        /// <summary>Returns every protection area built in the source, one entry per build.</summary>
+        OperationResult<IReadOnlyList<ProtectionAreaListEntry>> GetAll();
+
+        /// <summary>Deletes the protection areas with the given identifiers; returns how many areas were deleted.</summary>
+        OperationResult<int> Delete(IReadOnlyList<string> areaIds);
     }
 }

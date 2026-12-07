@@ -1,5 +1,6 @@
 using System.Windows;
 using LP.UI.ViewModels.LightningProtectors;
+using LP.UI.ViewModels.ProtectionAreas;
 using LP.UI.Views.Dialogs;
 
 namespace LP.UI.Services;
@@ -17,6 +18,9 @@ public class DialogService(Window owner) : IDialogService
 
     public bool ConfirmDelete(DeleteConfirmationViewModel viewModel) =>
         new DeleteConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
+
+    public bool ConfirmDeleteAreas(DeleteAreasConfirmationViewModel viewModel) =>
+        new DeleteAreasConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
 
     public void PickOnDrawing(Action pick)
     {

@@ -35,10 +35,10 @@ public static class ProtectionAreaBuildHelper
         return OperationResult<ObjectId>.Ok(layerId);
     }
 
-    public static void Erase(Transaction tr, IEnumerable<ProtectionAreaReferenceDto> areas)
+    public static void Erase(Transaction tr, IEnumerable<ObjectId> ids)
     {
-        foreach (ProtectionAreaReferenceDto area in areas)
-            tr.GetObject(area.Id, OpenMode.ForWrite).Erase();
+        foreach (ObjectId id in ids)
+            tr.GetObject(id, OpenMode.ForWrite).Erase();
     }
 
     /// <summary>

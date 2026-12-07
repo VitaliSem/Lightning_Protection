@@ -36,25 +36,31 @@ public static class ProtectionAreaFinder
         return Find(tr, db, ProtectionAreaKind.Combined, a => handles.SetEquals(a.ProtectorHandles));
     }
 
+    /// <summary>Returns every protection area entity of any kind that carries the identifier of its build.</summary>
+    public static List<ProtectionAreaEntryDto> FindAll(Transaction tr, Database db) =>
+        GetAreaLayerEntities(tr, db)
+            .Select(ProtectionAreaXData.ReadEntry)
+            .OfType<ProtectionAreaEntryDto>()
+            .ToList();
+
     private static List<ProtectionAreaReferenceDto> Find(Transaction tr, Database db, ProtectionAreaKind kind,
-        Func<ProtectionAreaReferenceDto, bool> match)
+        Func<ProtectionAreaReferenceDto, bool> match) =>
+        GetAreaLayerEntities(tr, db)
+            .Select(entity => ProtectionAreaXData.Read(entity, kind))
+            .OfType<ProtectionAreaReferenceDto>()
+            .Where(match)
+            .ToList();
+
+    private static IEnumerable<Entity> GetAreaLayerEntities(Transaction tr, Database db)
     {
         var modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
-        var areas = new List<ProtectionAreaReferenceDto>();
 
         foreach (ObjectId id in modelSpace)
         {
             var entity = (Entity)tr.GetObject(id, OpenMode.ForRead);
 
-            if (!string.Equals(entity.Layer, LayerConstants.ProtectionAreas, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            var area = ProtectionAreaXData.Read(entity, kind);
-
-            if (area is not null && match(area))
-                areas.Add(area);
+            if (string.Equals(entity.Layer, LayerConstants.ProtectionAreas, StringComparison.OrdinalIgnoreCase))
+                yield return entity;
         }
-
-        return areas;
     }
 }

@@ -9,6 +9,7 @@ namespace LP.Plugin.Drawing.ProtectionAreas.Helpers;
 /// <summary>Extended data that links a protection area entity to its protectors, stored as key / value pairs.</summary>
 public static class ProtectionAreaXData
 {
+    private const string AreaIdKey = "Area";
     private const string HandleKey = "Handle";
     private const string NumberKey = "Number";
     private const string HxKey = "Hx";
@@ -43,6 +44,7 @@ public static class ProtectionAreaXData
 
     private static TypedValue[] CreateBase(string protectorHandle, int number, ProtectionAreaDto dto) =>
     [
+        .. Pair(AreaIdKey, DxfCode.ExtendedDataAsciiString, Guid.NewGuid().ToString("N")),
         .. Pair(HandleKey, DxfCode.ExtendedDataHandle, protectorHandle),
         .. Pair(NumberKey, DxfCode.ExtendedDataInteger32, number),
         .. Pair(HxKey, DxfCode.ExtendedDataReal, dto.HxM),
@@ -85,6 +87,67 @@ public static class ProtectionAreaXData
             Method = Get(map, MethodKey) as string ?? "",
             IsLabel = entity is MText,
         };
+    }
+
+    /// <summary>
+    /// Reads the link of a protection area entity of any kind together with the build it belongs to;
+    /// entities without a build identifier are skipped.
+    /// </summary>
+    public static ProtectionAreaEntryDto? ReadEntry(Entity entity)
+    {
+        TypedValue[]? values = XDataHelper.GetValues(entity, AcadConstants.ProtectionAreaAppName);
+
+        if (values is null)
+            return null;
+
+        var map = ToMap(values);
+
+        if (Get(map, AreaIdKey) is not string areaId || areaId.Length == 0
+            || Get(map, HxKey) is not double hx
+            || !TryGetEnum(map, KindKey, out ProtectionAreaKind kind)
+            || !TryGetEnum(map, ReliabilityKey, out LightningProtectionReliability reliability)
+            || !TryGetEnum(map, MethodKey, out CalculationMethod method))
+            return null;
+
+        var protectors = GetProtectors(map);
+
+        if (protectors.Count == 0)
+            return null;
+
+        return new ProtectionAreaEntryDto
+        {
+            Id = entity.ObjectId,
+            Handle = entity.Handle.ToString(),
+            AreaId = areaId,
+            Kind = kind,
+            Protectors = protectors,
+            HxM = hx,
+            Reliability = reliability,
+            Method = method,
+            IsLabel = entity is MText,
+        };
+    }
+
+    private static List<(string Handle, int Number)> GetProtectors(Dictionary<string, object> map)
+    {
+        var protectors = new List<(string Handle, int Number)>();
+
+        for (var i = 1;
+             Get(map, i == 1 ? HandleKey : HandleKey + i) is string handle && Get(map, i == 1 ? NumberKey : NumberKey + i) is int number;
+             i++)
+            protectors.Add((handle, number));
+
+        return protectors;
+    }
+
+    private static bool TryGetEnum<T>(Dictionary<string, object> map, string key, out T value) where T : struct, Enum
+    {
+        value = default;
+
+        return Get(map, key) is string name
+               && Enum.TryParse(name, out value)
+               && Enum.IsDefined(typeof(T), value)
+               && !value.Equals(default(T));
     }
 
     private static List<string> GetHandles(Dictionary<string, object> map)

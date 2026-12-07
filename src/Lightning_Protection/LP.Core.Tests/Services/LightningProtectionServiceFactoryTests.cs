@@ -25,6 +25,22 @@ public class LightningProtectionServiceFactoryTests
     }
 
     [Fact]
+    public void Create_NotSpecified_ReturnsFail()
+    {
+        var result = LightningProtectionServiceFactory.Create(CalculationMethod.NotSpecified);
+
+        Assert.False(result.IsSuccess);
+    }
+
+    [Fact]
+    public void CalculationMethodOption_All_NoMethodOrReliabilityIsNotSpecified()
+    {
+        Assert.DoesNotContain(CalculationMethodOption.All, o => o.Method == CalculationMethod.NotSpecified);
+        Assert.All(CalculationMethodOption.All,
+            o => Assert.DoesNotContain(LightningProtectionReliability.NotSpecified, o.Reliabilities));
+    }
+
+    [Fact]
     public void CalculationMethodOption_All_EveryMethodIsSupportedByFactory()
     {
         Assert.NotEmpty(CalculationMethodOption.All);

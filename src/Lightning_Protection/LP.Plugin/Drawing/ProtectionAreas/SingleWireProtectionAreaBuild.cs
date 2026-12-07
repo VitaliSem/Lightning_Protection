@@ -118,7 +118,7 @@ public static class SingleWireProtectionAreaBuild
 
         if (dto.RemoveExisting)
             ProtectionAreaBuildHelper.Erase(tr,
-                ProtectionAreaFinder.FindBySpan(tr, db, protector1.Reference.Id, protector2.Reference.Id, dto.Kind));
+                ProtectionAreaFinder.FindBySpan(tr, db, protector1.Reference.Id, protector2.Reference.Id, dto.Kind).Select(a => a.Id));
 
         var label = ProtectionAreaLabel.ForArea(area.Result, ProtectionAreaKind.SingleWire, unitsPerMeter);
         label.MethodName = CalculationMethodOption.All.First(o => o.Method == dto.Method).Name;

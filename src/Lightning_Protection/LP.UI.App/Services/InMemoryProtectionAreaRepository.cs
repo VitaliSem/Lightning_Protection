@@ -15,27 +15,64 @@ namespace LP.UI.App.Services;
 
 /// <summary>
 /// Protection areas without a drawing: an area is calculated with the real services, so the window reports the same errors,
-/// but only the count of areas per protector (or pair of protectors) and the protectors of each combined area are kept in memory.
+/// but only the description of each area (kind, protectors, hx, reliability, method) is kept in memory.
 /// </summary>
-public class InMemoryProtectionAreaRepository(ILightningProtectorRepository protectors) : IProtectionAreaRepository
+public class InMemoryProtectionAreaRepository : IProtectionAreaRepository
 {
-    private readonly ILightningProtectorRepository _protectors = protectors ?? throw new ArgumentNullException(nameof(protectors));
-    private readonly Dictionary<int, int> _singleRodAreaCounts = new();
-    private readonly Dictionary<(int, int), int> _doubleRodAreaCounts = new();
-    private readonly Dictionary<(int, int), int> _singleWireAreaCounts = new();
-    private readonly List<HashSet<int>> _combinedAreas = [];
+    private readonly ILightningProtectorRepository _protectors;
+    private readonly List<AreaRecord> _areas = [];
+    private int _nextHandle = 0x2A0;
+
+    public InMemoryProtectionAreaRepository(ILightningProtectorRepository protectors)
+    {
+        _protectors = protectors ?? throw new ArgumentNullException(nameof(protectors));
+
+        AddArea(ProtectionAreaKind.SingleRod, [1], 0, LightningProtectionReliability.P0_990);
+        AddArea(ProtectionAreaKind.DoubleRod, [2, 3], 5, LightningProtectionReliability.P0_990);
+        AddArea(ProtectionAreaKind.SingleWire, [4, 5], 3, LightningProtectionReliability.P0_900);
+        AddArea(ProtectionAreaKind.Combined, [6, 7, 8, 9, 10], 0, LightningProtectionReliability.P0_999);
+    }
 
     public OperationResult<int> CountSingleRodAreas(int number) =>
-        OperationResult<int>.Ok(_singleRodAreaCounts.TryGetValue(number, out var count) ? count : 0);
+        OperationResult<int>.Ok(_areas.Count(a => IsSameArea(a, ProtectionAreaKind.SingleRod, [number])));
 
     public OperationResult<int> CountDoubleRodAreas(int number1, int number2) =>
-        OperationResult<int>.Ok(_doubleRodAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+        OperationResult<int>.Ok(_areas.Count(a => IsSameArea(a, ProtectionAreaKind.DoubleRod, [number1, number2])));
 
     public OperationResult<int> CountSingleWireAreas(int number1, int number2) =>
-        OperationResult<int>.Ok(_singleWireAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+        OperationResult<int>.Ok(_areas.Count(a => IsSameArea(a, ProtectionAreaKind.SingleWire, [number1, number2])));
 
     public OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers) =>
-        OperationResult<int>.Ok(_combinedAreas.Count(a => a.SetEquals(numbers)));
+        OperationResult<int>.Ok(_areas.Count(a => IsSameArea(a, ProtectionAreaKind.Combined, numbers)));
+
+    public OperationResult<IReadOnlyList<ProtectionAreaListEntry>> GetAll()
+    {
+        var names = (_protectors.GetAll().Result ?? []).ToDictionary(e => e.Data.Number, e => e.Data.Name);
+
+        return OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Ok(_areas
+            .Select(a => new ProtectionAreaListEntry
+            {
+                Id = a.Id,
+                Handle = a.Handle,
+                Method = a.Method,
+                Kind = a.Kind,
+                Reliability = a.Reliability,
+                HxM = a.HxM,
+                Protectors = a.Numbers
+                    .Select(n => new ProtectionAreaProtectorEntry(n, names.TryGetValue(n, out var name) ? name : null))
+                    .ToList(),
+            })
+            .ToList());
+    }
+
+    public OperationResult<int> Delete(IReadOnlyList<string> areaIds)
+    {
+        var removed = _areas.RemoveAll(a => areaIds.Contains(a.Id));
+
+        return removed > 0
+            ? OperationResult<int>.Ok(removed)
+            : OperationResult<int>.Fail("The selected protection areas are no longer in memory.");
+    }
 
     public OperationResult<double> GetSpanLength(int number1, int number2)
     {
@@ -67,8 +104,7 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
         if (!area.IsSuccess)
             return OperationResult<string>.Fail(area.Message);
 
-        var removed = dto.RemoveExisting && _singleRodAreaCounts.TryGetValue(dto.Number, out var count) ? count : 0;
-        _singleRodAreaCounts[dto.Number] = (dto.RemoveExisting ? 0 : CountSingleRodAreas(dto.Number).Result) + 1;
+        var removed = ReplaceArea(ProtectionAreaKind.SingleRod, [dto.Number], dto.HxM, dto.Reliability, dto.Method, dto.RemoveExisting);
 
         var built = string.Format(CultureInfo.InvariantCulture,
             "Protection area of lightning protector #{0} built at hx = {1:0.##} m (Pз = {2}, {3}) — in memory, no drawing.",
@@ -106,9 +142,8 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
         if (!area.IsSuccess)
             return OperationResult<string>.Fail(area.Message);
 
-        var key = PairKey(dto.Number1, dto.Number2);
-        var removed = dto.RemoveExisting && _doubleRodAreaCounts.TryGetValue(key, out var count) ? count : 0;
-        _doubleRodAreaCounts[key] = (dto.RemoveExisting ? 0 : CountDoubleRodAreas(dto.Number1, dto.Number2).Result) + 1;
+        var removed = ReplaceArea(ProtectionAreaKind.DoubleRod, [dto.Number1, dto.Number2], dto.HxM, dto.Reliability, dto.Method,
+            dto.RemoveExisting);
 
         var built = string.Format(CultureInfo.InvariantCulture,
             "Protection area of the double rod #{0} – #{1} built at hx = {2:0.##} m (Pз = {3}, {4}) — in memory, no drawing.",
@@ -149,9 +184,8 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
         if (!area.IsSuccess)
             return OperationResult<string>.Fail(area.Message);
 
-        var key = PairKey(dto.Number1, dto.Number2);
-        var removed = dto.RemoveExisting && _singleWireAreaCounts.TryGetValue(key, out var count) ? count : 0;
-        _singleWireAreaCounts[key] = (dto.RemoveExisting ? 0 : CountSingleWireAreas(dto.Number1, dto.Number2).Result) + 1;
+        var removed = ReplaceArea(ProtectionAreaKind.SingleWire, [dto.Number1, dto.Number2], dto.HxM, dto.Reliability, dto.Method,
+            dto.RemoveExisting);
 
         var built = string.Format(CultureInfo.InvariantCulture,
             "Protection area of the wire #{0} – #{1} built at hx = {2:0.##} m (Pз = {3}, {4}) — in memory, no drawing.",
@@ -193,15 +227,14 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
             return OperationResult<string>.Fail(areas.Message);
 
         var lines = new List<string>();
+        var paired = areas.Result.Pairs.SelectMany(p => new[] { numbers[p.Index1], numbers[p.Index2] }).Distinct().OrderBy(n => n).ToList();
 
-        if (dto.RemoveExisting)
-        {
-            var removed = _combinedAreas.RemoveAll(a => a.SetEquals(numbers));
+        var removed = dto.RemoveExisting ? _areas.RemoveAll(a => IsSameArea(a, ProtectionAreaKind.Combined, numbers)) : 0;
+        AddArea(ProtectionAreaKind.Combined, paired, dto.HxM, dto.Reliability, dto.Method);
 
-            if (removed > 0)
-                lines.Add(string.Format(CultureInfo.InvariantCulture,
-                    "Removed {0} previous combined protection area(s) of these lightning protectors.", removed));
-        }
+        if (removed > 0)
+            lines.Add(string.Format(CultureInfo.InvariantCulture,
+                "Removed {0} previous combined protection area(s) of these lightning protectors.", removed));
 
         foreach (var skipped in areas.Result.SkippedPairs)
             lines.Add(string.Format(CultureInfo.InvariantCulture, "Left out pair #{0} – #{1}: {2}",
@@ -211,9 +244,6 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
             lines.Add(string.Format(CultureInfo.InvariantCulture,
                 "Lightning protector(s) {0} work as a double rod with none of the listed protectors and are left out of the combined area.",
                 FormatNumbers(areas.Result.UnpairedIndices.Select(i => numbers[i]))));
-
-        var paired = areas.Result.Pairs.SelectMany(p => new[] { numbers[p.Index1], numbers[p.Index2] }).Distinct().OrderBy(n => n).ToList();
-        _combinedAreas.Add([.. paired]);
 
         lines.Add(string.Format(CultureInfo.InvariantCulture,
             "Combined protection area of lightning protectors {0} built at hx = {1:0.##} m from {2} double rod(s) (Pз = {3}, {4}) — in memory, no drawing.",
@@ -242,7 +272,29 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
 
     private static string FormatNumbers(IEnumerable<int> numbers) => string.Join(", ", numbers.Select(n => "#" + n));
 
-    private static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
+    private int ReplaceArea(ProtectionAreaKind kind, IReadOnlyList<int> numbers, double hxM, LightningProtectionReliability reliability,
+        CalculationMethod method, bool removeExisting)
+    {
+        var removed = removeExisting ? _areas.RemoveAll(a => IsSameArea(a, kind, numbers)) : 0;
+
+        AddArea(kind, numbers, hxM, reliability, method);
+
+        return removed;
+    }
+
+    private void AddArea(ProtectionAreaKind kind, IReadOnlyList<int> numbers, double hxM, LightningProtectionReliability reliability,
+        CalculationMethod method = CalculationMethod.SN_4_04_03)
+    {
+        _areas.Add(new AreaRecord(Guid.NewGuid().ToString("N"), _nextHandle.ToString("X", CultureInfo.InvariantCulture), kind, method,
+            reliability, hxM, [.. numbers]));
+        _nextHandle += 0x1A;
+    }
+
+    private static bool IsSameArea(AreaRecord area, ProtectionAreaKind kind, IReadOnlyList<int> numbers) =>
+        area.Kind == kind && area.Numbers.ToHashSet().SetEquals(numbers);
+
+    private sealed record AreaRecord(string Id, string Handle, ProtectionAreaKind Kind, CalculationMethod Method,
+        LightningProtectionReliability Reliability, double HxM, List<int> Numbers);
 
     private static string FormatReliability(LightningProtectionReliability reliability) =>
         ReliabilityHelper.ToValue(reliability).ToString("0.000", CultureInfo.InvariantCulture);

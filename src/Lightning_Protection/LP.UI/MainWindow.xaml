@@ -23,6 +23,9 @@
             <DataTemplate DataType="{x:Type protectors:LightningProtectorsPageViewModel}">
                 <views:LightningProtectorsPage />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type areas:ProtectionAreasPageViewModel}">
+                <views:ProtectionAreasPage />
+            </DataTemplate>
             <DataTemplate DataType="{x:Type areas:CalculationMethodPageViewModel}">
                 <views:CalculationMethodPage />
             </DataTemplate>
@@ -52,8 +55,11 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:PageViewModel}">
                         <DockPanel>
-                            <Path DockPanel.Dock="Left" Data="{Binding IconData}" Style="{StaticResource IconPath}"
-                                  StrokeThickness="1.5" Margin="0,1,8,0" VerticalAlignment="Top" />
+                            <Grid DockPanel.Dock="Left" Margin="0,1,8,0" VerticalAlignment="Top">
+                                <Path Data="{Binding IconData}" Style="{StaticResource IconPath}" StrokeThickness="1.5" />
+                                <Path Data="{Binding IconDashedData}" Style="{StaticResource IconPath}" StrokeThickness="1.5"
+                                      StrokeDashArray="1.4 1" />
+                            </Grid>
                             <StackPanel>
                                 <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextBrush}" />

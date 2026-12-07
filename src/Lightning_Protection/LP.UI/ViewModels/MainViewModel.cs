@@ -22,6 +22,7 @@ public class MainViewModel : ObservableObject
         Pages =
         [
             new LightningProtectorsPageViewModel(repository, dialogService),
+            new ProtectionAreasPageViewModel(areaRepository, dialogService),
             .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, repository, areaRepository, dialogService)),
         ];
         _selectedPage = Pages[0];

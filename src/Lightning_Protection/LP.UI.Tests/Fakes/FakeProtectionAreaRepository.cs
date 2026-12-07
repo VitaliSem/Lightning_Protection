@@ -1,3 +1,4 @@
+using LP.Core.Enums;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.ProtectionAreas;
@@ -136,6 +137,42 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
 
         return OperationResult<string>.Ok("Combined protection area built.");
     }
+
+    public List<ProtectionAreaListEntry> Areas { get; } = [];
+
+    public OperationResult<IReadOnlyList<ProtectionAreaListEntry>>? GetAllResult { get; set; }
+
+    public OperationResult<int>? DeleteResult { get; set; }
+
+    public List<List<string>> Deleted { get; } = [];
+
+    public OperationResult<IReadOnlyList<ProtectionAreaListEntry>> GetAll() =>
+        GetAllResult ?? OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Ok(Areas.ToList());
+
+    public OperationResult<int> Delete(IReadOnlyList<string> areaIds)
+    {
+        Deleted.Add(areaIds.ToList());
+
+        return DeleteResult ?? OperationResult<int>.Ok(Areas.RemoveAll(a => areaIds.Contains(a.Id)));
+    }
+
+    public void SetAreas(params ProtectionAreaListEntry[] areas)
+    {
+        Areas.Clear();
+        Areas.AddRange(areas);
+    }
+
+    public static ProtectionAreaListEntry Area(string id, ProtectionAreaKind kind = ProtectionAreaKind.SingleRod, params int[] numbers) =>
+        new()
+        {
+            Id = id,
+            Handle = id.ToUpperInvariant(),
+            Method = CalculationMethod.SN_4_04_03,
+            Kind = kind,
+            Reliability = LightningProtectionReliability.P0_990,
+            HxM = 5,
+            Protectors = (numbers.Length == 0 ? [1] : numbers).Select(n => new ProtectionAreaProtectorEntry(n, "MP-" + n)).ToList(),
+        };
 
     public static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
 }

@@ -1,5 +1,6 @@
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
+using LP.UI.ViewModels.ProtectionAreas;
 
 namespace LP.UI.Tests.Fakes;
 
@@ -23,6 +24,16 @@ internal class FakeDialogService : IDialogService
     {
         DeleteConfirmations.Add(viewModel);
         return OnConfirmDelete(viewModel);
+    }
+
+    public Func<DeleteAreasConfirmationViewModel, bool> OnConfirmDeleteAreas { get; set; } = _ => false;
+
+    public List<DeleteAreasConfirmationViewModel> AreaDeleteConfirmations { get; } = [];
+
+    public bool ConfirmDeleteAreas(DeleteAreasConfirmationViewModel viewModel)
+    {
+        AreaDeleteConfirmations.Add(viewModel);
+        return OnConfirmDeleteAreas(viewModel);
     }
 
     public int PickOnDrawingCount { get; private set; }

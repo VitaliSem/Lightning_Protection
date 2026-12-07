@@ -2,8 +2,9 @@ namespace LP.Core.Enums
 {
     public enum LightningProtectionReliability
     {
-        P0_900 = 0,
-        P0_990 = 1,
-        P0_999 = 2
+        NotSpecified = 0,
+        P0_900 = 1,
+        P0_990 = 2,
+        P0_999 = 3
     }
 }

@@ -9,6 +9,8 @@ using LP.Core.Models.ProtectionAreas;
 using LP.Plugin.Acad;
 using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
+using LP.Plugin.Drawing.LightningProtectors.Helpers;
+using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 using LP.Plugin.Models.ProtectionAreas;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using AcException = Autodesk.AutoCAD.Runtime.Exception;
@@ -128,6 +130,93 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
         {
             return OperationResult<double>.Fail("Error while reading lightning protectors: " + ex.Message, ex);
         }
+    }
+
+    public OperationResult<IReadOnlyList<ProtectionAreaListEntry>> GetAll()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Ok([]);
+
+        try
+        {
+            var (areas, protectorNames) = DocumentHelper.ReadDrawing(doc, tr =>
+                (ProtectionAreaFinder.FindAll(tr, doc.Database), LightningProtectorFinder.GetNames(tr, doc.Database)));
+
+            var entries = areas
+                .GroupBy(a => a.AreaId)
+                .Select(g => ToListEntry(g.ToList(), protectorNames))
+                .OrderBy(e => e.Kind)
+                .ThenBy(e => e.Handle.Length)
+                .ThenBy(e => e.Handle, StringComparer.Ordinal)
+                .ToList();
+
+            return OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Ok(entries);
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Fail(
+                $"AutoCAD error while reading protection areas: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<IReadOnlyList<ProtectionAreaListEntry>>.Fail("Error while reading protection areas: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<int> Delete(IReadOnlyList<string> areaIds)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<int>.Fail(NoDrawingMessage);
+
+        try
+        {
+            var ids = new HashSet<string>(areaIds);
+
+            return DocumentHelper.ChangeDrawing(doc, tr =>
+            {
+                var areas = ProtectionAreaFinder.FindAll(tr, doc.Database)
+                    .Where(a => ids.Contains(a.AreaId))
+                    .ToList();
+
+                if (areas.Count == 0)
+                    return OperationResult<int>.Fail("The selected protection areas are no longer in the drawing.");
+
+                ProtectionAreaBuildHelper.Erase(tr, areas.Select(a => a.Id));
+
+                return OperationResult<int>.Ok(areas.Select(a => a.AreaId).Distinct().Count());
+            });
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<int>.Fail(
+                $"AutoCAD error while deleting protection areas: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<int>.Fail("Error while deleting protection areas: " + ex.Message, ex);
+        }
+    }
+
+    private static ProtectionAreaListEntry ToListEntry(List<ProtectionAreaEntryDto> entities, Dictionary<string, string> protectorNames)
+    {
+        var first = entities.FirstOrDefault(e => e.IsLabel) ?? entities[0];
+
+        return new ProtectionAreaListEntry
+        {
+            Id = first.AreaId,
+            Handle = first.Handle,
+            Method = first.Method,
+            Kind = first.Kind,
+            Reliability = first.Reliability,
+            HxM = first.HxM,
+            Protectors = first.Protectors
+                .Select(p => new ProtectionAreaProtectorEntry(p.Number, protectorNames.TryGetValue(p.Handle, out var name) ? name : null))
+                .ToList(),
+        };
     }
 
     private static OperationResult<int> CountAreas(Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting)
