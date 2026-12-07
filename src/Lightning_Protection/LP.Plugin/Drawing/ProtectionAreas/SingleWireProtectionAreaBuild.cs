@@ -13,9 +13,50 @@ using LP.Plugin.Models.ProtectionAreas;
 
 namespace LP.Plugin.Drawing.ProtectionAreas;
 
-/// <summary>Builds the protection area of a single-wire lightning protector spanned between two protectors (suspension points).</summary>
+/// <summary>
+/// Builds the protection area of a single-wire lightning protector spanned between two protectors (suspension points);
+/// shared by the command and the UI window.
+/// </summary>
 public static class SingleWireProtectionAreaBuild
 {
+    /// <summary>Returns the single-wire protection areas of the wire between the protectors with the given numbers, without their labels.</summary>
+    public static OperationResult<List<ProtectionAreaReferenceDto>> FindExisting(Transaction tr, Database db, int number1, int number2)
+    {
+        var found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
+
+        if (!found1.IsSuccess)
+            return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found1.Message);
+
+        var found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
+
+        if (!found2.IsSuccess)
+            return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found2.Message);
+
+        return OperationResult<List<ProtectionAreaReferenceDto>>.Ok(ProtectionAreaFinder
+            .FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.SingleWire)
+            .Where(a => !a.IsLabel).ToList());
+    }
+
+    /// <summary>Returns the horizontal distance in metres between the protectors with the given numbers.</summary>
+    public static OperationResult<double> GetSpanLength(Transaction tr, Database db, int number1, int number2)
+    {
+        var found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
+
+        if (!found1.IsSuccess)
+            return OperationResult<double>.Fail(found1.Message);
+
+        var found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
+
+        if (!found2.IsSuccess)
+            return OperationResult<double>.Fail(found2.Message);
+
+        var unitsPerMeter = UnitsHelper.GetUnitsPerMeter(db, out _);
+
+        return OperationResult<double>.Ok(GeometryService.Get2DDistance(
+            UnitsHelper.ToMeters(found1.Result.Position, unitsPerMeter),
+            UnitsHelper.ToMeters(found2.Result.Position, unitsPerMeter)));
+    }
+
     /// <summary>
     /// Calculates the protection area of the wire between the protectors with the given numbers by the chosen method and draws
     /// its outline with a label in model space on the protection area layer. The caller commits the transaction on success.

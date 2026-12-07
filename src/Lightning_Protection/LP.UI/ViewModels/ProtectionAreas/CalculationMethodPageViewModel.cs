@@ -16,6 +16,7 @@ public class CalculationMethodPageViewModel : PageViewModel
         Method = method ?? throw new ArgumentNullException(nameof(method));
         SingleRod = new SingleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         DoubleRod = new DoubleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
+        SingleWire = new SingleWireAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         _selectedModel = SingleRod;
     }
 
@@ -33,6 +34,8 @@ public class CalculationMethodPageViewModel : PageViewModel
 
     public DoubleRodAreaViewModel DoubleRod { get; }
 
+    public SingleWireAreaViewModel SingleWire { get; }
+
     public ProtectionAreaModelViewModel SelectedModel
     {
         get => _selectedModel;
@@ -43,6 +46,7 @@ public class CalculationMethodPageViewModel : PageViewModel
 
             OnPropertyChanged(nameof(IsSingleRodSelected));
             OnPropertyChanged(nameof(IsDoubleRodSelected));
+            OnPropertyChanged(nameof(IsSingleWireSelected));
             value.Refresh();
         }
     }
@@ -64,6 +68,16 @@ public class CalculationMethodPageViewModel : PageViewModel
         {
             if (value)
                 SelectedModel = DoubleRod;
+        }
+    }
+
+    public bool IsSingleWireSelected
+    {
+        get => SelectedModel == SingleWire;
+        set
+        {
+            if (value)
+                SelectedModel = SingleWire;
         }
     }
 

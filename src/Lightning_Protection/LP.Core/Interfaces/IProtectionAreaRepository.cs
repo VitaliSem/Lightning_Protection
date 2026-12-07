@@ -17,5 +17,14 @@ namespace LP.Core.Interfaces
 
         /// <summary>Builds the double-rod protection area of two lightning protectors; returns the text describing the outcome.</summary>
         OperationResult<string> BuildDoubleRod(DoubleRodProtectionAreaBuildDto dto);
+
+        /// <summary>Returns how many single-wire protection areas the wire between the two lightning protectors with the given numbers has.</summary>
+        OperationResult<int> CountSingleWireAreas(int number1, int number2);
+
+        /// <summary>Builds the single-wire protection area of the wire between two lightning protectors; returns the text describing the outcome.</summary>
+        OperationResult<string> BuildSingleWire(SingleWireProtectionAreaBuildDto dto);
+
+        /// <summary>Returns the horizontal distance in metres between the two lightning protectors with the given numbers.</summary>
+        OperationResult<double> GetSpanLength(int number1, int number2);
     }
 }

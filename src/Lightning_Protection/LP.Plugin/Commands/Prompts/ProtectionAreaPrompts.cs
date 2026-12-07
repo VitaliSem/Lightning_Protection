@@ -3,6 +3,7 @@ using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Models.Calculation;
 using LP.Core.Services;
+using LP.Plugin.Constants;
 using LP.Plugin.Models;
 using LP.Plugin.Models.ProtectionAreas;
 
@@ -10,46 +11,6 @@ namespace LP.Plugin.Commands.Prompts;
 
 public static class ProtectionAreaPrompts
 {
-    public const string Number = "\nLightning protector number: ";
-
-    public const string Built = "\nProtection area of lightning protector #{0} at hx = {1:0.##} m: rx = {2:0.##} m (Pз = {3:0.000}, {4}).";
-
-    public const string Removed = "\nRemoved {0} previous protection area(s) of lightning protector #{1}.";
-
-    public const string BuiltInWindow = "Protection area of lightning protector #{0} built at hx = {1:0.##} m (Pз = {2:0.000}, {3}).";
-
-    public const string FirstSuspensionPoint = "\nFirst suspension point (lightning protector) number: ";
-
-    public const string SecondSuspensionPoint = "\nSecond suspension point (lightning protector) number: ";
-
-    public const string SameSuspensionPoints = "\nThe wire needs two different suspension points; #{0} was given twice.";
-
-    public const string BuiltWire = "\nProtection area of the wire #{0} – #{1} at hx = {2:0.##} m: rx1 = {3:0.##} m, rx2 = {4:0.##} m (Pз = {5:0.000}, {6}).";
-
-    public const string RemovedWire = "\nRemoved {0} previous protection area(s) of the wire #{1} – #{2}.";
-
-    public const string FirstRod = "\nFirst rod (lightning protector) number: ";
-
-    public const string SecondRod = "\nSecond rod (lightning protector) number: ";
-
-    public const string SameRods = "\nThe double rod needs two different lightning protectors; #{0} was given twice.";
-
-    public const string BuiltDoubleRod = "\nProtection area of the double rod #{0} – #{1} at hx = {2:0.##} m: rx1 = {3:0.##} m, rx2 = {4:0.##} m (Pз = {5:0.000}, {6}).";
-
-    public const string RemovedDoubleRod = "\nRemoved {0} previous protection area(s) of the double rod #{1} – #{2}.";
-
-    public const string BuiltDoubleRodInWindow = "Protection area of the double rod #{0} – #{1} built at hx = {2:0.##} m (Pз = {3:0.000}, {4}).";
-
-    public const string BuiltCombined = "\nCombined protection area of lightning protectors {0} at hx = {1:0.##} m: {2} double rod(s), {3} boundary outline(s) (Pз = {4:0.000}, {5}).";
-
-    public const string RemovedCombined = "\nRemoved {0} previous combined protection area(s) of these lightning protectors.";
-
-    public const string Unpaired = "\nLightning protector(s) {0} work as a double rod with none of the listed protectors and are left out of the combined area.";
-
-    public const string BeyondLmax = "\n{0} pair(s) of the listed protectors are farther apart than Lmax and do not work as a double rod.";
-
-    public const string SkippedPair = "\nLeft out pair {0}";
-
     public static readonly TextPromptDto Numbers = new()
     {
         Message = "\nLightning protector numbers (e.g. 1,2,5-8): ",
@@ -128,30 +89,29 @@ public static class ProtectionAreaPrompts
     }
 
     public static string FormatBuilt(int number, double hx, double rx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
-        string.Format(CultureInfo.InvariantCulture, Built, number, hx, rx, ReliabilityHelper.ToValue(reliability), method.Name);
+        string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.Built, number, hx, rx, ReliabilityHelper.ToValue(reliability),
+            method.Name);
 
     public static string FormatBuiltInWindow(int number, double hx, LightningProtectionReliability reliability, CalculationMethodOption method) =>
-        string.Format(CultureInfo.InvariantCulture, BuiltInWindow, number, hx, ReliabilityHelper.ToValue(reliability), method.Name);
+        string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BuiltInWindow, number, hx, ReliabilityHelper.ToValue(reliability),
+            method.Name);
 
-    public static string FormatBuiltWire(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
-        FormatBuiltSpan(BuiltWire, dto, result, method);
+    public static string FormatBuiltSpan(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BuiltSpan, GetSpanSubject(dto.Kind), dto.Number1, dto.Number2,
+            dto.HxM, result.Rx1M, result.Rx2M, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 
-    public static string FormatBuiltDoubleRod(ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
-        FormatBuiltSpan(BuiltDoubleRod, dto, result, method);
-
-    public static string FormatBuiltDoubleRodInWindow(int number1, int number2, double hx, LightningProtectionReliability reliability,
-        CalculationMethodOption method) =>
-        string.Format(CultureInfo.InvariantCulture, BuiltDoubleRodInWindow, number1, number2, hx, ReliabilityHelper.ToValue(reliability), method.Name);
+    public static string FormatBuiltSpanInWindow(ProtectionAreaSpanDto dto, CalculationMethodOption method) =>
+        string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BuiltSpanInWindow, GetSpanSubject(dto.Kind), dto.Number1,
+            dto.Number2, dto.HxM, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 
     public static string FormatBuiltCombined(CombinedProtectionAreaDto dto, CombinedProtectionAreaResultDto result, CalculationMethodOption method) =>
-        string.Format(CultureInfo.InvariantCulture, BuiltCombined, FormatNumbers(result.PairedNumbers), dto.HxM, result.PairCount,
-            result.OutlineCount, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
+        string.Format(CultureInfo.InvariantCulture, PromptConstants.ProtectionAreas.BuiltCombined, FormatNumbers(result.PairedNumbers), dto.HxM,
+            result.PairCount, result.OutlineCount, ReliabilityHelper.ToValue(dto.Reliability), method.Name);
 
     public static string FormatNumbers(IEnumerable<int> numbers) => string.Join(", ", numbers.Select(n => "#" + n));
 
-    private static string FormatBuiltSpan(string format, ProtectionAreaSpanDto dto, (double Rx1M, double Rx2M) result, CalculationMethodOption method) =>
-        string.Format(CultureInfo.InvariantCulture, format, dto.Number1, dto.Number2, dto.HxM, result.Rx1M, result.Rx2M,
-            ReliabilityHelper.ToValue(dto.Reliability), method.Name);
+    private static string GetSpanSubject(ProtectionAreaKind kind) =>
+        kind == ProtectionAreaKind.SingleWire ? PromptConstants.ProtectionAreas.WireSubject : PromptConstants.ProtectionAreas.DoubleRodSubject;
 
     private static string ToMethodKeyword(CalculationMethod method) => method.ToString();
 

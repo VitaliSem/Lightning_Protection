@@ -7,6 +7,7 @@ using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Models.LightningProtectors.DoubleRod;
 using LP.Core.Models.LightningProtectors.SingleRod;
+using LP.Core.Models.LightningProtectors.SingleWire;
 using LP.Core.Models.ProtectionAreas;
 using LP.Core.Services;
 
@@ -21,12 +22,29 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
     private readonly ILightningProtectorRepository _protectors = protectors ?? throw new ArgumentNullException(nameof(protectors));
     private readonly Dictionary<int, int> _singleRodAreaCounts = new();
     private readonly Dictionary<(int, int), int> _doubleRodAreaCounts = new();
+    private readonly Dictionary<(int, int), int> _singleWireAreaCounts = new();
 
     public OperationResult<int> CountSingleRodAreas(int number) =>
         OperationResult<int>.Ok(_singleRodAreaCounts.TryGetValue(number, out var count) ? count : 0);
 
     public OperationResult<int> CountDoubleRodAreas(int number1, int number2) =>
         OperationResult<int>.Ok(_doubleRodAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+
+    public OperationResult<int> CountSingleWireAreas(int number1, int number2) =>
+        OperationResult<int>.Ok(_singleWireAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+
+    public OperationResult<double> GetSpanLength(int number1, int number2)
+    {
+        var entries = _protectors.GetAll().Result ?? [];
+        var entry1 = entries.FirstOrDefault(e => e.Data.Number == number1);
+        var entry2 = entries.FirstOrDefault(e => e.Data.Number == number2);
+
+        if (entry1 is null || entry2 is null)
+            return OperationResult<double>.Fail(string.Format(CultureInfo.InvariantCulture,
+                "Lightning protector #{0} not found.", entry1 is null ? number1 : number2));
+
+        return OperationResult<double>.Ok(GeometryService.Get2DDistance(entry1.Position, entry2.Position));
+    }
 
     public OperationResult<string> BuildSingleRod(SingleRodProtectionAreaBuildDto dto)
     {
@@ -94,6 +112,49 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
 
         return OperationResult<string>.Ok(removed > 0
             ? string.Format(CultureInfo.InvariantCulture, "Removed {0} previous protection area(s) of the double rod #{1} – #{2}.\n",
+                removed, dto.Number1, dto.Number2) + built
+            : built);
+    }
+
+    public OperationResult<string> BuildSingleWire(SingleWireProtectionAreaBuildDto dto)
+    {
+        if (dto.Number1 == dto.Number2)
+            return OperationResult<string>.Fail(string.Format(CultureInfo.InvariantCulture,
+                "The wire needs two different suspension points; #{0} was given twice.", dto.Number1));
+
+        var found1 = FindToBuildArea(dto.Number1);
+
+        if (!found1.IsSuccess)
+            return OperationResult<string>.Fail(found1.Message);
+
+        var found2 = FindToBuildArea(dto.Number2);
+
+        if (!found2.IsSuccess)
+            return OperationResult<string>.Fail(found2.Message);
+
+        var service = LightningProtectionServiceFactory.Create(dto.Method);
+
+        if (!service.IsSuccess)
+            return OperationResult<string>.Fail(service.Message);
+
+        var wire = new SingleWireLightningProtector(
+            found1.Result.Position, LightningProtectorBlockService.GetProtectorHeight(found1.Result.Data),
+            found2.Result.Position, LightningProtectorBlockService.GetProtectorHeight(found2.Result.Data));
+        var area = service.Result.GetSingleWireProtectionArea(wire, dto.Reliability, dto.HxM);
+
+        if (!area.IsSuccess)
+            return OperationResult<string>.Fail(area.Message);
+
+        var key = PairKey(dto.Number1, dto.Number2);
+        var removed = dto.RemoveExisting && _singleWireAreaCounts.TryGetValue(key, out var count) ? count : 0;
+        _singleWireAreaCounts[key] = (dto.RemoveExisting ? 0 : CountSingleWireAreas(dto.Number1, dto.Number2).Result) + 1;
+
+        var built = string.Format(CultureInfo.InvariantCulture,
+            "Protection area of the wire #{0} – #{1} built at hx = {2:0.##} m (Pз = {3}, {4}) — in memory, no drawing.",
+            dto.Number1, dto.Number2, dto.HxM, FormatReliability(dto.Reliability), GetMethodName(dto.Method));
+
+        return OperationResult<string>.Ok(removed > 0
+            ? string.Format(CultureInfo.InvariantCulture, "Removed {0} previous protection area(s) of the wire #{1} – #{2}.\n",
                 removed, dto.Number1, dto.Number2) + built
             : built);
     }

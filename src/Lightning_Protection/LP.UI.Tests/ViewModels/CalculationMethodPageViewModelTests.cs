@@ -55,6 +55,23 @@ public class CalculationMethodPageViewModelTests
     }
 
     [Fact]
+    public void SelectingSingleWire_MakesItTheSelectedModelAndRefreshesIt()
+    {
+        var page = Create();
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2));
+        var changed = new List<string?>();
+        page.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        page.IsSingleWireSelected = true;
+
+        Assert.Same(page.SingleWire, page.SelectedModel);
+        Assert.False(page.IsSingleRodSelected);
+        Assert.False(page.IsDoubleRodSelected);
+        Assert.Contains(nameof(page.IsSingleWireSelected), changed);
+        Assert.Equal([null, 1, 2], page.SingleWire.Protectors.Select(o => o.Number));
+    }
+
+    [Fact]
     public void UncheckingAModel_KeepsItSelected()
     {
         var page = Create();

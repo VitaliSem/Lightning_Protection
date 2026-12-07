@@ -16,6 +16,9 @@
     <Geometry x:Key="ModelSingleRodCone">M3,20 L13,5 L23,20</Geometry>
     <Geometry x:Key="ModelDoubleRodMasts">M7,3 V20 M19,3 V20</Geometry>
     <Geometry x:Key="ModelDoubleRodCone">M1,20 L7,6 L13,12 L19,6 L25,20</Geometry>
+    <Geometry x:Key="ModelSingleWireMasts">M4,4 V20 M22,4 V20</Geometry>
+    <Geometry x:Key="ModelSingleWireWire">M4,4 Q13,10 22,4</Geometry>
+    <Geometry x:Key="ModelSingleWireCone">M1,20 L4,9 Q13,15 22,9 L25,20</Geometry>
 
     <DrawingImage x:Key="AppIcon">
         <DrawingImage.Drawing>

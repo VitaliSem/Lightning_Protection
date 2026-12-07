@@ -14,6 +14,7 @@
                 <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
                 <ResourceDictionary Source="/LP.UI;component/Views/Templates/SingleRodAreaTemplate.xaml" />
                 <ResourceDictionary Source="/LP.UI;component/Views/Templates/DoubleRodAreaTemplate.xaml" />
+                <ResourceDictionary Source="/LP.UI;component/Views/Templates/SingleWireAreaTemplate.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         </ResourceDictionary>
@@ -76,6 +77,21 @@
                                                   Stroke="#3366AA" />
                                         </Grid>
                                         <TextBlock Text="Double rod" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource SegmentOption}" Margin="0,0,6,0" GroupName="CalculationModel"
+                                             IsChecked="{Binding IsSingleWireSelected}"
+                                             AutomationProperties.Name="Single wire" ToolTip="Protection area of a wire spanned between two lightning protectors">
+                                    <StackPanel>
+                                        <Grid Width="26" Height="22" HorizontalAlignment="Center" Margin="0,0,0,3">
+                                            <Path Data="{StaticResource ModelSingleWireMasts}" StrokeThickness="2"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                            <Path Data="{StaticResource ModelSingleWireWire}" StrokeThickness="1"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                            <Path Data="{StaticResource ModelSingleWireCone}" StrokeThickness="1" StrokeDashArray="2 2"
+                                                  Stroke="#3366AA" />
+                                        </Grid>
+                                        <TextBlock Text="Single wire" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                             </UniformGrid>

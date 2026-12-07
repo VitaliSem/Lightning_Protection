@@ -67,5 +67,43 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
         return OperationResult<string>.Ok($"Protection area of the double rod #{dto.Number1} – #{dto.Number2} built.");
     }
 
+    public Dictionary<(int, int), int> SingleWireAreaCounts { get; } = new();
+
+    public OperationResult<int>? CountSingleWireResult { get; set; }
+
+    public List<(int Number1, int Number2)> CountedSingleWire { get; } = [];
+
+    public OperationResult<string>? BuildSingleWireResult { get; set; }
+
+    public List<SingleWireProtectionAreaBuildDto> BuiltSingleWire { get; } = [];
+
+    public Dictionary<(int, int), double> SpanLengths { get; } = new();
+
+    public OperationResult<double>? SpanLengthResult { get; set; }
+
+    public OperationResult<int> CountSingleWireAreas(int number1, int number2)
+    {
+        CountedSingleWire.Add((number1, number2));
+
+        return CountSingleWireResult ??
+               OperationResult<int>.Ok(SingleWireAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+    }
+
+    public OperationResult<string> BuildSingleWire(SingleWireProtectionAreaBuildDto dto)
+    {
+        BuiltSingleWire.Add(dto);
+
+        if (BuildSingleWireResult is not null)
+            return BuildSingleWireResult;
+
+        var key = PairKey(dto.Number1, dto.Number2);
+        SingleWireAreaCounts[key] = (dto.RemoveExisting || !SingleWireAreaCounts.TryGetValue(key, out var count) ? 0 : count) + 1;
+
+        return OperationResult<string>.Ok($"Protection area of the wire #{dto.Number1} – #{dto.Number2} built.");
+    }
+
+    public OperationResult<double> GetSpanLength(int number1, int number2) =>
+        SpanLengthResult ?? OperationResult<double>.Ok(SpanLengths.TryGetValue(PairKey(number1, number2), out var length) ? length : 0);
+
     public static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
 }

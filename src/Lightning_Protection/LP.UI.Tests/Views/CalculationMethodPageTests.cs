@@ -101,6 +101,23 @@ public class CalculationMethodPageTests
             Assert.Equal(["None", Protector2], Texts(selectors));
         });
 
+    [Fact]
+    public void SingleWire_Refresh_KeepsShowingTheSuspensionPointsAndTheSpanLength()
+    {
+        _areas.SpanLengths[(1, 2)] = 276.5;
+
+        WithPage(page => page.IsSingleWireSelected = true, (page, selectors) =>
+        {
+            selectors[0].SelectedItem = page.SingleWire.Protectors.Single(o => o.Number == 1);
+            selectors[1].SelectedItem = page.SingleWire.Protectors.Single(o => o.Number == 2);
+            page.Refresh();
+
+            Assert.Equal([Protector1, Protector2], Texts(selectors));
+            Assert.Equal("276.5", FindAll<TextBox>(Window.GetWindow(selectors[0])!)
+                .Single(t => System.Windows.Automation.AutomationProperties.GetName(t) == "Span length").Text);
+        });
+    }
+
     /// <summary>
     /// Shows the page on an STA thread with the double rod selected and protectors 1 and 2 chosen through the selectors,
     /// then runs the test body.
@@ -115,8 +132,11 @@ public class CalculationMethodPageTests
             test(page, selectors);
         });
 
-    /// <summary>Shows the page on an STA thread with the given model selected, then runs the test body with its protector selectors.</summary>
-    private void WithPage(bool isDoubleRod, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test)
+    private void WithPage(bool isDoubleRod, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test) =>
+        WithPage(page => page.IsDoubleRodSelected = isDoubleRod, test);
+
+    /// <summary>Shows the page on an STA thread, selects a model, then runs the test body with its protector selectors.</summary>
+    private void WithPage(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test)
     {
         Exception? error = null;
 
@@ -130,7 +150,7 @@ public class CalculationMethodPageTests
                 window.Content = new CalculationMethodPage { DataContext = page };
                 window.Show();
 
-                page.IsDoubleRodSelected = isDoubleRod;
+                selectModel(page);
                 Pump();
 
                 test(page, FindAll<ComboBox>(window));
