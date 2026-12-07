@@ -1,0 +1,90 @@
+src/Lightning_Protection/LP.UI/Themes/Controls/Containers.xaml
+  s_2bd5f7fac8c310::t_4974be9164ce93 27-33
+src/Lightning_Protection/LP.UI/Themes/Icons.xaml
+  s_e1014bc00258a9::t_2e7a4bedb0936e 13-14,24-25
+src/Lightning_Protection/LP.UI/Themes/Colors.xaml
+  s_2bd5f7fac8c310::t_9131dea6e41474 19-20
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_2bd5f7fac8c310::t_09c4dff2d86f21 72-73
+CLAUDE.md
+  s_2bd5f7fac8c310::t_df60669d6cf2c0 97
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_2bd5f7fac8c310::t_2c577e978819d5 89-91
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_2bd5f7fac8c310::t_0064be598746b6 340,344,348-354,388-389
+src/Lightning_Protection/LP.UI.App/Services/InMemoryProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_84f4bf7b03cebd 18,26,37-39,166-224,243-244
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_2bd5f7fac8c310::t_27435cee533920 28,222,253-254,269-303
+  s_2bd5f7fac8c310::t_5f075564902559 9
+src/Lightning_Protection/LP.UI/Views/Templates/CombinedAreaTemplate.xaml
+  s_2bd5f7fac8c310::t_c7a2be922c2e47 1-63
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/CombinedProtectionAreaBuild.cs
+  s_2bd5f7fac8c310::t_9ff78b70076f8a 19-38
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeProtectionAreaRepository.cs
+  s_e1014bc00258a9::t_3daa3d320a6973 108-139
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_2bd5f7fac8c310::t_05f6d26c1e8b7d 30,35,39,94-95,121-128
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_2bd5f7fac8c310::t_0af2d2c0b465ba 74-89
+src/Lightning_Protection/LP.UI.Tests/Views/CalculationMethodPageTests.cs
+  s_2bd5f7fac8c310::t_15b094a1dbf036 121-151,170-174,191
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/AcadProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_668724e4fc0f77 35-37,39,65,86,94-110,159-177,179,204
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CalculationMethodPageViewModel.cs
+  s_e1014bc00258a9::t_eae6cb270a16d9 20,40-41,53,88-97
+src/Lightning_Protection/LP.Plugin/Acad/PromptHelper.cs
+  s_2bd5f7fac8c310::t_e71247ed433304 138-149
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_e1014bc00258a9::t_56b5816d7f94bd 133-142
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_2bd5f7fac8c310::t_4613ee0e432160 35-37
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedProtectorItemViewModel.cs
+  s_2bd5f7fac8c310::t_8fcbfbbc21b45d 1-72
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedAreaViewModel.cs
+  s_2bd5f7fac8c310::t_40259863648c04 1-138
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaModelViewModel.cs
+  s_2bd5f7fac8c310::t_8ee39b3019dc75 75,143,151-157
+src/Lightning_Protection/LP.Core/Models/ProtectionAreas/CombinedProtectionAreaBuildDto.cs
+  s_2bd5f7fac8c310::t_1ed00311064356 1-14
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_2bd5f7fac8c310::t_aed2089a7c6a4d 111-135
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_2bd5f7fac8c310::t_0d58644dd94d67 1-285
+src/Lightning_Protection/LP.UI/Views/CalculationMethodPage.xaml
+  s_2bd5f7fac8c310::t_e03c4174de846e 18,98-110
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/Helpers/LightningProtectorFinder.cs
+  s_2bd5f7fac8c310::t_d460203aeb62f4 82-97
+src/Lightning_Protection/LP.Core/Interfaces/IProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_864c22804412db 1,30-35
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_2bd5f7fac8c310::t_9b82e4dbc68aab 39,44,68,93,153,178,191,216,237,254,279
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_2bd5f7fac8c310::t_3026dd7f84d3e9 25,30,49,60,66-67
+src/Lightning_Protection/LP.Plugin/Constants/PromptConstants.cs
+  s_2bd5f7fac8c310::t_9251b6e8e4a912 5-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "063a8a4bcaf945f1e01701421a27a57ed8641665",
+  "prompts": {},
+  "sessions": {
+    "s_2bd5f7fac8c310": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33bf05a1-06b4-4abf-a5b2-69ce56c93ca7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_e1014bc00258a9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0589ce5e-ade3-4653-85a4-382e17983d26",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
