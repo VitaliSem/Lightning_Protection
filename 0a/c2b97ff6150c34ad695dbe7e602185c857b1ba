@@ -1,0 +1,75 @@
+src/Lightning_Protection/LP.Core/Interfaces/IProtectionAreaRepository.cs
+  s_cbdcc60c521c97::t_6496773f61d556 14-19
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_cbdcc60c521c97::t_939cee4172328a 41-42,142-145
+src/Lightning_Protection/LP.Plugin/Commands/ProtectionAreaCommands.cs
+  s_cbdcc60c521c97::t_f5c3950836a207 250,254,258,260,264
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/AcadProtectionAreaRepository.cs
+  s_cbdcc60c521c97::t_3f55744c0b829b 3-4,25-61,70,88,91-93,106,108,112,121,123,140-142
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/DoubleRodProtectionAreaBuild.cs
+  s_cbdcc60c521c97::t_0f667bb067d817 18,21-38
+src/Lightning_Protection/LP.UI.App/Services/InMemoryProtectionAreaRepository.cs
+  s_cbdcc60c521c97::t_3ea12738b42967 2,7-8,17,23,28-30,33,35-36,43,53,59-125
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeProtectionAreaRepository.cs
+  s_cbdcc60c521c97::t_b6a6a335ad9320 38-70
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_cbdcc60c521c97::t_ec9ea3b438bf7e 13,30,33-35,39,42-43,60,83,94-96,105-112
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_cbdcc60c521c97::t_e289e30fa18b19 3
+src/Lightning_Protection/LP.UI/Themes/Controls/Containers.xaml
+  s_cbdcc60c521c97::t_040e312bc14797 27-35
+src/Lightning_Protection/LP.UI/Themes/Icons.xaml
+  s_cbdcc60c521c97::t_5af757afeddd3e 17-18
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CalculationMethodPageViewModel.cs
+  s_cbdcc60c521c97::t_81aabb7f51bddd 9,11-22,32-58,60-68,70
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/DoubleRodAreaViewModel.cs
+  s_cbdcc60c521c97::t_cb10d680f246aa 1-141
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaModelViewModel.cs
+  s_7496b77ebf06d5::t_2f4fa7ee218ebc 1-281
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/SingleRodAreaViewModel.cs
+  s_cbdcc60c521c97::t_1f35ec52698ee1 15,21,23,33,37,45-46,49,51,53-54,57-60,68-76
+src/Lightning_Protection/LP.UI/Views/Dialogs/DeleteConfirmationDialog.xaml
+  s_cbdcc60c521c97::t_28e41aeec41156 1
+src/Lightning_Protection/LP.UI/Views/Dialogs/DeleteConfirmationDialog.xaml.cs
+  s_cbdcc60c521c97::t_8d0b085cbf2682 4
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorDialog.xaml
+  s_cbdcc60c521c97::t_e3debefddd6b85 1
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorDialog.xaml.cs
+  s_cbdcc60c521c97::t_3f6c4f5f70e60d 4
+CLAUDE.md
+  s_cbdcc60c521c97::t_c7faf8186b3f79 97
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_cbdcc60c521c97::t_d6a2e44786fa1a 73
+src/Lightning_Protection/LP.Core/Models/ProtectionAreas/DoubleRodProtectionAreaBuildDto.cs
+  s_cbdcc60c521c97::t_dde2001911e11a 1-14
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_cbdcc60c521c97::t_43942fb7046ed0 55,60,65-66
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_cbdcc60c521c97::t_6bc135939916ff 44-79
+src/Lightning_Protection/LP.UI.Tests/ViewModels/DoubleRodAreaViewModelTests.cs
+  s_cbdcc60c521c97::t_add918ff3b210e 1-400
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ac2b97ff6150c34ad695dbe7e602185c857b1ba",
+  "prompts": {},
+  "sessions": {
+    "s_7496b77ebf06d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ee6dfe7-13e7-43a0-8afa-ec631f15103b",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_cbdcc60c521c97": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e282317c-b273-4df7-bdf5-18b51f530942",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
