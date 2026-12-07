@@ -1,0 +1,43 @@
+src/Lightning_Protection/LP.UI/MainWindow.xaml
+  s_14bcfda72d408c::t_356f991b9953ec 15-16
+src/Lightning_Protection/LP.UI/Views/Dialogs/DeleteAreasConfirmationDialog.xaml
+  s_14bcfda72d408c::t_0c2cb26c36e02c 17-18
+src/Lightning_Protection/LP.UI/Views/Dialogs/DeleteConfirmationDialog.xaml
+  s_14bcfda72d408c::t_ad48e53b03bdc4 17-18
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorDialog.xaml
+  s_14bcfda72d408c::t_7f566f86943c42 17-18
+src/Lightning_Protection/LP.UI/Views/LightningProtectorsPage.xaml
+  s_14bcfda72d408c::t_abe0e1f9cf3b2d 81-199
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_14bcfda72d408c::t_cc36b7eebbec85 68-79
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_14bcfda72d408c::t_4a4d4904c2e1da 52,69-70
+src/Lightning_Protection/LP.UI.Tests/ViewModels/ProtectionAreasPageViewModelTests.cs
+  s_14bcfda72d408c::t_7a83fe1bfc653c 31
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_14bcfda72d408c::t_c4a8ab5e7085a5 19-20,55,97,133
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorsPageViewModel.cs
+  s_14bcfda72d408c::t_374f4b6170f60b 75,80-81
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedAreaViewModel.cs
+  s_14bcfda72d408c::t_7bd43af62d2978 34-35,87-88
+src/Lightning_Protection/LP.UI/Views/ProtectionAreasPage.xaml
+  s_14bcfda72d408c::t_9e317e33fab2ea 94
+src/Lightning_Protection/LP.UI/Views/Templates/CombinedAreaTemplate.xaml
+  s_14bcfda72d408c::t_6524eff1f5de96 9-10,34-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91acd39ee2a63c78ed000bd570f97b7f1ffaa981",
+  "prompts": {},
+  "sessions": {
+    "s_14bcfda72d408c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f65f370c-8a79-434a-a0c5-c489007be781",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
