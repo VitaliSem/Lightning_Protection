@@ -64,8 +64,8 @@ public static class ProtectionAreaPrompts
         var list = string.Join("; ", areas.Select(FormatArea));
 
         return CommonPrompts.YesNoPrompt(areas.Count == 1
-                ? $"\nA combined protection area already covers some of these lightning protectors ({list}). Remove it?"
-                : $"\n{areas.Count} combined protection areas already cover some of these lightning protectors ({list}). Remove them?",
+                ? $"\nThese lightning protectors already have a combined protection area ({list}). Remove it?"
+                : $"\nThese lightning protectors already have {areas.Count} combined protection areas ({list}). Remove them?",
             defaultValue: true);
     }
 
