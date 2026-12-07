@@ -6,6 +6,8 @@
         <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
     <!-- Combined rods: the protector inputs of the calculation method page, a check list of every protector -->
     <DataTemplate DataType="{x:Type vm:CombinedAreaViewModel}">
         <StackPanel>
@@ -29,33 +31,45 @@
             <!-- The list error is bound through Tag so it is drawn outside the scrolling list -->
             <Border Style="{StaticResource CheckList}" Margin="{StaticResource ValidatedFieldMargin}"
                     Tag="{Binding Items, Mode=OneWay}" Validation.ErrorTemplate="{StaticResource FieldErrorTemplate}">
-                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                    <ItemsControl ItemsSource="{Binding Items}" AutomationProperties.Name="Lightning protectors" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:CombinedProtectorItemViewModel}">
-                                <Border x:Name="Row" BorderBrush="{StaticResource RowSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,0"
-                                        ToolTip="{Binding UnavailableReason}" ToolTipService.ShowOnDisabled="True">
-                                    <CheckBox Style="{StaticResource Check}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
-                                              HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding NumberText}">
-                                        <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding HeightText}" Foreground="{StaticResource MutedBrush}"
-                                                       FontSize="11.5" Margin="8,0,0,0" />
-                                            <TextBlock TextTrimming="CharacterEllipsis">
-                                                <Run Text="{Binding NumberText, Mode=OneWay}" FontWeight="SemiBold" />
-                                                <Run Text="{Binding Text, Mode=OneWay}" />
-                                            </TextBlock>
-                                        </DockPanel>
-                                    </CheckBox>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsAvailable}" Value="False">
-                                        <Setter TargetName="Row" Property="Background" Value="{StaticResource RowDisabledBrush}" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                <Grid>
+                    <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Items}" AutomationProperties.Name="Lightning protectors" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CombinedProtectorItemViewModel}">
+                                    <Border x:Name="Row" BorderBrush="{StaticResource RowSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,0"
+                                            ToolTip="{Binding UnavailableReason}" ToolTipService.ShowOnDisabled="True">
+                                        <CheckBox Style="{StaticResource Check}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
+                                                  HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding NumberText}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding HeightText}" Foreground="{StaticResource MutedBrush}"
+                                                           FontSize="11.5" Margin="8,0,0,0" />
+                                                <TextBlock TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding NumberText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                    <Run Text="{Binding Text, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </CheckBox>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                                            <Setter TargetName="Row" Property="Background" Value="{StaticResource RowDisabledBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- No active protectors -->
+                    <StackPanel HorizontalAlignment="Center" Margin="10,16"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZone}" Width="28" Height="28" Stretch="Uniform"
+                              Stroke="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="There are no active lightning protectors on the drawing." HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        <TextBlock Text="Add or activate lightning protectors on the Lightning protectors page." Style="{StaticResource HintText}"
+                                   HorizontalAlignment="Center" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </StackPanel>
     </DataTemplate>

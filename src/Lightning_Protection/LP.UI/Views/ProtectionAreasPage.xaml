@@ -91,7 +91,7 @@
                                   AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
                                   HeadersVisibility="Column" GridLinesVisibility="None"
                                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" CanUserReorderColumns="False"
-                                  Background="White" BorderThickness="0,1,0,0" BorderBrush="{StaticResource BorderSoftBrush}" FontSize="12"
+                                  Background="White" BorderThickness="0" FontSize="12"
                                   ColumnHeaderStyle="{StaticResource GridHeader}"
                                   CellStyle="{StaticResource GridCell}"
                                   RowStyle="{StaticResource AreaRow}"

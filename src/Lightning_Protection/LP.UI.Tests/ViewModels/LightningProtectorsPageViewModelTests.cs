@@ -49,6 +49,7 @@ public class LightningProtectorsPageViewModelTests
         var page = CreateLoaded();
 
         Assert.Empty(page.Items);
+        Assert.True(page.IsEmpty);
         Assert.Equal("0 total · 0 active", page.Summary);
         Assert.False(page.HasStatus);
     }
@@ -65,6 +66,8 @@ public class LightningProtectorsPageViewModelTests
 
         Assert.Contains(nameof(page.Summary), changed);
         Assert.Contains(nameof(page.Subtitle), changed);
+        Assert.Contains(nameof(page.IsEmpty), changed);
+        Assert.False(page.IsEmpty);
     }
 
     [Fact]

@@ -28,7 +28,7 @@ public class ProtectionAreasPageViewModelTests
 
         Assert.Equal(["a1", "a2"], page.Items.Select(i => i.Id));
         Assert.Equal("2 on the drawing", page.Subtitle);
-        Assert.Equal("2 pcs", page.CountText);
+        Assert.Equal("2 areas", page.CountText);
         Assert.False(page.IsEmpty);
     }
 

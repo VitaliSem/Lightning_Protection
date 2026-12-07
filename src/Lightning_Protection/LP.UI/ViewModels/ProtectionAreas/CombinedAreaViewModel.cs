@@ -31,6 +31,8 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
 
     public ObservableCollection<CombinedProtectorItemViewModel> Items { get; } = [];
 
+    public bool IsEmpty => Items.Count == 0;
+
     public string SelectedCountText =>
         string.Format(CultureInfo.InvariantCulture, "Selected lightning protectors ({0})", CheckedItems.Count);
 
@@ -82,6 +84,8 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
 
         foreach (LightningProtectorListEntry entry in entries.Where(e => e.Data.IsActive))
             Items.Add(new CombinedProtectorItemViewModel(entry, OnCheckedChanged));
+
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
     protected override IReadOnlyList<int?> GetSelectedNumbers() => CheckedItems.Select(i => (int?)i.Number).ToList();
