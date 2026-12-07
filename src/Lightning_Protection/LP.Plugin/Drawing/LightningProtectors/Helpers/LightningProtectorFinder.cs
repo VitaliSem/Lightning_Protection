@@ -79,6 +79,22 @@ public static class LightningProtectorFinder
             : OperationResult<int>.Fail(NoNumberMessage);
     }
 
+    /// <summary>Returns the numbers of the objects that are numbered lightning protectors, ordered and without repeats.</summary>
+    public static List<int> GetNumbers(Transaction tr, Database db, IEnumerable<ObjectId> ids)
+    {
+        var idSet = new HashSet<ObjectId>(ids);
+        var numbers = new SortedSet<int>();
+
+        foreach (var protector in FindAll(tr, db).Where(p => idSet.Contains(p.Id)))
+        {
+            if (protector.AttributeValues.TryGetValue(LightningProtectorAttributes.Number, out var value)
+                && AttributeValueHelper.TryParseNumber(value, out var number))
+                numbers.Add(number);
+        }
+
+        return numbers.ToList();
+    }
+
     /// <summary>
     /// Finds the lightning protector with the given number to build a protection area for: it must be in model space, have valid
     /// attributes and be active. Returns the reference with its block data.

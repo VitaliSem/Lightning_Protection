@@ -16,6 +16,26 @@ namespace LP.Plugin.Drawing.ProtectionAreas;
 /// <summary>Builds one combined protection area of several lightning protectors working as double rods.</summary>
 public static class CombinedProtectionAreaBuild
 {
+    /// <summary>Returns the combined protection areas (labels left out) linked to any of the protectors with the given numbers.</summary>
+    public static OperationResult<List<ProtectionAreaReferenceDto>> FindExisting(Transaction tr, Database db, IEnumerable<int> numbers)
+    {
+        var protectorIds = new List<ObjectId>();
+
+        foreach (var number in numbers)
+        {
+            var found = LightningProtectorFinder.FindByNumber(tr, db, number);
+
+            if (!found.IsSuccess)
+                return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found.Message);
+
+            protectorIds.Add(found.Result.Id);
+        }
+
+        return OperationResult<List<ProtectionAreaReferenceDto>>.Ok(ProtectionAreaFinder
+            .FindCombined(tr, db, protectorIds)
+            .Where(a => !a.IsLabel).ToList());
+    }
+
     /// <summary>
     /// Calculates the double rod area of every pair of the listed protectors that work together by the chosen method,
     /// unites them into one area and draws its boundaries (outer outlines and holes) with one label in model space on

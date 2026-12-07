@@ -135,6 +135,18 @@ public static class PromptHelper
         return res.Status == PromptStatus.OK;
     }
 
+    /// <summary>Prompts to select block references; other entities are rejected and the prompt repeats.</summary>
+    public static bool TryGetBlockReferences(Editor ed, string message, out List<ObjectId> ids)
+    {
+        var pso = new PromptSelectionOptions { MessageForAdding = message };
+        var filter = new SelectionFilter(new[] { new TypedValue((int)DxfCode.Start, "INSERT") });
+
+        PromptSelectionResult res = ed.GetSelection(pso, filter);
+        ids = res.Status == PromptStatus.OK ? res.Value.GetObjectIds().ToList() : [];
+
+        return res.Status == PromptStatus.OK;
+    }
+
     public static bool TryGetPositiveInt(Editor ed, string message, out int value)
     {
         var pio = new PromptIntegerOptions(message)

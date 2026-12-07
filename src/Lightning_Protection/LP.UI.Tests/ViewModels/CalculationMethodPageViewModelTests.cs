@@ -72,6 +72,22 @@ public class CalculationMethodPageViewModelTests
     }
 
     [Fact]
+    public void SelectingCombined_MakesItTheSelectedModelAndRefreshesIt()
+    {
+        var page = Create();
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2, isActive: false));
+        var changed = new List<string?>();
+        page.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        page.IsCombinedSelected = true;
+
+        Assert.Same(page.Combined, page.SelectedModel);
+        Assert.False(page.IsSingleRodSelected);
+        Assert.Contains(nameof(page.IsCombinedSelected), changed);
+        Assert.Equal([1], page.Combined.Items.Select(i => i.Number));
+    }
+
+    [Fact]
     public void UncheckingAModel_KeepsItSelected()
     {
         var page = Create();

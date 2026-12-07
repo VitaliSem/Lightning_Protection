@@ -72,11 +72,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
     public ReliabilityOptionViewModel SelectedReliability
     {
         get => _selectedReliability;
-        set
-        {
-            if (true)
-                SetProperty(ref _selectedReliability, value);
-        }
+        set => SetProperty(ref _selectedReliability, value);
     }
 
     public bool ReplaceExisting
@@ -144,12 +140,20 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
                 _inactiveNumbers.Add(entry.Data.Number);
         }
 
+        OnProtectorsLoaded(loaded.Result ?? []);
         RestoreSelection(selectedNumbers);
         UpdateReplaceAvailability();
         ValidateIfShown();
 
         return true;
     }
+
+    /// <summary>Called on every successful reload with all the loaded protectors before the selection is restored.</summary>
+    protected virtual void OnProtectorsLoaded(IReadOnlyList<LightningProtectorListEntry> entries)
+    {
+    }
+
+    protected bool IsInactive(int number) => _inactiveNumbers.Contains(number);
 
     protected abstract IReadOnlyList<int?> GetSelectedNumbers();
 
