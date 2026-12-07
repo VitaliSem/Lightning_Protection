@@ -19,6 +19,9 @@ public class CalculationMethodPageViewModel : PageViewModel
         SingleWire = new SingleWireAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         Combined = new CombinedAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         _selectedModel = SingleRod;
+
+        foreach (ProtectionAreaModelViewModel model in new ProtectionAreaModelViewModel[] { SingleRod, DoubleRod, SingleWire, Combined })
+            model.Built += (_, _) => OnDrawingChanged();
     }
 
     public CalculationMethodOption Method { get; }

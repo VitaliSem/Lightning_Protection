@@ -23,8 +23,8 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
         IProtectionAreaRepository areaRepository, IDialogService dialogService)
         : base(method, protectorRepository, areaRepository, dialogService)
     {
-        PickCommand = new RelayCommand(() => DialogService.PickOnDrawing(PickProtectors));
-        ClearCommand = new RelayCommand(Clear);
+        PickCommand = new RelayCommand(() => DialogService.PickOnDrawing(PickProtectors), () => !IsEmpty);
+        ClearCommand = new RelayCommand(Clear, () => !IsEmpty);
 
         Refresh();
     }

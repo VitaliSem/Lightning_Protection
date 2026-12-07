@@ -55,6 +55,45 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void BuildingAnArea_UpdatesTheProtectionAreasCountWithoutSelectingItsPage()
+    {
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1));
+        var main = Create();
+        main.Refresh();
+        var areasPage = (ProtectionAreasPageViewModel)main.Pages[1];
+        var methodPage = MethodPage(main);
+        main.SelectedPage = methodPage;
+        methodPage.SingleRod.SelectedProtector = methodPage.SingleRod.Protectors.Single(o => o.Number == 1);
+        methodPage.SingleRod.HxText = "5";
+        _areas.SetAreas(FakeProtectionAreaRepository.Area("a1"));
+
+        methodPage.SingleRod.BuildCommand.Execute(null);
+
+        Assert.Single(_areas.Built);
+        Assert.Equal("1 on the drawing", areasPage.Subtitle);
+        Assert.Same(methodPage, main.SelectedPage);
+        Assert.True(methodPage.SingleRod.HasResultMessage);
+    }
+
+    [Fact]
+    public void FailedBuild_DoesNotRefreshTheOtherPages()
+    {
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1));
+        var main = Create();
+        main.Refresh();
+        var areasPage = (ProtectionAreasPageViewModel)main.Pages[1];
+        var methodPage = MethodPage(main);
+        methodPage.SingleRod.SelectedProtector = methodPage.SingleRod.Protectors.Single(o => o.Number == 1);
+        methodPage.SingleRod.HxText = "5";
+        _areas.BuildResult = LP.Core.Models.Base.OperationResult<string>.Fail("Layer is locked.");
+        _areas.SetAreas(FakeProtectionAreaRepository.Area("a1"));
+
+        methodPage.SingleRod.BuildCommand.Execute(null);
+
+        Assert.Equal("0 on the drawing", areasPage.Subtitle);
+    }
+
+    [Fact]
     public void SelectingTheSamePage_DoesNotReload()
     {
         var main = Create();

@@ -108,6 +108,8 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 
     public ICommand BuildCommand { get; }
 
+    public event EventHandler? Built;
+
     /// <summary>
     /// Reloads the protector list, keeping the selection while its protectors are still available, and re-checks whether
     /// there are areas to replace. A failed load reports its message; the next successful load clears it.
@@ -269,6 +271,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 
         SetResult(!string.IsNullOrEmpty(built.Result) ? built.Result : "The protection area was built.");
         UpdateReplaceAvailability();
+        Built?.Invoke(this, EventArgs.Empty);
     }
 
     private void SetResult(string message)

@@ -22,4 +22,8 @@ public abstract class PageViewModel : ObservableObject
     public virtual bool HasSectionCaption => true;
 
     public abstract void Refresh();
+
+    public event EventHandler? DrawingChanged;
+
+    protected void OnDrawingChanged() => DrawingChanged?.Invoke(this, EventArgs.Empty);
 }

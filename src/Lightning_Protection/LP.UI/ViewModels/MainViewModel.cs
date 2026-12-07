@@ -26,6 +26,9 @@ public class MainViewModel : ObservableObject
             .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, repository, areaRepository, dialogService)),
         ];
         _selectedPage = Pages[0];
+
+        foreach (PageViewModel page in Pages)
+            page.DrawingChanged += (sender, _) => RefreshOtherPages(sender);
     }
 
     public string WindowTitle => "Lightning Protection";
@@ -49,6 +52,12 @@ public class MainViewModel : ObservableObject
         SourceName = _repository.SourceName;
 
         foreach (PageViewModel page in Pages)
+            page.Refresh();
+    }
+
+    private void RefreshOtherPages(object? changedPage)
+    {
+        foreach (PageViewModel page in Pages.Where(p => p != changedPage))
             page.Refresh();
     }
 }
