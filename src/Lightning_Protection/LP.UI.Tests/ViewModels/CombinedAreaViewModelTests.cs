@@ -181,9 +181,9 @@ public class CombinedAreaViewModelTests
     }
 
     [Fact]
-    public void CheckedWithAnArea_EnablesReplace()
+    public void CheckedSetWithAnArea_EnablesReplace()
     {
-        _areas.CombinedAreas.Add([4, 5]);
+        _areas.CombinedAreas.Add([4, 1]);
         var panel = Create();
 
         Check(panel, 1, 4);
@@ -191,6 +191,27 @@ public class CombinedAreaViewModelTests
         Assert.Equal([1, 4], _areas.CountedCombined.Last());
         Assert.True(panel.CanReplaceExisting);
         Assert.False(panel.ReplaceExisting);
+    }
+
+    [Fact]
+    public void AfterBuild_CheckingOrUncheckingAProtector_DisablesReplace()
+    {
+        var panel = Create();
+        Check(panel, 1, 4, 5);
+        panel.BuildCommand.Execute(null);
+        Assert.True(panel.CanReplaceExisting);
+
+        Item(panel, 5).IsChecked = false;
+        Assert.False(panel.CanReplaceExisting);
+
+        Check(panel, 5);
+        Assert.True(panel.CanReplaceExisting);
+
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(4),
+            FakeLightningProtectorRepository.Entry(5), FakeLightningProtectorRepository.Entry(6));
+        panel.Refresh();
+        Check(panel, 6);
+        Assert.False(panel.CanReplaceExisting);
     }
 
     [Fact]
@@ -251,7 +272,7 @@ public class CombinedAreaViewModelTests
     [Fact]
     public void Build_PassesTheInputsAndShowsTheResult()
     {
-        _areas.CombinedAreas.Add([4]);
+        _areas.CombinedAreas.Add([1, 4, 5]);
         var panel = Create();
         Check(panel, 1, 4, 5);
         panel.HxText = "7.5";

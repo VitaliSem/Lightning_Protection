@@ -35,7 +35,7 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
         OperationResult<int>.Ok(_singleWireAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
 
     public OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers) =>
-        OperationResult<int>.Ok(_combinedAreas.Count(a => a.Overlaps(numbers)));
+        OperationResult<int>.Ok(_combinedAreas.Count(a => a.SetEquals(numbers)));
 
     public OperationResult<double> GetSpanLength(int number1, int number2)
     {
@@ -196,7 +196,7 @@ public class InMemoryProtectionAreaRepository(ILightningProtectorRepository prot
 
         if (dto.RemoveExisting)
         {
-            var removed = _combinedAreas.RemoveAll(a => a.Overlaps(numbers));
+            var removed = _combinedAreas.RemoveAll(a => a.SetEquals(numbers));
 
             if (removed > 0)
                 lines.Add(string.Format(CultureInfo.InvariantCulture,

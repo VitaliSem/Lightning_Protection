@@ -28,12 +28,12 @@ public static class ProtectionAreaFinder
             || (a.ProtectorHandles[0] == handle2 && a.ProtectorHandles[1] == handle1));
     }
 
-    /// <summary>Returns the combined protection areas linked to any of the protectors.</summary>
+    /// <summary>Returns the combined protection areas linked to exactly these protectors, in any order.</summary>
     public static List<ProtectionAreaReferenceDto> FindCombined(Transaction tr, Database db, IEnumerable<ObjectId> protectorIds)
     {
         var handles = new HashSet<string>(protectorIds.Select(id => id.Handle.ToString()));
 
-        return Find(tr, db, ProtectionAreaKind.Combined, a => a.ProtectorHandles.Any(handles.Contains));
+        return Find(tr, db, ProtectionAreaKind.Combined, a => handles.SetEquals(a.ProtectorHandles));
     }
 
     private static List<ProtectionAreaReferenceDto> Find(Transaction tr, Database db, ProtectionAreaKind kind,

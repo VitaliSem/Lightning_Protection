@@ -28,7 +28,7 @@ namespace LP.Core.Interfaces
         /// <summary>Returns the horizontal distance in metres between the two lightning protectors with the given numbers.</summary>
         OperationResult<double> GetSpanLength(int number1, int number2);
 
-        /// <summary>Returns how many combined protection areas are linked to any of the lightning protectors with the given numbers.</summary>
+        /// <summary>Returns how many combined protection areas are linked to exactly the lightning protectors with the given numbers.</summary>
         OperationResult<int> CountCombinedAreas(IReadOnlyList<int> numbers);
 
         /// <summary>Builds one combined protection area of several lightning protectors; returns the text describing the outcome.</summary>

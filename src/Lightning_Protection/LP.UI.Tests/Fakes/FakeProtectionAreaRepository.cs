@@ -119,7 +119,7 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
     {
         CountedCombined.Add(numbers.ToList());
 
-        return CountCombinedResult ?? OperationResult<int>.Ok(CombinedAreas.Count(a => a.Overlaps(numbers)));
+        return CountCombinedResult ?? OperationResult<int>.Ok(CombinedAreas.Count(a => a.SetEquals(numbers)));
     }
 
     public OperationResult<string> BuildCombined(CombinedProtectionAreaBuildDto dto)
@@ -130,7 +130,7 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
             return BuildCombinedResult;
 
         if (dto.RemoveExisting)
-            CombinedAreas.RemoveAll(a => a.Overlaps(dto.Numbers));
+            CombinedAreas.RemoveAll(a => a.SetEquals(dto.Numbers));
 
         CombinedAreas.Add([.. dto.Numbers]);
 

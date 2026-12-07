@@ -16,7 +16,7 @@ namespace LP.Plugin.Drawing.ProtectionAreas;
 /// <summary>Builds one combined protection area of several lightning protectors working as double rods.</summary>
 public static class CombinedProtectionAreaBuild
 {
-    /// <summary>Returns the combined protection areas (labels left out) linked to any of the protectors with the given numbers.</summary>
+    /// <summary>Returns the combined protection areas (labels left out) linked to exactly the protectors with the given numbers.</summary>
     public static OperationResult<List<ProtectionAreaReferenceDto>> FindExisting(Transaction tr, Database db, IEnumerable<int> numbers)
     {
         var protectorIds = new List<ObjectId>();
