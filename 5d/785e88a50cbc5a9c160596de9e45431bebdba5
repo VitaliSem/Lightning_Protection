@@ -1,0 +1,37 @@
+src/Lightning_Protection/LP.UI.App/Services/InMemoryProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_e7d6bd3be68f11 38,199
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_d3083a413e1136 122,133
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_2bd5f7fac8c310::t_99d9a124b3b288 73
+src/Lightning_Protection/LP.Core/Interfaces/IProtectionAreaRepository.cs
+  s_2bd5f7fac8c310::t_deb19075fc8b57 31
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_2bd5f7fac8c310::t_fbcfdd312f39a0 49,67
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_2bd5f7fac8c310::t_7fe6698cdf4b7a 67-68
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/CombinedProtectionAreaBuild.cs
+  s_2bd5f7fac8c310::t_79037a19bb99da 19
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaFinder.cs
+  s_2bd5f7fac8c310::t_052ba6a9146614 31,36
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_2bd5f7fac8c310::t_6667e075d3c288 184,186,196-216,275
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_2bd5f7fac8c310::t_bff1f5a50c30c0 127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d785e88a50cbc5a9c160596de9e45431bebdba5",
+  "prompts": {},
+  "sessions": {
+    "s_2bd5f7fac8c310": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33bf05a1-06b4-4abf-a5b2-69ce56c93ca7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
