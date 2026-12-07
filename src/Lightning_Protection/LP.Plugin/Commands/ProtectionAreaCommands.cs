@@ -247,28 +247,21 @@ public class ProtectionAreaCommands
 
             var reliability = ProtectionAreaPrompts.ReliabilityFromKeyword(method, reliabilityKeyword);
 
-            OperationResult<LightningProtectorReferenceDto> found1;
-            OperationResult<LightningProtectorReferenceDto> found2;
-            List<ProtectionAreaReferenceDto> existing = [];
+            OperationResult<List<ProtectionAreaReferenceDto>> existing;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
-                found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
-
-                if (found1.IsSuccess && found2.IsSuccess)
-                    existing = ProtectionAreaFinder.FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.DoubleRod);
-
+                existing = DoubleRodProtectionAreaBuild.FindExisting(tr, db, number1, number2);
                 tr.Commit();
             }
 
-            if (!found1.IsSuccess || !found2.IsSuccess)
+            if (!existing.IsSuccess)
             {
-                ed.WriteMessage("\n" + (found1.IsSuccess ? found2.Message : found1.Message));
+                ed.WriteMessage("\n" + existing.Message);
                 return;
             }
 
-            var areas = existing.Where(a => !a.IsLabel).ToList();
+            var areas = existing.Result;
             var removeExisting = false;
 
             if (areas.Count > 0)

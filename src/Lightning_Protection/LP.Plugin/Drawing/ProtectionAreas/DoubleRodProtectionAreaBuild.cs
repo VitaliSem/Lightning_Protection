@@ -15,9 +15,27 @@ using LP.Plugin.Models.ProtectionAreas;
 
 namespace LP.Plugin.Drawing.ProtectionAreas;
 
-/// <summary>Builds the protection area of a double-rod lightning protector formed by two protectors.</summary>
+/// <summary>Builds the protection area of a double-rod lightning protector formed by two protectors; shared by the command and the UI window.</summary>
 public static class DoubleRodProtectionAreaBuild
 {
+    /// <summary>Returns the double-rod protection areas of the two protectors with the given numbers, without their labels.</summary>
+    public static OperationResult<List<ProtectionAreaReferenceDto>> FindExisting(Transaction tr, Database db, int number1, int number2)
+    {
+        var found1 = LightningProtectorFinder.FindByNumber(tr, db, number1);
+
+        if (!found1.IsSuccess)
+            return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found1.Message);
+
+        var found2 = LightningProtectorFinder.FindByNumber(tr, db, number2);
+
+        if (!found2.IsSuccess)
+            return OperationResult<List<ProtectionAreaReferenceDto>>.Fail(found2.Message);
+
+        return OperationResult<List<ProtectionAreaReferenceDto>>.Ok(ProtectionAreaFinder
+            .FindBySpan(tr, db, found1.Result.Id, found2.Result.Id, ProtectionAreaKind.DoubleRod)
+            .Where(a => !a.IsLabel).ToList());
+    }
+
     /// <summary>
     /// Calculates the protection area of the two protectors with the given numbers as a double rod by the chosen method and
     /// draws its outlines (one around both rods, or one per rod) with one label in model space on the protection area layer.

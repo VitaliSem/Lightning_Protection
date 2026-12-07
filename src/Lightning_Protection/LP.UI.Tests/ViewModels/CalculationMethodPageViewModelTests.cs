@@ -42,6 +42,42 @@ public class CalculationMethodPageViewModelTests
     }
 
     [Fact]
+    public void SelectingDoubleRod_MakesItTheSelectedModelAndRefreshesIt()
+    {
+        var page = Create();
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2));
+
+        page.IsDoubleRodSelected = true;
+
+        Assert.Same(page.DoubleRod, page.SelectedModel);
+        Assert.False(page.IsSingleRodSelected);
+        Assert.Equal([null, 1, 2], page.DoubleRod.Protectors.Select(o => o.Number));
+    }
+
+    [Fact]
+    public void UncheckingAModel_KeepsItSelected()
+    {
+        var page = Create();
+
+        page.IsSingleRodSelected = false;
+
+        Assert.Same(page.SingleRod, page.SelectedModel);
+    }
+
+    [Fact]
+    public void Refresh_ReloadsOnlyTheSelectedModel()
+    {
+        var page = Create();
+        page.IsDoubleRodSelected = true;
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(7));
+
+        page.Refresh();
+
+        Assert.Equal([null, 7], page.DoubleRod.Protectors.Select(o => o.Number));
+        Assert.Equal([null], page.SingleRod.Protectors.Select(o => o.Number));
+    }
+
+    [Fact]
     public void Refresh_ReloadsTheProtectorsOfTheSingleRod()
     {
         var page = Create();

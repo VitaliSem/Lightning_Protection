@@ -1,0 +1,281 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Windows.Input;
+using LP.Core.Enums;
+using LP.Core.Interfaces;
+using LP.Core.Models.Base;
+using LP.Core.Models.Calculation;
+using LP.Core.Models.LightningProtectors.Block;
+using LP.UI.Infrastructure;
+using LP.UI.Services;
+using LP.UI.ViewModels.LightningProtectors;
+
+namespace LP.UI.ViewModels.ProtectionAreas;
+
+/// <summary>
+/// A calculation model of a calculation method page: the protector list, hx, reliability and the replace option shared by
+/// every model, the outcome messages and the build flow. A model adds its protector selection, validation and build.
+/// </summary>
+public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
+{
+    private const LightningProtectionReliability DefaultReliability = LightningProtectionReliability.P0_900;
+
+    private string _hxText = "0";
+    private ReliabilityOptionViewModel _selectedReliability;
+    private bool _replaceExisting;
+    private bool _canReplaceExisting;
+
+    private string _errorMessage = "";
+    private string _resultMessage = "";
+    private bool _isErrorLoadError;
+
+    private bool _showErrors;
+
+    private readonly HashSet<int> _inactiveNumbers = [];
+
+    protected ProtectionAreaModelViewModel(CalculationMethodOption method, ILightningProtectorRepository protectorRepository,
+        IProtectionAreaRepository areaRepository, IDialogService dialogService)
+    {
+        Method = method ?? throw new ArgumentNullException(nameof(method));
+        ProtectorRepository = protectorRepository ?? throw new ArgumentNullException(nameof(protectorRepository));
+        AreaRepository = areaRepository ?? throw new ArgumentNullException(nameof(areaRepository));
+        DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+
+        Reliabilities = method.Reliabilities.Select(r => new ReliabilityOptionViewModel(r)).ToList();
+        _selectedReliability = Reliabilities.FirstOrDefault(r => r.Reliability == DefaultReliability) ?? Reliabilities[0];
+
+        BuildCommand = new RelayCommand(Build);
+    }
+
+    protected CalculationMethodOption Method { get; }
+
+    protected ILightningProtectorRepository ProtectorRepository { get; }
+
+    protected IProtectionAreaRepository AreaRepository { get; }
+
+    protected IDialogService DialogService { get; }
+
+    public ObservableCollection<ProtectorOptionViewModel> Protectors { get; } = [ProtectorOptionViewModel.None];
+
+    public string HxText
+    {
+        get => _hxText;
+        set
+        {
+            if (SetProperty(ref _hxText, value ?? ""))
+                ValidateIfShown();
+        }
+    }
+
+    public IReadOnlyList<ReliabilityOptionViewModel> Reliabilities { get; }
+
+    public ReliabilityOptionViewModel SelectedReliability
+    {
+        get => _selectedReliability;
+        set
+        {
+            if (true)
+                SetProperty(ref _selectedReliability, value);
+        }
+    }
+
+    public bool ReplaceExisting
+    {
+        get => _replaceExisting;
+        set
+        {
+            if (CanReplaceExisting || !value)
+                SetProperty(ref _replaceExisting, value);
+        }
+    }
+
+    public bool CanReplaceExisting
+    {
+        get => _canReplaceExisting;
+        private set
+        {
+            if (!SetProperty(ref _canReplaceExisting, value) || value)
+                return;
+
+            _replaceExisting = false;
+            OnPropertyChanged(nameof(ReplaceExisting));
+        }
+    }
+
+    public string ErrorMessage => _errorMessage;
+
+    public bool HasErrorMessage => ErrorMessage.Length > 0;
+
+    public string ResultMessage => _resultMessage;
+
+    public bool HasResultMessage => ResultMessage.Length > 0;
+
+    public ICommand BuildCommand { get; }
+
+    /// <summary>
+    /// Reloads the protector list, keeping the selection while its protectors are still available, and re-checks whether
+    /// there are areas to replace. A failed load reports its message; the next successful load clears it.
+    /// </summary>
+    public bool Refresh()
+    {
+        OperationResult<IReadOnlyList<LightningProtectorListEntry>> loaded = ProtectorRepository.GetAll();
+
+        if (!loaded.IsSuccess)
+        {
+            SetErrorMessage(loaded.Message ?? "The lightning protectors could not be loaded.", isLoadError: true);
+            return false;
+        }
+
+        if (_isErrorLoadError)
+            SetErrorMessage("");
+
+        var selectedNumbers = GetSelectedNumbers();
+
+        Protectors.Clear();
+        Protectors.Add(ProtectorOptionViewModel.None);
+
+        _inactiveNumbers.Clear();
+
+        foreach (LightningProtectorListEntry entry in loaded.Result ?? [])
+        {
+            if (entry.Data.IsActive)
+                Protectors.Add(ProtectorOptionViewModel.FromEntry(entry));
+            else
+                _inactiveNumbers.Add(entry.Data.Number);
+        }
+
+        RestoreSelection(selectedNumbers);
+        UpdateReplaceAvailability();
+        ValidateIfShown();
+
+        return true;
+    }
+
+    protected abstract IReadOnlyList<int?> GetSelectedNumbers();
+
+    protected abstract void RestoreSelection(IReadOnlyList<int?> numbers);
+
+    protected abstract void UpdateReplaceAvailability();
+
+    protected abstract bool Validate();
+
+    protected abstract OperationResult<string> BuildArea(double hxM);
+
+    protected ProtectorOptionViewModel FindAvailable(int? number) =>
+        Protectors.FirstOrDefault(o => o.Number == number && o.IsAvailable) ?? ProtectorOptionViewModel.None;
+
+    /// <summary>
+    /// Picks a protector through the repository and returns its entry. The list is reloaded first, since the drawing may have
+    /// changed meanwhile; a failed pick or an unavailable protector reports why and returns null.
+    /// </summary>
+    protected ProtectorOptionViewModel? PickAvailableProtector()
+    {
+        OperationResult<int> picked = ProtectorRepository.PickProtector();
+
+        if (!picked.IsSuccess)
+        {
+            SetErrorMessage(picked.Message ?? "");
+            return null;
+        }
+
+        if (!Refresh())
+            return null;
+
+        ProtectorOptionViewModel? option = Protectors.FirstOrDefault(o => o.Number == picked.Result);
+
+        if (option is null)
+        {
+            SetErrorMessage(string.Format(CultureInfo.InvariantCulture,
+                _inactiveNumbers.Contains(picked.Result)
+                    ? "Lightning protector #{0} is inactive. Select another lightning protector."
+                    : "Lightning protector #{0} is not in the list.",
+                picked.Result));
+            return null;
+        }
+
+        if (!option.IsAvailable)
+        {
+            SetErrorMessage(option.UnavailableReason + " Select another lightning protector.");
+            return null;
+        }
+
+        SetErrorMessage("");
+        return option;
+    }
+
+    protected void SetReplaceAvailability(OperationResult<int>? counted)
+    {
+        if (counted is { IsSuccess: false })
+            SetErrorMessage(counted.Message ?? "");
+
+        CanReplaceExisting = counted is { IsSuccess: true, Result: > 0 };
+    }
+
+    protected void ValidateIfShown()
+    {
+        if (_showErrors)
+            Validate();
+    }
+
+    protected static string? ValidateHx(string text, double? protectorHeightM)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return "Enter the protected height hx.";
+
+        if (!LightningProtectorDialogViewModel.TryParseNumber(text, out var hx))
+            return "hx must be a number.";
+
+        if (hx < 0)
+            return "hx must not be negative.";
+
+        return hx >= protectorHeightM
+            ? string.Format(CultureInfo.InvariantCulture, "hx must be less than the protector height ({0} m).",
+                LightningProtectorItemViewModel.FormatMeters(protectorHeightM.Value))
+            : null;
+    }
+
+    protected void SetErrorMessage(string message, bool isLoadError = false)
+    {
+        _isErrorLoadError = isLoadError && message.Length > 0;
+
+        if (_errorMessage == message)
+            return;
+
+        _errorMessage = message;
+        OnPropertyChanged(nameof(ErrorMessage));
+        OnPropertyChanged(nameof(HasErrorMessage));
+    }
+
+    private void Build()
+    {
+        _showErrors = true;
+        SetErrorMessage("");
+        SetResult("");
+
+        if (!Validate())
+            return;
+
+        OperationResult<string> built = BuildArea(ParseNumber(HxText));
+
+        if (!built.IsSuccess)
+        {
+            SetErrorMessage(!string.IsNullOrEmpty(built.Message) ? built.Message : "The protection area was not built.");
+            return;
+        }
+
+        SetResult(!string.IsNullOrEmpty(built.Result) ? built.Result : "The protection area was built.");
+        UpdateReplaceAvailability();
+    }
+
+    private void SetResult(string message)
+    {
+        if (_resultMessage == message)
+            return;
+
+        _resultMessage = message;
+        OnPropertyChanged(nameof(ResultMessage));
+        OnPropertyChanged(nameof(HasResultMessage));
+    }
+
+    private static double ParseNumber(string text) => LightningProtectorDialogViewModel.TryParseNumber(text, out var value) ? value : 0;
+}

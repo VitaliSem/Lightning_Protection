@@ -35,4 +35,37 @@ internal class FakeProtectionAreaRepository : IProtectionAreaRepository
 
         return OperationResult<string>.Ok($"Protection area of lightning protector #{dto.Number} built.");
     }
+
+    public Dictionary<(int, int), int> DoubleRodAreaCounts { get; } = new();
+
+    public OperationResult<int>? CountDoubleRodResult { get; set; }
+
+    public List<(int Number1, int Number2)> CountedDoubleRod { get; } = [];
+
+    public OperationResult<string>? BuildDoubleRodResult { get; set; }
+
+    public List<DoubleRodProtectionAreaBuildDto> BuiltDoubleRod { get; } = [];
+
+    public OperationResult<int> CountDoubleRodAreas(int number1, int number2)
+    {
+        CountedDoubleRod.Add((number1, number2));
+
+        return CountDoubleRodResult ??
+               OperationResult<int>.Ok(DoubleRodAreaCounts.TryGetValue(PairKey(number1, number2), out var count) ? count : 0);
+    }
+
+    public OperationResult<string> BuildDoubleRod(DoubleRodProtectionAreaBuildDto dto)
+    {
+        BuiltDoubleRod.Add(dto);
+
+        if (BuildDoubleRodResult is not null)
+            return BuildDoubleRodResult;
+
+        var key = PairKey(dto.Number1, dto.Number2);
+        DoubleRodAreaCounts[key] = (dto.RemoveExisting || !DoubleRodAreaCounts.TryGetValue(key, out var count) ? 0 : count) + 1;
+
+        return OperationResult<string>.Ok($"Protection area of the double rod #{dto.Number1} – #{dto.Number2} built.");
+    }
+
+    public static (int, int) PairKey(int number1, int number2) => (Math.Min(number1, number2), Math.Max(number1, number2));
 }

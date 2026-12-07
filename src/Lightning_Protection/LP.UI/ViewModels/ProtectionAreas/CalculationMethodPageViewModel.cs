@@ -6,14 +6,20 @@ using LP.UI.Services;
 namespace LP.UI.ViewModels.ProtectionAreas;
 
 /// <summary>The page of a calculation method: the calculation model selector and the inputs of the selected model.</summary>
-public class CalculationMethodPageViewModel(
-    CalculationMethodOption method,
-    ILightningProtectorRepository protectorRepository,
-    IProtectionAreaRepository areaRepository,
-    IDialogService dialogService)
-    : PageViewModel
+public class CalculationMethodPageViewModel : PageViewModel
 {
-    public CalculationMethodOption Method { get; } = method ?? throw new ArgumentNullException(nameof(method));
+    private ProtectionAreaModelViewModel _selectedModel;
+
+    public CalculationMethodPageViewModel(CalculationMethodOption method, ILightningProtectorRepository protectorRepository,
+        IProtectionAreaRepository areaRepository, IDialogService dialogService)
+    {
+        Method = method ?? throw new ArgumentNullException(nameof(method));
+        SingleRod = new SingleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
+        DoubleRod = new DoubleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
+        _selectedModel = SingleRod;
+    }
+
+    public CalculationMethodOption Method { get; }
 
     public override string Title => Method.Code;
 
@@ -23,9 +29,43 @@ public class CalculationMethodPageViewModel(
 
     public override string IconData => "M4,1.5 H9.5 L12.5,4.5 V14.5 H4 Z M6,7 H11 M6,9.5 H11 M6,12 H9";
 
-    public bool IsSingleRodSelected => true;
+    public SingleRodAreaViewModel SingleRod { get; }
 
-    public SingleRodAreaViewModel SingleRod { get; } = new(method, protectorRepository, areaRepository, dialogService);
+    public DoubleRodAreaViewModel DoubleRod { get; }
 
-    public override void Refresh() => SingleRod.Refresh();
+    public ProtectionAreaModelViewModel SelectedModel
+    {
+        get => _selectedModel;
+        set
+        {
+            if (!SetProperty(ref _selectedModel, value))
+                return;
+
+            OnPropertyChanged(nameof(IsSingleRodSelected));
+            OnPropertyChanged(nameof(IsDoubleRodSelected));
+            value.Refresh();
+        }
+    }
+
+    public bool IsSingleRodSelected
+    {
+        get => SelectedModel == SingleRod;
+        set
+        {
+            if (value)
+                SelectedModel = SingleRod;
+        }
+    }
+
+    public bool IsDoubleRodSelected
+    {
+        get => SelectedModel == DoubleRod;
+        set
+        {
+            if (value)
+                SelectedModel = DoubleRod;
+        }
+    }
+
+    public override void Refresh() => SelectedModel.Refresh();
 }

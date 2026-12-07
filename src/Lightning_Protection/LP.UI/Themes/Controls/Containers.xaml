@@ -24,4 +24,13 @@
         <Setter Property="TextElement.Foreground" Value="{StaticResource DangerBrush}" />
     </Style>
 
+    <Style x:Key="PickBadge" TargetType="Border">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="#EEEEEE" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+        <Setter Property="TextElement.Foreground" Value="#555555" />
+    </Style>
+
 </ResourceDictionary>

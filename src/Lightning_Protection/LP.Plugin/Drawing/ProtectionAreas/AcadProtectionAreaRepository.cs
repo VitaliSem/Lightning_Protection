@@ -1,5 +1,7 @@
 using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using LP.Core.Enums;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.Calculation;
@@ -20,7 +22,43 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
 {
     private const string NoDrawingMessage = "No drawing is open.";
 
-    public OperationResult<int> CountSingleRodAreas(int number)
+    public OperationResult<int> CountSingleRodAreas(int number) =>
+        CountAreas((tr, db) => SingleRodProtectionAreaBuild.FindExisting(tr, db, number));
+
+    public OperationResult<int> CountDoubleRodAreas(int number1, int number2) =>
+        CountAreas((tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, number1, number2));
+
+    public OperationResult<string> BuildSingleRod(SingleRodProtectionAreaBuildDto dto) =>
+        BuildArea(dto.RemoveExisting,
+            (tr, db) => SingleRodProtectionAreaBuild.FindExisting(tr, db, dto.Number),
+            (tr, db) => SingleRodProtectionAreaBuild.Build(tr, db, new SingleRodProtectionAreaDto
+            {
+                Number = dto.Number,
+                HxM = dto.HxM,
+                Reliability = dto.Reliability,
+                Method = dto.Method,
+                RemoveExisting = dto.RemoveExisting,
+            }),
+            removedCount => string.Format(CultureInfo.InvariantCulture, ProtectionAreaPrompts.Removed, removedCount, dto.Number),
+            ProtectionAreaPrompts.FormatBuiltInWindow(dto.Number, dto.HxM, dto.Reliability, GetMethod(dto.Method)));
+
+    public OperationResult<string> BuildDoubleRod(DoubleRodProtectionAreaBuildDto dto) =>
+        BuildArea(dto.RemoveExisting,
+            (tr, db) => DoubleRodProtectionAreaBuild.FindExisting(tr, db, dto.Number1, dto.Number2),
+            (tr, db) => DoubleRodProtectionAreaBuild.Build(tr, db, new ProtectionAreaSpanDto
+            {
+                Kind = ProtectionAreaKind.DoubleRod,
+                Number1 = dto.Number1,
+                Number2 = dto.Number2,
+                HxM = dto.HxM,
+                Reliability = dto.Reliability,
+                Method = dto.Method,
+                RemoveExisting = dto.RemoveExisting,
+            }),
+            removedCount => string.Format(CultureInfo.InvariantCulture, ProtectionAreaPrompts.RemovedDoubleRod, removedCount, dto.Number1, dto.Number2),
+            ProtectionAreaPrompts.FormatBuiltDoubleRodInWindow(dto.Number1, dto.Number2, dto.HxM, dto.Reliability, GetMethod(dto.Method)));
+
+    private static OperationResult<int> CountAreas(Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;
 
@@ -29,7 +67,7 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
 
         try
         {
-            var existing = DocumentHelper.ReadDrawing(doc, tr => SingleRodProtectionAreaBuild.FindExisting(tr, doc.Database, number));
+            var existing = DocumentHelper.ReadDrawing(doc, tr => findExisting(tr, doc.Database));
 
             return existing.IsSuccess
                 ? OperationResult<int>.Ok(existing.Result.Count)
@@ -47,10 +85,12 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
     }
 
     /// <summary>
-    /// Builds the area through the same drawing code as the command, in one transaction. The outcome text names the
+    /// Builds an area through the same drawing code as the command, in one transaction. The outcome text names the
     /// replaced areas and adds the warning of the build, if any.
     /// </summary>
-    public OperationResult<string> BuildSingleRod(SingleRodProtectionAreaBuildDto dto)
+    private static OperationResult<string> BuildArea<T>(bool removeExisting,
+        Func<Transaction, Database, OperationResult<List<ProtectionAreaReferenceDto>>> findExisting,
+        Func<Transaction, Database, OperationResult<T>> build, Func<int, string> formatRemoved, string builtText)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;
 
@@ -63,32 +103,24 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
 
             var built = DocumentHelper.ChangeDrawing(doc, tr =>
             {
-                if (dto.RemoveExisting)
+                if (removeExisting)
                 {
-                    var existing = SingleRodProtectionAreaBuild.FindExisting(tr, doc.Database, dto.Number);
+                    var existing = findExisting(tr, doc.Database);
                     removedCount = existing.IsSuccess ? existing.Result.Count : 0;
                 }
 
-                return SingleRodProtectionAreaBuild.Build(tr, doc.Database, new SingleRodProtectionAreaDto
-                {
-                    Number = dto.Number,
-                    HxM = dto.HxM,
-                    Reliability = dto.Reliability,
-                    Method = dto.Method,
-                    RemoveExisting = dto.RemoveExisting,
-                });
+                return build(tr, doc.Database);
             });
 
             if (!built.IsSuccess)
                 return OperationResult<string>.Fail(built.Message, built.Exception);
 
-            var method = CalculationMethodOption.All.First(o => o.Method == dto.Method);
             var lines = new List<string>();
 
             if (removedCount > 0)
-                lines.Add(string.Format(CultureInfo.InvariantCulture, ProtectionAreaPrompts.Removed, removedCount, dto.Number).Trim());
+                lines.Add(formatRemoved(removedCount).Trim());
 
-            lines.Add(ProtectionAreaPrompts.FormatBuiltInWindow(dto.Number, dto.HxM, dto.Reliability, method));
+            lines.Add(builtText);
 
             if (!string.IsNullOrEmpty(built.Message))
                 lines.Add(built.Message.Trim());
@@ -105,4 +137,7 @@ public class AcadProtectionAreaRepository : IProtectionAreaRepository
             return OperationResult<string>.Fail("Error while building the protection area: " + ex.Message, ex);
         }
     }
+
+    private static CalculationMethodOption GetMethod(CalculationMethod method) =>
+        CalculationMethodOption.All.First(o => o.Method == method);
 }
