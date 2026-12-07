@@ -1,0 +1,180 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using LP.Core.Models.Base;
+using LP.Core.Models.Calculation;
+using LP.UI.Tests.Fakes;
+using LP.UI.ViewModels.ProtectionAreas;
+using LP.UI.Views;
+
+namespace LP.UI.Tests.Views;
+
+// Renders the page in a real window: the selectors' shown text depends on how the ComboBoxes react to the view model,
+// which the view model tests cannot see.
+public class CalculationMethodPageTests
+{
+    private const string Protector1 = "#1 • MP-1 • Rod • h = 20 m";
+    private const string Protector2 = "#2 • MP-2 • Rod • h = 20 m";
+
+    private readonly FakeLightningProtectorRepository _protectors = new();
+    private readonly FakeProtectionAreaRepository _areas = new();
+
+    public CalculationMethodPageTests()
+    {
+        _protectors.SetEntries(
+            FakeLightningProtectorRepository.Entry(1),
+            FakeLightningProtectorRepository.Entry(2),
+            FakeLightningProtectorRepository.Entry(3));
+    }
+
+    [Fact]
+    public void DoubleRod_Refresh_KeepsShowingTheSelectedPair() =>
+        WithDoubleRodPair((page, selectors) =>
+        {
+            page.Refresh();
+
+            Assert.Equal([Protector1, Protector2], Texts(selectors));
+        });
+
+    [Fact]
+    public void DoubleRod_FailedBuildThenRefresh_KeepsShowingTheSelectedPair() =>
+        WithDoubleRodPair((page, selectors) =>
+        {
+            _areas.BuildDoubleRodResult = OperationResult<string>.Fail("The rods are farther apart than Lmax.");
+
+            page.DoubleRod.BuildCommand.Execute(null);
+            page.Refresh();
+
+            Assert.Equal([Protector1, Protector2], Texts(selectors));
+        });
+
+    [Fact]
+    public void DoubleRod_Pick_KeepsShowingTheOtherProtector() =>
+        WithDoubleRodPair((page, selectors) =>
+        {
+            _protectors.PickProtectorResult = OperationResult<int>.Ok(3);
+
+            page.DoubleRod.PickSecondProtector();
+
+            Assert.Equal([Protector1, "#3 • MP-3 • Rod • h = 20 m"], Texts(selectors));
+        });
+
+    [Fact]
+    public void DoubleRod_ProtectorRemoved_ShowsNoneOnlyInItsPosition() =>
+        WithDoubleRodPair((page, selectors) =>
+        {
+            _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(3));
+
+            page.Refresh();
+
+            Assert.Equal([Protector1, "None"], Texts(selectors));
+        });
+
+    [Fact]
+    public void SingleRod_CancelledPickThenRefresh_KeepsShowingNone() =>
+        WithPage(isDoubleRod: false, (page, selectors) =>
+        {
+            page.SingleRod.PickProtector();
+            page.Refresh();
+
+            Assert.Equal(["None"], Texts(selectors));
+        });
+
+    [Fact]
+    public void DoubleRod_CancelledPickThenRefresh_KeepsShowingNone() =>
+        WithPage(isDoubleRod: true, (page, selectors) =>
+        {
+            page.DoubleRod.PickFirstProtector();
+            page.Refresh();
+
+            Assert.Equal(["None", "None"], Texts(selectors));
+        });
+
+    [Fact]
+    public void DoubleRod_OneSelected_RefreshKeepsShowingItAndNone() =>
+        WithPage(isDoubleRod: true, (page, selectors) =>
+        {
+            selectors[1].SelectedItem = page.DoubleRod.Protectors.Single(o => o.Number == 2);
+            page.Refresh();
+
+            Assert.Equal(["None", Protector2], Texts(selectors));
+        });
+
+    /// <summary>
+    /// Shows the page on an STA thread with the double rod selected and protectors 1 and 2 chosen through the selectors,
+    /// then runs the test body.
+    /// </summary>
+    private void WithDoubleRodPair(Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test) =>
+        WithPage(isDoubleRod: true, (page, selectors) =>
+        {
+            selectors[0].SelectedItem = page.DoubleRod.Protectors.Single(o => o.Number == 1);
+            selectors[1].SelectedItem = page.DoubleRod.Protectors.Single(o => o.Number == 2);
+            Pump();
+
+            test(page, selectors);
+        });
+
+    /// <summary>Shows the page on an STA thread with the given model selected, then runs the test body with its protector selectors.</summary>
+    private void WithPage(bool isDoubleRod, Action<CalculationMethodPageViewModel, IReadOnlyList<ComboBox>> test)
+    {
+        Exception? error = null;
+
+        var thread = new Thread(() =>
+        {
+            var window = new Window { Width = 800, Height = 600, ShowInTaskbar = false };
+
+            try
+            {
+                var page = new CalculationMethodPageViewModel(CalculationMethodOption.All[0], _protectors, _areas, new FakeDialogService());
+                window.Content = new CalculationMethodPage { DataContext = page };
+                window.Show();
+
+                page.IsDoubleRodSelected = isDoubleRod;
+                Pump();
+
+                test(page, FindAll<ComboBox>(window));
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (error is not null)
+            throw error;
+    }
+
+    private static IEnumerable<string> Texts(IReadOnlyList<ComboBox> selectors)
+    {
+        Pump();
+        return selectors.Select(s => s.Text);
+    }
+
+    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+    private static List<T> FindAll<T>(DependencyObject root) where T : DependencyObject
+    {
+        var found = new List<T>();
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+
+            if (child is T match)
+                found.Add(match);
+
+            found.AddRange(FindAll<T>(child));
+        }
+
+        return found;
+    }
+}

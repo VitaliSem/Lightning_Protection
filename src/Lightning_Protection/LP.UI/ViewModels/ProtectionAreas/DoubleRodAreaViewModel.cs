@@ -71,10 +71,11 @@ public class DoubleRodAreaViewModel : ProtectionAreaModelViewModel
     {
         _selectedFirst = FindAvailable(numbers[0]);
         _selectedSecond = FindAvailable(numbers[1]);
-        FirstProtectors.Refresh();
-        SecondProtectors.Refresh();
+
         OnPropertyChanged(nameof(SelectedFirst));
         OnPropertyChanged(nameof(SelectedSecond));
+        FirstProtectors.Refresh();
+        SecondProtectors.Refresh();
     }
 
     protected override void UpdateReplaceAvailability() =>

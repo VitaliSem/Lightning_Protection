@@ -112,7 +112,7 @@ Each window or user control merges `Themes/Styles.xaml` itself: there is no WPF 
 
 ## Tests
 
-`LP.UI.Tests` (`net8.0-windows`, xUnit) tests the view models (`ViewModels/`) against the fakes in `Fakes/` (namespace `LP.UI.Tests.Fakes`): `FakeLightningProtectorRepository`, `FakeProtectionAreaRepository` and `FakeDialogService`:
+`LP.UI.Tests` (`net8.0-windows`, xUnit) tests the view models (`ViewModels/`) and, where the outcome depends on the controls, views rendered in a real window on an STA thread (`Views/`, e.g. the double-rod selectors keeping their shown protectors after a refresh) against the fakes in `Fakes/` (namespace `LP.UI.Tests.Fakes`): `FakeLightningProtectorRepository`, `FakeProtectionAreaRepository` and `FakeDialogService`:
 
 ```bash
 dotnet test LP.UI.Tests/LP.UI.Tests.csproj
