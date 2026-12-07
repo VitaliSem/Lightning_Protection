@@ -77,6 +77,17 @@ public class CombinedAreaViewModelTests
 
         Assert.Empty(panel.Items);
         Assert.True(panel.IsEmpty);
+        Assert.False(panel.PickCommand.CanExecute(null));
+        Assert.False(panel.ClearCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Commands_WithProtectors_CanExecute()
+    {
+        var panel = Create();
+
+        Assert.True(panel.PickCommand.CanExecute(null));
+        Assert.True(panel.ClearCommand.CanExecute(null));
     }
 
     [Fact]

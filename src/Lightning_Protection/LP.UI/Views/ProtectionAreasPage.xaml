@@ -186,9 +186,10 @@
                                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                             <Viewbox Width="28" Height="28" HorizontalAlignment="Center">
                                 <Grid Width="16" Height="16">
-                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZonesMast}" Stroke="{StaticResource MutedBrush}" />
+                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZonesMast}" Stroke="{StaticResource MutedBrush}"
+                                          StrokeThickness="0.75" />
                                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZonesOutline}" Stroke="{StaticResource MutedBrush}"
-                                          StrokeDashArray="1.4 1" />
+                                          StrokeThickness="0.75" StrokeDashArray="2.4 1.8" />
                                 </Grid>
                             </Viewbox>
                             <TextBlock Text="There are no built protection areas on the drawing." HorizontalAlignment="Center" Margin="0,8,0,0" />
