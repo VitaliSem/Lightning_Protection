@@ -1,0 +1,47 @@
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_72baf624a48e18::t_632d2f06bfd285 19-26
+src/Lightning_Protection/LightningProtection.Installer/Bundle/PackageContents.xml
+  s_72baf624a48e18::t_248c78edf3872d 1-70
+src/Lightning_Protection/LightningProtection.Installer/Bundle/Contents/Resources/defaults.json
+  s_72baf624a48e18::t_2fd22e3dcba5fa 1-3
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_72baf624a48e18::t_31e75d92456e55 34-35
+CLAUDE.md
+  s_72baf624a48e18::t_c0783f190b2d66 51-54,69-71,82,98-101,104-105
+src/Lightning_Protection/Directory.Build.props
+  s_72baf624a48e18::t_5c066044ed537c 1-13
+.claude/skills/semver/SKILL.md
+  s_6657b7f9f7aa08::t_40b93abe9b0ddc 1-72
+docs/release-build.md
+  s_72baf624a48e18::t_f969550ad0058b 1-117
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_72baf624a48e18::t_282627ab6f6e3c 30
+src/Lightning_Protection/LightningProtection.Installer/AGENTS.md
+  s_72baf624a48e18::t_9c4c630ae96aeb 1-29
+src/Lightning_Protection/LightningProtection.Installer/LightningProtection.Installer.wixproj
+  s_72baf624a48e18::t_d098d5686e7d1f 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5922fb01842994980eb78aa0d346faad1635d16c",
+  "prompts": {},
+  "sessions": {
+    "s_6657b7f9f7aa08": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58df56c4-28c9-4301-82a7-97d9d1e28a2d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_72baf624a48e18": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df8fb890-cfda-4051-8d28-dbbf008364dc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
