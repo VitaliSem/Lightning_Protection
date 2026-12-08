@@ -1,0 +1,25 @@
+src/Lightning_Protection/LP.UI/Views/ProtectionAreasPage.xaml
+  s_14bcfda72d408c::t_152045aaf4702b 189-190,192
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedAreaViewModel.cs
+  s_14bcfda72d408c::t_76938e4725f849 26-27
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_14bcfda72d408c::t_313ec75940cd61 133
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_14bcfda72d408c::t_eda9e77aee345f 80-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b075bb5507c7fc92adec731aaf5e1a9a2d87829d",
+  "prompts": {},
+  "sessions": {
+    "s_14bcfda72d408c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f65f370c-8a79-434a-a0c5-c489007be781",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
