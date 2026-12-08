@@ -31,7 +31,8 @@ public class MainViewModel : ObservableObject
             page.DrawingChanged += (sender, _) => RefreshOtherPages(sender);
     }
 
-    public string WindowTitle => "Lightning Protection";
+    // The assembly version comes from Version in Directory.Build.props
+    public string WindowTitle { get; } = $"Lightning Protection v{typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
 
     public string SourceName { get => _sourceName; private set => SetProperty(ref _sourceName, value); }
 

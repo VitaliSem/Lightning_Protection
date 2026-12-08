@@ -48,6 +48,10 @@ dotnet restore Lightning_Protection.slnx
 
 # Build from repo root with full paths
 dotnet build src/Lightning_Protection/Lightning_Protection.slnx
+
+# Build the release MSI installer (Windows; builds LP.Plugin in Release for both targets first)
+dotnet build LightningProtection.Installer/LightningProtection.Installer.wixproj -c Release
+# → LightningProtection.Installer/bin/x64/Release/LightningProtection.msi (steps in docs/release-build.md)
 ```
 
 ## Project Architecture
@@ -62,6 +66,9 @@ AutoCAD extension for calculating and visualizing lightning protection areas acc
 - **LP.UI** (SDK-style WPF library, multi-target `net8.0-windows;net48`) — the main window with its sidebar and the Lightning protectors page; references LP.Core only. Opened in AutoCAD by the `lightning_protection_ui` command of LP.Plugin.
 - **LP.UI.App** (`net8.0-windows`, WPF `WinExe`) — standalone launcher that runs the LP.UI window without AutoCAD, with sample protectors.
 - **LP.UI.Tests** (`net8.0-windows`, xUnit, `Xunit` as a global using) — Unit tests for the LP.UI view models.
+- **LightningProtection.Installer** (WiX v5 SDK `.wixproj`, not in the `.slnx`) — the release MSI: builds LP.Plugin for both targets and installs the Autodesk bundle `LightningProtection.bundle` under `%ProgramData%\Autodesk\ApplicationPlugins\`.
+
+`Directory.Build.props` (next to the `.slnx`) sets the shared `Version`, `Product` and `Company` for every project and the MSI.
 
 The `packages/AutoCAD.NET.*.24.0.0/` folder is a gitignored leftover of the former `packages.config` setup; LP.Plugin restores AutoCAD packages from NuGet via `PackageReference`.
 
@@ -72,6 +79,7 @@ Each project keeps its own knowledge in an `AGENTS.md` next to its csproj. **Rea
 - [`src/Lightning_Protection/LP.Core/AGENTS.md`](src/Lightning_Protection/LP.Core/AGENTS.md) — C# 7.3 / netstandard2.0 rules, domain models, `ProtectionArea` convention, SN 4.04.03 calculation pipeline, services, `Constants/` and `Helpers/`, interfaces.
 - [`src/Lightning_Protection/LP.Plugin/AGENTS.md`](src/Lightning_Protection/LP.Plugin/AGENTS.md) — net48/net8.0-windows compatibility rules, folder layout, DTO rule, lightning protector commands, `LightningProtectorFinder`, the UI command and its repository, `autocad-api` skill.
 - [`src/Lightning_Protection/LP.UI/AGENTS.md`](src/Lightning_Protection/LP.UI/AGENTS.md) — WPF targets, hosting (AutoCAD command and `LP.UI.App`), design reference, folder layout (MVVM), Lightning protectors page.
+- [`src/Lightning_Protection/LightningProtection.Installer/AGENTS.md`](src/Lightning_Protection/LightningProtection.Installer/AGENTS.md) — the WiX project, bundle staging, `PackageContents.xml`, versioning and GUID rules.
 
 ### AutoCAD bridge
 
@@ -87,7 +95,13 @@ LP.Core never references AutoCAD. LP.Plugin references LP.Core, calls its calcul
   - keep it to an abstract description of what the method does. Leave out implementation details such as property or parameter names, concrete values and constants, or step-by-step behaviour.
 - No `/// <summary>` comments on properties or on data types (DTOs and models, such as those in `LP.Plugin/Models/`).
 
+### Versioning
+
+The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`, currently in `0.y.z`). **At the end of every task, increase the version once** according to the rules of the `semver` skill (`.claude/skills/semver/SKILL.md`), which defines what MAJOR, MINOR and PATCH mean for the plugin and its drawings. The version is changed only in `Version` of `src/Lightning_Protection/Directory.Build.props`. The assemblies, the MSI and the bundle's `PackageContents.xml` (filled at build time) take it from there. Name the old and new version in the task summary. Never move to `1.0.0` without the user's decision.
+
 ### Implementation Status
+
+- Release MSI installer (`LightningProtection.Installer`) — **complete**: per-machine Autodesk bundle (`net48` for AutoCAD 2024, `net8` for 2025–2026), `defaults.json` placeholder; per-user settings folder `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\` documented only (`docs/release-build.md`)
 
 - Single rod protection area — **complete** (Table 10.1)
 - Single wire protection area — **complete** (Table 10.2, including tangent-line geometry)

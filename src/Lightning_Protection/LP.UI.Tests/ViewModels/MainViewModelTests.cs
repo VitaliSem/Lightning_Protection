@@ -17,6 +17,14 @@ public class MainViewModelTests
         main.Pages.OfType<CalculationMethodPageViewModel>().First();
 
     [Fact]
+    public void WindowTitle_ShowsTheNameWithTheAppVersion()
+    {
+        var main = Create();
+
+        Assert.Matches(@"^Lightning Protection v\d+\.\d+\.\d+$", main.WindowTitle);
+    }
+
+    [Fact]
     public void Pages_AreTheProtectorsThenTheProtectionAreasThenTheCalculationMethods()
     {
         var main = Create();
