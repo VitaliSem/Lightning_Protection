@@ -1,0 +1,36 @@
+src/Lightning_Protection/LP.UI/Views/ProtectionAreasPage.xaml
+  s_14bcfda72d408c::t_152045aaf4702b 189-190,192
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedAreaViewModel.cs
+  s_14bcfda72d408c::t_76938e4725f849 26-27
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_14bcfda72d408c::t_313ec75940cd61 133
+  s_14bcfda72d408c::t_8ab56ae91adc93 21
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_14bcfda72d408c::t_eda9e77aee345f 80-90
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_14bcfda72d408c::t_46ea56eb2ac13a 57-95
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_14bcfda72d408c::t_12681cc9df3938 29-31,57-62
+src/Lightning_Protection/LP.UI/ViewModels/PageViewModel.cs
+  s_14bcfda72d408c::t_708fc524fbfbda 25-28
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CalculationMethodPageViewModel.cs
+  s_14bcfda72d408c::t_37f1dcee793620 22-24
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaModelViewModel.cs
+  s_14bcfda72d408c::t_02458f36aa525e 111-112,274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2047d49ef7006aed5b09fcb21fd936aa6991f63d",
+  "prompts": {},
+  "sessions": {
+    "s_14bcfda72d408c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f65f370c-8a79-434a-a0c5-c489007be781",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
