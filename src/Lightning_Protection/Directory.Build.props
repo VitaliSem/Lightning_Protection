@@ -1,0 +1,13 @@
+<Project>
+
+    <!-- Release metadata shared by every project and the installer (LightningProtection.Installer).
+         Version is the only place to change the version: the assemblies, the MSI and the bundle's
+         PackageContents.xml (filled in when the installer is built) all take it from here. -->
+    <PropertyGroup>
+        <Version>0.3.0</Version>
+        <Product>Lightning Protection</Product>
+        <Company>Vitali Siamashka</Company>
+        <Copyright>Copyright © Vitali Siamashka</Copyright>
+    </PropertyGroup>
+
+</Project>

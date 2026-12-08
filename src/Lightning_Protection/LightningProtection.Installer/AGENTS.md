@@ -1,0 +1,29 @@
+# LightningProtection.Installer
+
+Project-specific guidance for `LightningProtection.Installer`, the WiX project that packs the release MSI. Cross-project rules are in the repository root `CLAUDE.md`. The user-facing build steps are in `docs/release-build.md`.
+
+## Project
+
+- `LightningProtection.Installer.wixproj` uses the WiX v5 MSBuild SDK (`WixToolset.Sdk/5.0.2`, restored from NuGet; no global WiX install), `Platform` x64, output `bin/x64/<Configuration>/LightningProtection.msi`.
+- It isn't in `Lightning_Protection.slnx`. Build it on its own: `dotnet build LightningProtection.Installer/LightningProtection.Installer.wixproj -c Release`.
+- The `StageBundle` target (before build):
+  1. restores and builds `LP.Plugin` for both targets in the same configuration;
+  2. clears `obj/<Configuration>/stage/`;
+  3. copies `Bundle/**` there, plus the plugin's `*.dll` from `bin/<Configuration>/net48` into `Contents/net48`, and its `*.dll` and `LP.Plugin.deps.json` from `bin/<Configuration>/net8.0-windows` into `Contents/net8` (no `.pdb`).
+  
+  The `BundleDir` preprocessor variable points at the staged `LightningProtection.bundle`.
+- `Package.wxs`: a per-machine package that installs into `CommonAppDataFolder\Autodesk\ApplicationPlugins\LightningProtection.bundle`. A WiX v5 `<Files Include="$(var.BundleDir)**" />` harvests the staged tree. It has a `MajorUpgrade` and an embedded cab. `Version` comes from `Directory.Build.props`.
+  - UI: a custom `LightningProtectionUI`, which is `WixUI_Minimal` with `WelcomeDlg` instead of `WelcomeEulaDlg`, so there is no license page (`WixToolset.UI.wixext`). It keeps the `FilesInUse` / `MsiRMFilesInUse` dialogs.
+  - `util:CloseApplication` for `acad.exe` (`WixToolset.Util.wixext`): it prompts the user to close AutoCAD (Retry / Cancel), but only on upgrade, repair or uninstall (`Installed OR WIX_UPGRADE_DETECTED`). It never closes AutoCAD itself and never asks for a reboot. A silent install isn't prompted: locked files are replaced at the next reboot.
+
+## Bundle sources
+
+- `Bundle/PackageContents.xml`: the Autodesk manifest, with one `Components` block per target: `net48` for `R24.0`–`R24.3`, `net8` for `R25.0`–`R25.1`. Each block loads `LP.Plugin.dll` on demand: `LoadOnCommandInvocation` with a `Commands` list (group `LIGHTNING_PROTECTION`). Both lists must hold every command in `LP.Plugin/Constants/CommandNames.cs`: when a command is added, renamed or removed, update both blocks, or AutoCAD won't know the command before the plugin is loaded. When the assembly name or a folder changes, update `ModuleName`.
+- `Bundle/Contents/Resources/defaults.json`: shared defaults. Only a placeholder so far; no code reads it.
+- The per-user settings belong in `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\` (never a `*.bundle` name). The MSI doesn't touch that folder.
+
+## Rules
+
+- `Version` lives only in `src/Lightning_Protection/Directory.Build.props`. In `Bundle/PackageContents.xml`, `AppVersion` and each `ComponentEntry` `Version` stay `$(Version)` placeholders. At the end of `StageBundle`, an `XmlPoke` writes the real version into the staged copy. Never write a version into the source file.
+- Never change the GUIDs: `UpgradeCode` in `Package.wxs`, and `ProductCode` / `UpgradeCode` in `PackageContents.xml`.
+- `Directory.Build.props` is imported by every project, including tests and this one. Keep it to metadata properties.

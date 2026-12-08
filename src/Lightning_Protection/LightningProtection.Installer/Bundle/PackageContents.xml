@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autodesk application bundle manifest. ProductCode and UpgradeCode never change.
+     The $(Version) placeholders are filled from Version in src/Lightning_Protection/Directory.Build.props
+     by the StageBundle target of LightningProtection.Installer.wixproj; never write a version here. -->
+<ApplicationPackage
+    SchemaVersion="1.0"
+    AutodeskProduct="AutoCAD"
+    ProductType="Application"
+    Name="Lightning Protection"
+    Description="Calculation and drawing of lightning protection areas"
+    AppVersion="$(Version)"
+    Author="Vitali Siamashka"
+    ProductCode="{D28508BF-DF2D-4F8D-8D1F-09A64A5034B7}"
+    UpgradeCode="{D05822E0-96AB-489C-9C7D-659F05B70701}">
+
+    <CompanyDetails Name="Vitali Siamashka" />
+
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R25.1" />
+
+    <!-- AutoCAD 2024 (.NET Framework 4.8) -->
+    <Components Description="AutoCAD 2024">
+        <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+        <ComponentEntry
+            AppName="LightningProtection"
+            Version="$(Version)"
+            ModuleName="./Contents/net48/LP.Plugin.dll"
+            AppDescription="Lightning Protection for AutoCAD 2024"
+            LoadOnCommandInvocation="True">
+            <!-- Keep in step with LP.Plugin/Constants/CommandNames.cs -->
+            <Commands GroupName="LIGHTNING_PROTECTION">
+                <Command Local="lightning_protection_ui" Global="lightning_protection_ui" />
+                <Command Local="lightning_protector_insert" Global="lightning_protector_insert" />
+                <Command Local="lightning_protector_edit" Global="lightning_protector_edit" />
+                <Command Local="lightning_protector_toggle_active" Global="lightning_protector_toggle_active" />
+                <Command Local="lightning_protector_delete" Global="lightning_protector_delete" />
+                <Command Local="lightning_protector_focus" Global="lightning_protector_focus" />
+                <Command Local="lightning_protection_area_single_rod" Global="lightning_protection_area_single_rod" />
+                <Command Local="lightning_protection_area_single_wire" Global="lightning_protection_area_single_wire" />
+                <Command Local="lightning_protection_area_double_rod" Global="lightning_protection_area_double_rod" />
+                <Command Local="lightning_protection_area_combined" Global="lightning_protection_area_combined" />
+            </Commands>
+        </ComponentEntry>
+    </Components>
+
+    <!-- AutoCAD 2025-2026 (.NET 8) -->
+    <Components Description="AutoCAD 2025-2026">
+        <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
+        <ComponentEntry
+            AppName="LightningProtection"
+            Version="$(Version)"
+            ModuleName="./Contents/net8/LP.Plugin.dll"
+            AppDescription="Lightning Protection for AutoCAD 2025-2026"
+            LoadOnCommandInvocation="True">
+            <!-- Keep in step with LP.Plugin/Constants/CommandNames.cs -->
+            <Commands GroupName="LIGHTNING_PROTECTION">
+                <Command Local="lightning_protection_ui" Global="lightning_protection_ui" />
+                <Command Local="lightning_protector_insert" Global="lightning_protector_insert" />
+                <Command Local="lightning_protector_edit" Global="lightning_protector_edit" />
+                <Command Local="lightning_protector_toggle_active" Global="lightning_protector_toggle_active" />
+                <Command Local="lightning_protector_delete" Global="lightning_protector_delete" />
+                <Command Local="lightning_protector_focus" Global="lightning_protector_focus" />
+                <Command Local="lightning_protection_area_single_rod" Global="lightning_protection_area_single_rod" />
+                <Command Local="lightning_protection_area_single_wire" Global="lightning_protection_area_single_wire" />
+                <Command Local="lightning_protection_area_double_rod" Global="lightning_protection_area_double_rod" />
+                <Command Local="lightning_protection_area_combined" Global="lightning_protection_area_combined" />
+            </Commands>
+        </ComponentEntry>
+    </Components>
+
+</ApplicationPackage>

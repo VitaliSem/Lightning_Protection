@@ -1,0 +1,52 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+    <PropertyGroup>
+        <OutputName>LightningProtection</OutputName>
+        <OutputType>Package</OutputType>
+        <Platform>x64</Platform>
+        <PluginProject>$(MSBuildProjectDirectory)\..\LP.Plugin\LP.Plugin.csproj</PluginProject>
+        <PluginOutputDir>$(MSBuildProjectDirectory)\..\LP.Plugin\bin\$(Configuration)\</PluginOutputDir>
+        <!-- The bundle is assembled here before WiX harvests it -->
+        <StageDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\stage\</StageDir>
+        <BundleStageDir>$(StageDir)LightningProtection.bundle\</BundleStageDir>
+        <DefineConstants>ProductVersion=$(Version);BundleDir=$(BundleStageDir)</DefineConstants>
+    </PropertyGroup>
+
+    <!-- UI: the installer dialogs; Util: CloseApplication (AutoCAD running) -->
+    <ItemGroup>
+        <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+        <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+    </ItemGroup>
+
+    <!-- Builds LP.Plugin for both targets (net48 for AutoCAD 2024, net8.0-windows for AutoCAD 2025+)
+         and lays out LightningProtection.bundle for Package.wxs -->
+    <Target Name="StageBundle" BeforeTargets="BeforeBuild">
+        <MSBuild Projects="$(PluginProject)"
+                 Targets="Restore"
+                 Properties="Configuration=$(Configuration);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+        <MSBuild Projects="$(PluginProject)"
+                 Targets="Build"
+                 Properties="Configuration=$(Configuration)" />
+
+        <RemoveDir Directories="$(StageDir)" />
+
+        <ItemGroup>
+            <BundleSource Include="Bundle\**\*" />
+            <Net48Assembly Include="$(PluginOutputDir)net48\*.dll" />
+            <Net8Assembly Include="$(PluginOutputDir)net8.0-windows\*.dll;$(PluginOutputDir)net8.0-windows\LP.Plugin.deps.json" />
+        </ItemGroup>
+
+        <Error Condition="'@(Net48Assembly)' == ''" Text="No net48 assemblies found in $(PluginOutputDir)net48." />
+        <Error Condition="'@(Net8Assembly)' == ''" Text="No net8.0-windows assemblies found in $(PluginOutputDir)net8.0-windows." />
+
+        <Copy SourceFiles="@(BundleSource)" DestinationFiles="@(BundleSource->'$(BundleStageDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+        <Copy SourceFiles="@(Net48Assembly)" DestinationFolder="$(BundleStageDir)Contents\net48\" />
+        <Copy SourceFiles="@(Net8Assembly)" DestinationFolder="$(BundleStageDir)Contents\net8\" />
+
+        <!-- The staged manifest gets the version of Directory.Build.props -->
+        <XmlPoke XmlInputPath="$(BundleStageDir)PackageContents.xml"
+                 Query="/ApplicationPackage/@AppVersion | //ComponentEntry/@Version"
+                 Value="$(Version)" />
+    </Target>
+
+</Project>

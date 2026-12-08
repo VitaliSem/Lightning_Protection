@@ -1,0 +1,83 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+    <!-- UpgradeCode never changes; Version comes from Directory.Build.props -->
+    <Package Name="Lightning Protection"
+             Manufacturer="Vitali Siamashka"
+             Version="$(var.ProductVersion)"
+             UpgradeCode="{855F8055-A831-4874-B1E1-68A541D0572B}"
+             Scope="perMachine">
+
+        <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+        <MediaTemplate EmbedCab="yes" />
+
+        <!-- %ProgramData%\Autodesk\ApplicationPlugins\LightningProtection.bundle: loaded by AutoCAD for every user -->
+        <StandardDirectory Id="CommonAppDataFolder">
+            <Directory Id="AutodeskFolder" Name="Autodesk">
+                <Directory Id="ApplicationPluginsFolder" Name="ApplicationPlugins">
+                    <Directory Id="INSTALLFOLDER" Name="LightningProtection.bundle" />
+                </Directory>
+            </Directory>
+        </StandardDirectory>
+
+        <ComponentGroup Id="BundleComponents" Directory="INSTALLFOLDER">
+            <Files Include="$(var.BundleDir)**" />
+        </ComponentGroup>
+
+        <Feature Id="Main">
+            <ComponentGroupRef Id="BundleComponents" />
+        </Feature>
+
+        <!-- A running AutoCAD that has loaded the plugin locks its assemblies. On upgrade, repair or
+             uninstall the user is asked to close AutoCAD first (Retry / Cancel); a first install
+             replaces nothing, so it is not asked. A silent install is never prompted: locked files
+             are replaced at the next reboot. -->
+        <util:CloseApplication Id="CloseAutoCAD"
+                               Target="acad.exe"
+                               Description="AutoCAD is running. Close every AutoCAD window, then click Retry to continue."
+                               PromptToContinue="yes"
+                               RebootPrompt="no"
+                               Condition="Installed OR WIX_UPGRADE_DETECTED" />
+
+        <!-- A custom dialog set is referenced with UIRef; ui:WixUI only takes the built-in sets -->
+        <UIRef Id="LightningProtectionUI" />
+
+    </Package>
+
+    <!-- WixUI_Minimal without its license page: welcome, progress, finish. It keeps the FilesInUse
+         and MsiRMFilesInUse dialogs, which list the applications holding the plugin's files. -->
+    <Fragment>
+        <UI Id="LightningProtectionUI">
+            <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+            <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+            <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+            <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+            <DialogRef Id="ErrorDlg" />
+            <DialogRef Id="FatalError" />
+            <DialogRef Id="FilesInUse" />
+            <DialogRef Id="MsiRMFilesInUse" />
+            <DialogRef Id="PrepareDlg" />
+            <DialogRef Id="ProgressDlg" />
+            <DialogRef Id="ResumeDlg" />
+            <DialogRef Id="UserExit" />
+            <DialogRef Id="WelcomeDlg" />
+
+            <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+            <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" />
+            <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Condition="NOT Installed" />
+            <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Condition="Installed" />
+
+            <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+            <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+            <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+            <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+
+            <Property Id="ARPNOMODIFY" Value="1" />
+        </UI>
+
+        <UIRef Id="WixUI_Common" />
+    </Fragment>
+
+</Wix>
