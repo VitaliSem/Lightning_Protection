@@ -61,6 +61,12 @@
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="#003E73" />
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource DisabledBrush}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                            <Setter TargetName="Bd" Property="Background" Value="#F7F7F7" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

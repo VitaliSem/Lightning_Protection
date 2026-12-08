@@ -58,8 +58,8 @@ public static class ProtectionAreaXData
         new((int)code, value),
     ];
 
-    /// <summary>Reads the link of a protection area entity of the given kind.</summary>
-    public static ProtectionAreaReferenceDto? Read(Entity entity, ProtectionAreaKind kind)
+    /// <summary>Reads the link of a protection area entity of the given kind, or of any kind when it is not specified.</summary>
+    public static ProtectionAreaReferenceDto? Read(Entity entity, ProtectionAreaKind kind = ProtectionAreaKind.NotSpecified)
     {
         TypedValue[]? values = XDataHelper.GetValues(entity, AcadConstants.ProtectionAreaAppName);
 
@@ -68,20 +68,23 @@ public static class ProtectionAreaXData
 
         var map = ToMap(values);
 
-        if (Get(map, HxKey) is not double hx || !IsKind(map, kind))
+        if (Get(map, HxKey) is not double hx
+            || !TryGetEnum(map, KindKey, out ProtectionAreaKind storedKind)
+            || kind != ProtectionAreaKind.NotSpecified && storedKind != kind)
             return null;
 
         var handles = GetHandles(map);
 
         if (handles.Count == 0
-            || kind is ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod && handles.Count < 2)
+            || storedKind is ProtectionAreaKind.SingleWire or ProtectionAreaKind.DoubleRod && handles.Count < 2)
             return null;
 
         return new ProtectionAreaReferenceDto
         {
             Id = entity.ObjectId,
+            AreaId = Get(map, AreaIdKey) as string ?? "",
             ProtectorHandles = handles,
-            Kind = kind,
+            Kind = storedKind,
             HxM = hx,
             Reliability = Get(map, ReliabilityKey) as string ?? "",
             Method = Get(map, MethodKey) as string ?? "",
@@ -172,11 +175,6 @@ public static class ProtectionAreaXData
 
         return map;
     }
-
-    private static bool IsKind(Dictionary<string, object> map, ProtectionAreaKind kind) =>
-        Get(map, KindKey) is string kindName
-        && Enum.TryParse(kindName, out ProtectionAreaKind storedKind)
-        && storedKind == kind;
 
     private static object? Get(Dictionary<string, object> map, string key) =>
         map.TryGetValue(key, out var value) ? value : null;

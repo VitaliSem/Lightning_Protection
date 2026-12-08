@@ -19,9 +19,11 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
     public List<LightningProtectorInsertDto> Inserted { get; } = [];
 
-    public OperationResult<LightningProtectorBlockData>? UpdateResult { get; set; }
+    public OperationResult<LightningProtectorUpdateResult>? UpdateResult { get; set; }
 
-    public List<(int Number, LightningProtectorBlockUpdateDto Dto)> Updated { get; } = [];
+    public List<(int Number, LightningProtectorBlockUpdateDto Dto, bool RemoveProtectionAreas)> Updated { get; } = [];
+
+    public int AreaCount { get; set; }
 
     public OperationResult<int>? DeleteResult { get; set; }
 
@@ -54,9 +56,9 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         return OperationResult<LightningProtectorBlockData>.Ok(data);
     }
 
-    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    public OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas)
     {
-        Updated.Add((number, dto));
+        Updated.Add((number, dto, removeProtectionAreas));
 
         if (UpdateResult is not null)
             return UpdateResult;
@@ -65,14 +67,15 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         var index = entries.FindIndex(e => e.Data.Number == number);
 
         if (index < 0)
-            return OperationResult<LightningProtectorBlockData>.Fail($"Lightning protector #{number} not found.");
+            return OperationResult<LightningProtectorUpdateResult>.Fail($"Lightning protector #{number} not found.");
 
         var data = new LightningProtectorBlockData(
             number, dto.Name, dto.Type, dto.HeightM, dto.IsActive, dto.BaseHeightM, dto.Description, dto.Title);
         entries[index] = new LightningProtectorListEntry(data, entries[index].Position, entries[index].LayoutName);
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
-        return OperationResult<LightningProtectorBlockData>.Ok(data);
+        return OperationResult<LightningProtectorUpdateResult>.Ok(
+            new LightningProtectorUpdateResult { Data = data, DeletedAreaCount = removeProtectionAreas ? AreaCount : 0 });
     }
 
     public OperationResult<int> Delete(int number)
@@ -89,7 +92,7 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
-        return OperationResult<int>.Ok(number);
+        return OperationResult<int>.Ok(AreaCount);
     }
 
     public OperationResult<bool> ToggleActive(int number)

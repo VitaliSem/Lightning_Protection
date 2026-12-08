@@ -19,7 +19,9 @@ public class DeleteConfirmationViewModel : ObservableObject
 
     public string Message => $"Delete lightning protector {Item.DisplayName}?";
 
-    public string Hint => "Only this block is removed from the drawing. The deletion cannot be undone from this window.";
+    public string Warning => "The protection areas built with this lightning protector will also be deleted from the drawing.";
+
+    public string Hint => "The deletion cannot be undone from this window.";
 
     public ICommand ConfirmCommand { get; }
 

@@ -12,6 +12,7 @@ using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
+using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 using LP.Plugin.Models.Blocks;
 // Core.Application (AcCoreMgd) exists in both targets; the full Application (AcMgd) is not referenced on net8.0
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -93,10 +94,15 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             OperationResult<LightningProtectorReferenceDto> found;
+            var areaCount = 0;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 found = LightningProtectorFinder.FindByNumber(tr, db, number);
+
+                if (found.IsSuccess)
+                    areaCount = ProtectionAreaFinder.CountForProtector(tr, db, found.Result.Id);
+
                 tr.Commit();
             }
 
@@ -126,10 +132,20 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.IsActive(data.IsActive), out var isActiveKeyword)) return;
 
             var isActive = CommonPrompts.IsYes(isActiveKeyword);
+            var removeAreas = false;
+
+            if (areaCount > 0)
+            {
+                if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.ConfirmRemoveAreas(number, areaCount), out var removeKeyword)) return;
+
+                removeAreas = CommonPrompts.IsYes(removeKeyword);
+            }
+
+            int removedAreaCount;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                OperationResult<LightningProtectorBlockData> result = LightningProtectorUpdate.Update(tr, db, number,
+                OperationResult<LightningProtectorUpdateResult> result = LightningProtectorUpdate.Update(tr, db, number,
                     new LightningProtectorBlockUpdateDto
                     {
                         Name = name,
@@ -139,7 +155,7 @@ public class LightningProtectorCommands
                         BaseHeightM = baseHeight,
                         Description = description,
                         IsActive = isActive,
-                    });
+                    }, removeAreas);
 
                 if (!result.IsSuccess)
                 {
@@ -148,9 +164,13 @@ public class LightningProtectorCommands
                 }
 
                 tr.Commit();
+                removedAreaCount = result.Result.DeletedAreaCount;
             }
 
             ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Updated, number));
+
+            if (removedAreaCount > 0)
+                ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.AreasDeleted, removedAreaCount));
         }
         catch (AcException ex)
         {
@@ -216,10 +236,15 @@ public class LightningProtectorCommands
             if (!PromptHelper.TryGetPositiveInt(ed, PromptConstants.LightningProtectors.Number, out var number)) return;
 
             OperationResult<LightningProtectorReferenceDto> found;
+            var areaCount = 0;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 found = LightningProtectorFinder.FindByNumber(tr, db, number);
+
+                if (found.IsSuccess)
+                    areaCount = ProtectionAreaFinder.CountForProtector(tr, db, found.Result.Id);
+
                 tr.Commit();
             }
 
@@ -231,12 +256,14 @@ public class LightningProtectorCommands
 
             found.Result.AttributeValues.TryGetValue(LightningProtectorAttributes.Name, out var name);
 
-            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.ConfirmDelete(number, name ?? ""), out var confirmKeyword)
+            if (!PromptHelper.TryGetKeyword(ed, LightningProtectorPrompts.ConfirmDelete(number, name ?? "", areaCount), out var confirmKeyword)
                 || !CommonPrompts.IsYes(confirmKeyword))
             {
                 ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.DeleteCancelled, number));
                 return;
             }
+
+            int removedAreaCount;
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -249,9 +276,13 @@ public class LightningProtectorCommands
                 }
 
                 tr.Commit();
+                removedAreaCount = result.Result;
             }
 
             ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Deleted, number));
+
+            if (removedAreaCount > 0)
+                ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.AreasDeleted, removedAreaCount));
         }
         catch (AcException ex)
         {

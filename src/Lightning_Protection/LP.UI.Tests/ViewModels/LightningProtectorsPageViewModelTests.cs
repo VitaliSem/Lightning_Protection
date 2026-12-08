@@ -336,6 +336,28 @@ public class LightningProtectorsPageViewModelTests
         Assert.Equal("Lightning protector #2 updated.", page.StatusMessage);
     }
 
+    [Fact]
+    public void EditCommand_ConfirmedWithRemovedAreas_ReportsTheirCount()
+    {
+        _repository.SetEntries(Entry(1));
+        _repository.AreaCount = 2;
+        _dialogs.OnShow = dialog =>
+        {
+            var closed = false;
+            dialog.CloseRequested += (_, result) => closed = result;
+            dialog.RemoveProtectionAreas = true;
+            dialog.ConfirmCommand.Execute(null);
+            return closed;
+        };
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.EditCommand.Execute(null);
+
+        Assert.True(Assert.Single(_repository.Updated).RemoveProtectionAreas);
+        Assert.Equal("Lightning protector #1 updated. Protection areas deleted: 2.", page.StatusMessage);
+    }
+
     // -------------------------------------------------------------------------
     // Delete
     // -------------------------------------------------------------------------
@@ -397,6 +419,20 @@ public class LightningProtectorsPageViewModelTests
         Assert.Null(page.SelectedItem);
         Assert.Equal("2 total · 2 active", page.Summary);
         Assert.Equal("Lightning protector #2 deleted.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void DeleteCommand_ConfirmedWithAreas_ReportsTheDeletedAreas()
+    {
+        _repository.SetEntries(Entry(1), Entry(2));
+        _repository.AreaCount = 3;
+        _dialogs.OnConfirmDelete = _ => true;
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.DeleteCommand.Execute(null);
+
+        Assert.Equal("Lightning protector #1 deleted. Protection areas deleted: 3.", page.StatusMessage);
     }
 
     [Fact]

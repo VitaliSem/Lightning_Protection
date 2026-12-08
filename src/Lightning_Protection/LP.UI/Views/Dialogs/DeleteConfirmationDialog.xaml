@@ -51,6 +51,7 @@
             </Border>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Warning}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
                 <TextBlock Text="{Binding Hint}" Style="{StaticResource HintText}" Margin="0,4,0,0" />
             </StackPanel>
         </DockPanel>

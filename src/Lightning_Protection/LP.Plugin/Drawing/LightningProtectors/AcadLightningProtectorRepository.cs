@@ -137,25 +137,25 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         }
     }
 
-    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    public OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;
 
         if (doc is null)
-            return OperationResult<LightningProtectorBlockData>.Fail(NoDrawingMessage);
+            return OperationResult<LightningProtectorUpdateResult>.Fail(NoDrawingMessage);
 
         try
         {
-            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorUpdate.Update(tr, doc.Database, number, dto));
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorUpdate.Update(tr, doc.Database, number, dto, removeProtectionAreas));
         }
         catch (AcException ex)
         {
-            return OperationResult<LightningProtectorBlockData>.Fail(
+            return OperationResult<LightningProtectorUpdateResult>.Fail(
                 $"AutoCAD error while updating the lightning protector: {ex.ErrorStatus} - {ex.Message}", ex);
         }
         catch (System.Exception ex)
         {
-            return OperationResult<LightningProtectorBlockData>.Fail(
+            return OperationResult<LightningProtectorUpdateResult>.Fail(
                 "Error while updating the lightning protector: " + ex.Message, ex);
         }
     }

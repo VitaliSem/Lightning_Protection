@@ -27,6 +27,8 @@ public static class PromptConstants
         public const string Deleted = "\nLightning protector #{0} deleted.";
 
         public const string DeleteCancelled = "\nLightning protector #{0} was not deleted.";
+
+        public const string AreasDeleted = "\nProtection areas deleted: {0}.";
     }
 
     public static class ProtectionAreas

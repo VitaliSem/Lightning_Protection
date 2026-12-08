@@ -291,7 +291,7 @@ const screens=[
  {n:'Добавить МП',d:'Активность недоступна',set:{view:'rods',modal:'add'},
   ann:['Поля: обозначение (на чертеже), наименование, тип, высота, отметка, положение, описание.','Поле «Описание» — произвольный текст, хранится в атрибутах блока МП.','Чекбокс «Активен» заблокирован: новый МП всегда добавляется активным.']},
  {n:'Изменить МП',d:'Активность доступна',set:{view:'rods',modal:'edit',selRow:1},
-  ann:['Положение (X, Y и «Указать») заблокировано — в режиме редактирования меняются только свойства.','Наименование и обозначение редактируемы.','«Активен» доступен.']},
+  ann:['Положение (X, Y и «Указать») заблокировано — в режиме редактирования меняются только свойства.','Наименование и обозначение редактируемы.','«Активен» доступен.','«Удалить зоны защиты…» по умолчанию снят: зоны с участием МП удаляются только по явному выбору.']},
  {n:'Выбор из каталога',d:'Файл БД',set:{view:'rods',modal:'cat'},
   ann:['В каталоге МП хранятся с <b>наименованием</b>; обозначение присваивается только при вставке на чертёж.','Поле «Наименование» заполняется из выбранной записи и может быть изменено.','«Вставить» → указать точку на чертеже.']},
  {n:'Зоны защиты',d:'Список построенных зон',set:{view:'zones'},
@@ -482,8 +482,8 @@ function modalHtml(){
       <div class="field"><label class="lbl">Описание</label><textarea class="inp" rows="2" style="height:auto;padding:5px 8px;resize:vertical" placeholder="Например: на кровле корпуса 2, отм. +12.000">${e?'Отдельно стоящий, у восточного фасада корпуса 1':''}</textarea></div>
       <label class="chk ${e?'':'dis'}"><input type="checkbox" ${r.on?'checked':''} ${e?'':'disabled'}>Активен (участвует в расчётах)</label>
       ${e?'':'<div class="hint" style="margin:-2px 0 6px 20px">Новый молниеприёмник всегда добавляется активным.</div>'}
-      <label class="chk ${S.dbOk?'':'dis'}"><input type="checkbox" ${S.dbOk?'':'disabled'}>Сохранить в базу данных как шаблон</label>
-      ${e?`<div class="info blue">ⓘ Зоны с участием ${r.id} будут перестроены после сохранения.</div>`:''}`,
+      ${e?`<label class="chk"><input type="checkbox">Удалить зоны защиты, построенные с участием ${r.id}</label>`:''}
+      <label class="chk ${S.dbOk?'':'dis'}"><input type="checkbox" ${S.dbOk?'':'disabled'}>Сохранить в базу данных как шаблон</label>`,
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${e?'Сохранить':'Добавить'}</button>`);
   }
   if(S.modal=='zdel'){
@@ -496,7 +496,7 @@ function modalHtml(){
   if(S.modal=='del'){
     const r=rods[S.selRow];
     return dlg('Удаление молниеприёмника',`<div style="font-size:13px;margin-bottom:8px">Удалить молниеприёмник <b>${r.id}</b> (${r.type}, h=${r.h} м) с чертежа?</div>
-      <div class="info">⚠ Зоны молниезащиты, построенные с участием ${r.id}, будут удалены.</div>`,
+      <div class="info">⚠ Зоны защиты, построенные с участием ${r.id}, также будут удалены с чертежа.</div>`,
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" style="background:var(--danger);border-color:var(--danger)" onclick="closeM()">${icon('del')}Удалить</button>`);
   }
   if(S.modal=='cat'){

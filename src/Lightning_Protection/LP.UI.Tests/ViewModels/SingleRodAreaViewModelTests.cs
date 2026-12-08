@@ -47,6 +47,23 @@ public class SingleRodAreaViewModelTests
     }
 
     [Fact]
+    public void BuildCommand_CanExecuteOnlyWithProtectorsToSelect()
+    {
+        Assert.True(Create().BuildCommand.CanExecute(null));
+
+        // only an inactive protector and one on a layout: nothing can be selected
+        _protectors.SetEntries(
+            FakeLightningProtectorRepository.Entry(2, isActive: false),
+            FakeLightningProtectorRepository.Entry(3, layoutName: "Sheet 1"));
+
+        Assert.False(Create().BuildCommand.CanExecute(null));
+
+        _protectors.SetEntries();
+
+        Assert.False(Create().BuildCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void Protectors_AreNoneThenTheActiveProtectors_LayoutOnesUnavailable()
     {
         var panel = Create();

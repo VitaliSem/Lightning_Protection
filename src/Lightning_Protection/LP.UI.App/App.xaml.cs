@@ -11,7 +11,10 @@ public partial class App : Application
         base.OnStartup(e);
 
         var protectors = new InMemoryLightningProtectorRepository();
-        var window = new MainWindow(protectors, new InMemoryProtectionAreaRepository(protectors));
+        var areas = new InMemoryProtectionAreaRepository(protectors);
+        protectors.RemoveAreas = areas.RemoveByProtector;
+
+        var window = new MainWindow(protectors, areas);
         MainWindow = window;
         window.Show();
     }
