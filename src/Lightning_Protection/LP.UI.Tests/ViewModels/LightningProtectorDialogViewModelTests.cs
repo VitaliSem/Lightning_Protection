@@ -527,7 +527,7 @@ public class LightningProtectorDialogViewModelTests
 
         dialog.ConfirmCommand.Execute(null);
 
-        var (number, dto) = Assert.Single(_repository.Updated);
+        var (number, dto, removeAreas) = Assert.Single(_repository.Updated);
         Assert.Equal(4, number);
         Assert.Equal("MP-40", dto.Name);
         Assert.Equal("", dto.Title);
@@ -540,6 +540,7 @@ public class LightningProtectorDialogViewModelTests
         Assert.Equal([true], _closeResults);
         Assert.Equal(4, dialog.Saved?.Number);
         Assert.False(dialog.Saved?.IsActive);
+        Assert.False(removeAreas);
     }
 
     [Fact]
@@ -549,7 +550,7 @@ public class LightningProtectorDialogViewModelTests
 
         dialog.ConfirmCommand.Execute(null);
 
-        var (_, dto) = Assert.Single(_repository.Updated);
+        var (_, dto, removeAreas) = Assert.Single(_repository.Updated);
         Assert.Equal("MP-4", dto.Name);
         Assert.Equal("Mast MM-30", dto.Title);
         Assert.Equal("Air mast", dto.Type);
@@ -557,6 +558,36 @@ public class LightningProtectorDialogViewModelTests
         Assert.Equal(1.25, dto.BaseHeightM);
         Assert.Equal("On the roof", dto.Description);
         Assert.True(dto.IsActive);
+        Assert.False(removeAreas);
+    }
+
+    [Fact]
+    public void RemoveProtectionAreas_IsOffByDefault_AndCanBeSwitchedOnlyOnEdit()
+    {
+        var edit = CreateEdit();
+        var add = Create();
+
+        Assert.False(edit.RemoveProtectionAreas);
+
+        edit.RemoveProtectionAreas = true;
+        add.RemoveProtectionAreas = true;
+
+        Assert.True(edit.RemoveProtectionAreas);
+        Assert.False(add.RemoveProtectionAreas);
+    }
+
+    [Fact]
+    public void Edit_Confirm_WithRemoveProtectionAreas_AsksToRemoveThemAndKeepsTheCount()
+    {
+        _repository.AreaCount = 3;
+        var dialog = CreateEdit();
+        dialog.RemoveProtectionAreas = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.True(Assert.Single(_repository.Updated).RemoveProtectionAreas);
+        Assert.Equal(3, dialog.DeletedAreaCount);
+        Assert.Equal([true], _closeResults);
     }
 
     [Fact]
@@ -587,7 +618,7 @@ public class LightningProtectorDialogViewModelTests
     [Fact]
     public void Edit_Failure_KeepsDialogOpenWithMessage()
     {
-        _repository.UpdateResult = OperationResult<LightningProtectorBlockData>.Fail("Lightning protector #4 not found.");
+        _repository.UpdateResult = OperationResult<LightningProtectorUpdateResult>.Fail("Lightning protector #4 not found.");
         var dialog = CreateEdit();
 
         dialog.ConfirmCommand.Execute(null);
@@ -600,7 +631,7 @@ public class LightningProtectorDialogViewModelTests
     [Fact]
     public void Edit_FailureWithoutMessage_ShowsDefaultMessage()
     {
-        _repository.UpdateResult = OperationResult<LightningProtectorBlockData>.Fail("");
+        _repository.UpdateResult = OperationResult<LightningProtectorUpdateResult>.Fail("");
         var dialog = CreateEdit();
 
         dialog.ConfirmCommand.Execute(null);

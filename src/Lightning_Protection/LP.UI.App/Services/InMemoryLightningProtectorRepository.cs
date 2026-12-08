@@ -17,6 +17,8 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
 
     private readonly List<LightningProtectorListEntry> _entries = CreateSamples();
 
+    public Func<int, int>? RemoveAreas { get; set; }
+
     public string SourceName => "Not connected to a drawing";
 
     public OperationResult<IReadOnlyList<LightningProtectorListEntry>> GetAll() =>
@@ -44,20 +46,26 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
         return result;
     }
 
-    public OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto)
+    public OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas)
     {
         var index = _entries.FindIndex(e => e.Data.Number == number);
 
         if (index < 0)
-            return OperationResult<LightningProtectorBlockData>.Fail($"Lightning protector #{number} not found.");
+            return OperationResult<LightningProtectorUpdateResult>.Fail($"Lightning protector #{number} not found.");
 
         LightningProtectorListEntry entry = _entries[index];
         OperationResult<LightningProtectorBlockData> result = LightningProtectorBlockService.Update(entry.Data, dto);
 
-        if (result.IsSuccess)
-            _entries[index] = new LightningProtectorListEntry(result.Result, entry.Position, entry.LayoutName);
+        if (!result.IsSuccess)
+            return OperationResult<LightningProtectorUpdateResult>.Fail(result.Message, result.Exception);
 
-        return result;
+        _entries[index] = new LightningProtectorListEntry(result.Result, entry.Position, entry.LayoutName);
+
+        return OperationResult<LightningProtectorUpdateResult>.Ok(new LightningProtectorUpdateResult
+        {
+            Data = result.Result,
+            DeletedAreaCount = removeProtectionAreas ? RemoveAreas?.Invoke(number) ?? 0 : 0,
+        });
     }
 
     public OperationResult<int> Delete(int number)
@@ -65,7 +73,7 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
         if (_entries.RemoveAll(e => e.Data.Number == number) == 0)
             return OperationResult<int>.Fail($"Lightning protector #{number} not found.");
 
-        return OperationResult<int>.Ok(number);
+        return OperationResult<int>.Ok(RemoveAreas?.Invoke(number) ?? 0);
     }
 
     public OperationResult<bool> ToggleActive(int number)

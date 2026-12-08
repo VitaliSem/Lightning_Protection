@@ -6,6 +6,7 @@ namespace LP.Plugin.Models.ProtectionAreas;
 public class ProtectionAreaReferenceDto
 {
     public ObjectId Id { get; set; }
+    public string AreaId { get; set; } = string.Empty;
     public List<string> ProtectorHandles { get; set; } = [];
     public ProtectionAreaKind Kind { get; set; }
     public double HxM { get; set; }

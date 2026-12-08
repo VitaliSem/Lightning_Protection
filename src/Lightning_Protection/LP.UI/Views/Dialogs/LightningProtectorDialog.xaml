@@ -155,6 +155,11 @@
                       Content="Active (included in protection-area calculations)" AutomationProperties.Name="Active" />
             <TextBlock Text="A new lightning protector is always added as active." Style="{StaticResource HintText}"
                        Margin="20,0,0,6" Visibility="{Binding IsAddMode, Converter={StaticResource BoolToVisibility}}" />
+            <!-- The protection areas built with an edited protector are kept unless the user opts in -->
+            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding RemoveProtectionAreas}"
+                      Content="Delete the protection areas built with this lightning protector"
+                      AutomationProperties.Name="Delete protection areas"
+                      Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SaveAsTemplate, Mode=OneWay}" IsEnabled="{Binding CanSaveAsTemplate}"
                       Content="Save to database as a template"
                       ToolTip="Not available yet" ToolTipService.ShowOnDisabled="True" />

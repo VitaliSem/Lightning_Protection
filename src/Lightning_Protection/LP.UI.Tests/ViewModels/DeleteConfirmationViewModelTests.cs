@@ -18,6 +18,15 @@ public class DeleteConfirmationViewModelTests
     }
 
     [Fact]
+    public void Warning_SaysTheProtectionAreasAreDeletedToo()
+    {
+        var confirmation = new DeleteConfirmationViewModel(new LightningProtectorItemViewModel(Entry(4)));
+
+        Assert.Equal("The protection areas built with this lightning protector will also be deleted from the drawing.",
+            confirmation.Warning);
+    }
+
+    [Fact]
     public void Message_WithoutName_ShowsNumberOnly()
     {
         var entry = new LightningProtectorListEntry(new LightningProtectorBlockData(7, "", "", 20, true), new Point3D(0, 0));

@@ -42,6 +42,29 @@ public static class ProtectionAreaBuildHelper
     }
 
     /// <summary>
+    /// Erases every protection area of any kind the protector takes part in, labels included; returns how many areas
+    /// were removed.
+    /// </summary>
+    public static OperationResult<int> RemoveForProtector(Transaction tr, Database db, ObjectId protectorId, int number)
+    {
+        var links = ProtectionAreaFinder.FindAllByProtector(tr, db, protectorId);
+
+        if (links.Count == 0)
+            return OperationResult<int>.Ok(0);
+
+        ObjectId layerId = LayerHelper.GetLayerId(tr, db, LayerConstants.ProtectionAreas);
+
+        if (!layerId.IsNull && LayerHelper.IsLocked(tr, layerId))
+            return OperationResult<int>.Fail(string.Format(CultureInfo.InvariantCulture,
+                "Layer {0} is locked; unlock it to delete the protection areas of lightning protector #{1}.",
+                LayerConstants.ProtectionAreas, number));
+
+        Erase(tr, links.Select(a => a.Id));
+
+        return OperationResult<int>.Ok(ProtectionAreaFinder.Count(links));
+    }
+
+    /// <summary>
     /// Creates the area in the drawing: adds its entities and their label to model space on the area layer, links each
     /// to its protectors through extended data and makes the label annotative.
     /// </summary>

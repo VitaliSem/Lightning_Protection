@@ -34,6 +34,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private string _yText = "";
     private string _description = "";
     private bool _isActive = true;
+    private bool _removeProtectionAreas;
 
     // Shown together in the box at the bottom of the form: the error shared by several fields
     // (the coordinates) and the outcome of a failed save or pick.
@@ -157,6 +158,17 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         }
     }
 
+    // Only an edited protector can have protection areas; they are kept unless the user opts in.
+    public bool RemoveProtectionAreas
+    {
+        get => _removeProtectionAreas;
+        set
+        {
+            if (IsEditMode)
+                SetProperty(ref _removeProtectionAreas, value);
+        }
+    }
+
     // Saving templates to the database comes in a follow-up task.
     public bool SaveAsTemplate => false;
 
@@ -170,6 +182,8 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     public bool IsPickRequested { get; private set; }
 
     public LightningProtectorBlockData? Saved { get; private set; }
+
+    public int DeletedAreaCount { get; private set; }
 
     public ICommand ConfirmCommand { get; }
 
@@ -212,22 +226,23 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         if (!Validate())
             return;
 
-        OperationResult<LightningProtectorBlockData> result = _editedNumber.HasValue ? Update(_editedNumber.Value) : Insert();
+        var (saved, message) = _editedNumber.HasValue ? Update(_editedNumber.Value) : Insert();
 
-        if (!result.IsSuccess || result.Result is null)
+        if (saved is null)
         {
-            SetOutcome(!string.IsNullOrEmpty(result.Message) ? result.Message
+            SetOutcome(message.Length > 0 ? message
                 : IsEditMode ? "The lightning protector was not updated."
                 : "The lightning protector was not added.");
             return;
         }
 
-        Saved = result.Result;
+        Saved = saved;
         CloseRequested?.Invoke(this, true);
     }
 
-    private OperationResult<LightningProtectorBlockData> Insert() =>
-        _repository.Insert(new LightningProtectorInsertDto
+    private (LightningProtectorBlockData? Saved, string Message) Insert()
+    {
+        OperationResult<LightningProtectorBlockData> result = _repository.Insert(new LightningProtectorInsertDto
         {
             Position = new Point3D(ParseNumber(XText), ParseNumber(YText)),
             Name = Name,
@@ -238,8 +253,12 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
             Description = Description,
         });
 
-    private OperationResult<LightningProtectorBlockData> Update(int number) =>
-        _repository.Update(number, new LightningProtectorBlockUpdateDto
+        return (result.IsSuccess ? result.Result : null, result.Message ?? "");
+    }
+
+    private (LightningProtectorBlockData? Saved, string Message) Update(int number)
+    {
+        OperationResult<LightningProtectorUpdateResult> result = _repository.Update(number, new LightningProtectorBlockUpdateDto
         {
             Name = Name,
             Title = Title,
@@ -248,7 +267,15 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
             BaseHeightM = ParseOptionalNumber(BaseHeightText),
             Description = Description,
             IsActive = IsActive,
-        });
+        }, RemoveProtectionAreas);
+
+        if (!result.IsSuccess || result.Result is null)
+            return (null, result.Message ?? "");
+
+        DeletedAreaCount = result.Result.DeletedAreaCount;
+
+        return (result.Result.Data, result.Message ?? "");
+    }
 
     private string SelectedTypeName => SelectedType == NoType ? "" : SelectedType.Name;
 

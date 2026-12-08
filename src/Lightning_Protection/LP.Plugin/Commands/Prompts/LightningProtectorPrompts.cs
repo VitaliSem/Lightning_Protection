@@ -81,13 +81,17 @@ public static class LightningProtectorPrompts
 
     private static string ToTypeKeyword(string typeName) => typeName.Replace(" ", "_");
 
-    public static KeywordPromptDto ConfirmDelete(int number, string name) => CommonPrompts.YesNoPrompt(
-        string.IsNullOrWhiteSpace(name)
-            ? $"\nDelete lightning protector #{number}?"
-            : $"\nDelete lightning protector #{number} ({name})?",
+    public static KeywordPromptDto ConfirmDelete(int number, string name, int areaCount) => CommonPrompts.YesNoPrompt(
+        (string.IsNullOrWhiteSpace(name)
+            ? $"\nDelete lightning protector #{number}"
+            : $"\nDelete lightning protector #{number} ({name})")
+        + (areaCount > 0 ? $" and its protection areas ({areaCount})?" : "?"),
         defaultValue: false);
 
     public static KeywordPromptDto IsActive(bool current) => CommonPrompts.YesNoPrompt("\nIs active", current);
+
+    public static KeywordPromptDto ConfirmRemoveAreas(int number, int areaCount) => CommonPrompts.YesNoPrompt(
+        $"\nRemove the protection areas built for lightning protector #{number} ({areaCount})?", defaultValue: false);
 
     private static TextPromptDto EditText(TextPromptDto source, string label, string current) => new()
     {

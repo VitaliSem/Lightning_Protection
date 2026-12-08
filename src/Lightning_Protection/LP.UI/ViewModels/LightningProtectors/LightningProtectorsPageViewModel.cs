@@ -15,6 +15,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
     private const string InsertedMessage = "Lightning protector #{0} added to the drawing.";
     private const string UpdatedMessage = "Lightning protector #{0} updated.";
     private const string DeletedMessage = "Lightning protector #{0} deleted.";
+    private const string AreasDeletedMessage = " Protection areas deleted: {0}.";
     private const string ActivatedMessage = "Lightning protector #{0} is now active.";
     private const string DeactivatedMessage = "Lightning protector #{0} is now inactive.";
 
@@ -143,7 +144,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry);
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
-            ReloadAndReport(dialog.Saved.Number, UpdatedMessage);
+            ReloadAndReport(dialog.Saved.Number, UpdatedMessage + FormatAreasDeleted(dialog.DeletedAreaCount));
     }
 
     private void Delete()
@@ -162,9 +163,12 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         if (!_isStatusLoadError)
             SetStatus(deleted.IsSuccess
-                ? string.Format(CultureInfo.InvariantCulture, DeletedMessage, confirmation.Number)
+                ? string.Format(CultureInfo.InvariantCulture, DeletedMessage, confirmation.Number) + FormatAreasDeleted(deleted.Result)
                 : deleted.Message ?? "", isLoadError: false);
     }
+
+    private static string FormatAreasDeleted(int count) =>
+        count > 0 ? string.Format(CultureInfo.InvariantCulture, AreasDeletedMessage, count) : "";
 
     private void ToggleActive()
     {

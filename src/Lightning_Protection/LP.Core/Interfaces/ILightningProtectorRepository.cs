@@ -18,10 +18,13 @@ namespace LP.Core.Interfaces
         /// <summary>Adds a new lightning protector; returns the data of the added protector.</summary>
         OperationResult<LightningProtectorBlockData> Insert(LightningProtectorInsertDto dto);
 
-        /// <summary>Changes the values of the lightning protector with the given number; returns its new data.</summary>
-        OperationResult<LightningProtectorBlockData> Update(int number, LightningProtectorBlockUpdateDto dto);
+        /// <summary>
+        /// Changes the values of the lightning protector with the given number and, on request, deletes the protection areas
+        /// it takes part in; returns its new data and how many areas were deleted.
+        /// </summary>
+        OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas);
 
-        /// <summary>Deletes the lightning protector with the given number; returns its number.</summary>
+        /// <summary>Deletes the lightning protector with the given number and the protection areas it takes part in; returns how many areas were deleted.</summary>
         OperationResult<int> Delete(int number);
 
         /// <summary>Switches the lightning protector with the given number between active and inactive; returns its new status.</summary>

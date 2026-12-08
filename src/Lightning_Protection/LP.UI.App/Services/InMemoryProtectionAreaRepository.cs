@@ -74,6 +74,8 @@ public class InMemoryProtectionAreaRepository : IProtectionAreaRepository
             : OperationResult<int>.Fail("The selected protection areas are no longer in memory.");
     }
 
+    public int RemoveByProtector(int number) => _areas.RemoveAll(a => a.Numbers.Contains(number));
+
     public OperationResult<double> GetSpanLength(int number1, int number2)
     {
         var entries = _protectors.GetAll().Result ?? [];

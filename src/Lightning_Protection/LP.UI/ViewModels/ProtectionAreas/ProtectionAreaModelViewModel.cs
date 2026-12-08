@@ -44,7 +44,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
         Reliabilities = method.Reliabilities.Select(r => new ReliabilityOptionViewModel(r)).ToList();
         _selectedReliability = Reliabilities.FirstOrDefault(r => r.Reliability == DefaultReliability) ?? Reliabilities[0];
 
-        BuildCommand = new RelayCommand(Build);
+        BuildCommand = new RelayCommand(Build, () => HasProtectorsToSelect);
     }
 
     protected CalculationMethodOption Method { get; }
@@ -107,6 +107,8 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
     public bool HasResultMessage => ResultMessage.Length > 0;
 
     public ICommand BuildCommand { get; }
+
+    public bool HasProtectorsToSelect => Protectors.Any(o => o != ProtectorOptionViewModel.None && o.IsAvailable);
 
     public event EventHandler? Built;
 
