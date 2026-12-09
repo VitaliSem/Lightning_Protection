@@ -1,0 +1,607 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Protectors_Title" xml:space="preserve">
+    <value>Молниеприёмники</value>
+  </data>
+  <data name="Protectors_Summary" xml:space="preserve">
+    <value>{0} шт · активно {1}</value>
+  </data>
+  <data name="Protectors_SelectedNone" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="Protectors_ToggleStatus" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="Protectors_Inserted" xml:space="preserve">
+    <value>Молниеприёмник №{0} добавлен на чертёж.</value>
+  </data>
+  <data name="Protectors_Updated" xml:space="preserve">
+    <value>Молниеприёмник №{0} изменён.</value>
+  </data>
+  <data name="Protectors_Deleted" xml:space="preserve">
+    <value>Молниеприёмник №{0} удалён.</value>
+  </data>
+  <data name="Protectors_AreasDeleted" xml:space="preserve">
+    <value> Удалено зон защиты: {0}.</value>
+  </data>
+  <data name="Protectors_Activated" xml:space="preserve">
+    <value>Молниеприёмник №{0} теперь активен.</value>
+  </data>
+  <data name="Protectors_Deactivated" xml:space="preserve">
+    <value>Молниеприёмник №{0} теперь неактивен.</value>
+  </data>
+  <data name="Protectors_StatusActive" xml:space="preserve">
+    <value>Активен</value>
+  </data>
+  <data name="Protectors_StatusInactive" xml:space="preserve">
+    <value>Неактивен</value>
+  </data>
+  <data name="Protectors_PaperSpaceToolTip" xml:space="preserve">
+    <value>Координаты в пространстве листа (лист «{0}»).</value>
+  </data>
+  <data name="Protectors_FocusToolTip" xml:space="preserve">
+    <value>Показать {0} на чертеже</value>
+  </data>
+  <data name="DeleteProtector_WindowTitle" xml:space="preserve">
+    <value>Удаление молниеприёмника</value>
+  </data>
+  <data name="DeleteProtector_Message" xml:space="preserve">
+    <value>Удалить молниеприёмник {0}?</value>
+  </data>
+  <data name="DeleteProtector_Warning" xml:space="preserve">
+    <value>Зоны защиты, построенные с этим молниеприёмником, также будут удалены с чертежа.</value>
+  </data>
+  <data name="Delete_Hint" xml:space="preserve">
+    <value>Удаление нельзя отменить из этого окна.</value>
+  </data>
+  <data name="ProtectorDialog_AddTitle" xml:space="preserve">
+    <value>Добавление молниеприёмника</value>
+  </data>
+  <data name="ProtectorDialog_EditTitle" xml:space="preserve">
+    <value>Изменение молниеприёмника — {0}</value>
+  </data>
+  <data name="ProtectorDialog_NumberHint" xml:space="preserve">
+    <value>Номер №{0} присваивается автоматически.</value>
+  </data>
+  <data name="ProtectorDialog_AddPositionHint" xml:space="preserve">
+    <value>Мировые координаты текущего пространства (пространство модели или текущий лист).</value>
+  </data>
+  <data name="ProtectorDialog_EditPositionHint" xml:space="preserve">
+    <value>Положение нельзя изменить в режиме изменения.</value>
+  </data>
+  <data name="ProtectorDialog_PaperSpacePositionHint" xml:space="preserve">
+    <value>Координаты в пространстве листа (лист «{0}»). </value>
+  </data>
+  <data name="ProtectorDialog_UnknownTypeDescription" xml:space="preserve">
+    <value>Тип, сохранённый на чертеже; его нет в списке типов.</value>
+  </data>
+  <data name="ProtectorDialog_Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ProtectorDialog_Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="ProtectorDialog_NoType" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="ProtectorDialog_NoTypeDescription" xml:space="preserve">
+    <value>Без типа: тип молниеприёмника остаётся пустым.</value>
+  </data>
+  <data name="ProtectorDialog_NotUpdated" xml:space="preserve">
+    <value>Молниеприёмник не изменён.</value>
+  </data>
+  <data name="ProtectorDialog_NotAdded" xml:space="preserve">
+    <value>Молниеприёмник не добавлен.</value>
+  </data>
+  <data name="ProtectorDialog_NameField" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="ProtectorDialog_TitleField" xml:space="preserve">
+    <value>Наименование</value>
+  </data>
+  <data name="ProtectorDialog_DescriptionField" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="ProtectorDialog_TextTooLong" xml:space="preserve">
+    <value>Поле «{0}» не должно превышать {1} символов (введено {2}).</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeightNotNumber" xml:space="preserve">
+    <value>Высота основания должна быть числом.</value>
+  </data>
+  <data name="ProtectorDialog_HeightRequired" xml:space="preserve">
+    <value>Введите высоту.</value>
+  </data>
+  <data name="ProtectorDialog_HeightNotNumber" xml:space="preserve">
+    <value>Высота должна быть числом.</value>
+  </data>
+  <data name="ProtectorDialog_HeightNotPositive" xml:space="preserve">
+    <value>Высота должна быть больше 0 м.</value>
+  </data>
+  <data name="ProtectorDialog_HeightTooLarge" xml:space="preserve">
+    <value>Высота не должна превышать {0} м.</value>
+  </data>
+  <data name="ProtectorDialog_PositionRequired" xml:space="preserve">
+    <value>Введите X и Y или укажите положение на чертеже.</value>
+  </data>
+  <data name="ProtectorDialog_PositionNotNumbers" xml:space="preserve">
+    <value>X и Y должны быть числами.</value>
+  </data>
+  <data name="ProtectorType_Airrod" xml:space="preserve">
+    <value>Молниеприёмный стержень</value>
+  </data>
+  <data name="ProtectorType_Airrod_Description" xml:space="preserve">
+    <value>Вертикальный стержневой элемент, устанавливаемый непосредственно на кровлю, фасад, трубостойку, треногу или портал подстанции.</value>
+  </data>
+  <data name="ProtectorType_Airmast" xml:space="preserve">
+    <value>Молниеотвод-мачта</value>
+  </data>
+  <data name="ProtectorType_Airmast_Description" xml:space="preserve">
+    <value>Отдельно стоящая несущая конструкция (трубчатая или решётчатая) на собственном фундаменте или основании.</value>
+  </data>
+  <data name="ProtectorType_Isolatedterminal" xml:space="preserve">
+    <value>Изолированный молниеприёмник</value>
+  </data>
+  <data name="ProtectorType_Isolatedterminal_Description" xml:space="preserve">
+    <value>Стержень или мачта с изолирующей вставкой для соблюдения требуемого безопасного расстояния до токопроводящих частей сооружения.</value>
+  </data>
+  <data name="ProtectorType_Combinedmast" xml:space="preserve">
+    <value>Совмещённая мачта</value>
+  </data>
+  <data name="ProtectorType_Combinedmast_Description" xml:space="preserve">
+    <value>Конструкция двойного назначения (прожекторная мачта, опора освещения или башня) с молниеприёмным стержнем наверху.</value>
+  </data>
+  <data name="ProtectorType_Suspensionpoint" xml:space="preserve">
+    <value>Точка подвеса троса</value>
+  </data>
+  <data name="ProtectorType_Suspensionpoint_Description" xml:space="preserve">
+    <value>Узел крепления молниеприёмного троса к мачте, опоре или конструкции здания.</value>
+  </data>
+  <data name="Areas_Title" xml:space="preserve">
+    <value>Зоны защиты</value>
+  </data>
+  <data name="Areas_Subtitle" xml:space="preserve">
+    <value>{0} на чертеже</value>
+  </data>
+  <data name="Areas_Deleted" xml:space="preserve">
+    <value>Удалено зон защиты: {0}.</value>
+  </data>
+  <data name="Areas_Count" xml:space="preserve">
+    <value>Зон: {0}</value>
+  </data>
+  <data name="Areas_SelectedOfTotal" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="Areas_DeleteSelectedCount" xml:space="preserve">
+    <value>Удалить выбранные ({0})</value>
+  </data>
+  <data name="Areas_DeleteSelected" xml:space="preserve">
+    <value>Удалить выбранные</value>
+  </data>
+  <data name="AreaKind_NotSpecified" xml:space="preserve">
+    <value>Не задано</value>
+  </data>
+  <data name="AreaKind_SingleRod" xml:space="preserve">
+    <value>Одиночный стержневой</value>
+  </data>
+  <data name="AreaKind_SingleWire" xml:space="preserve">
+    <value>Одиночный тросовый</value>
+  </data>
+  <data name="AreaKind_DoubleRod" xml:space="preserve">
+    <value>Двойной стержневой</value>
+  </data>
+  <data name="AreaKind_DoubleWire" xml:space="preserve">
+    <value>Двойной тросовый</value>
+  </data>
+  <data name="AreaKind_Combined" xml:space="preserve">
+    <value>Многократный стержневой</value>
+  </data>
+  <data name="DeleteAreas_WindowTitle" xml:space="preserve">
+    <value>Удаление зон защиты</value>
+  </data>
+  <data name="DeleteAreas_Message" xml:space="preserve">
+    <value>Удалить выбранные зоны защиты с чертежа?</value>
+  </data>
+  <data name="DeleteAreas_Hint" xml:space="preserve">
+    <value>Молниеприёмники не удаляются. Удаление нельзя отменить из этого окна.</value>
+  </data>
+  <data name="Methods_SectionCaption" xml:space="preserve">
+    <value>МЕТОДИКА РАСЧЁТА</value>
+  </data>
+  <data name="Method_SN_4_04_03_Code" xml:space="preserve">
+    <value>СН 4.04.03</value>
+  </data>
+  <data name="Method_SN_4_04_03_Name" xml:space="preserve">
+    <value>СН 4.04.03-2020</value>
+  </data>
+  <data name="Method_SN_4_04_03_Description" xml:space="preserve">
+    <value>Раздел 10.1 СН 4.04.03-2020: зоны защиты стержневых и тросовых молниеприёмников высотой до 150 м.</value>
+  </data>
+  <data name="Model_LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить молниеприёмники.</value>
+  </data>
+  <data name="Model_PickedInactive" xml:space="preserve">
+    <value>Молниеприёмник №{0} неактивен. Выберите другой молниеприёмник.</value>
+  </data>
+  <data name="Model_PickedNotListed" xml:space="preserve">
+    <value>Молниеприёмника №{0} нет в списке.</value>
+  </data>
+  <data name="Model_PickedUnavailable" xml:space="preserve">
+    <value>{0} Выберите другой молниеприёмник.</value>
+  </data>
+  <data name="Model_HxRequired" xml:space="preserve">
+    <value>Введите высоту защищаемого уровня hx.</value>
+  </data>
+  <data name="Model_HxNotNumber" xml:space="preserve">
+    <value>hx должна быть числом.</value>
+  </data>
+  <data name="Model_HxNegative" xml:space="preserve">
+    <value>hx не может быть отрицательной.</value>
+  </data>
+  <data name="Model_HxTooHigh" xml:space="preserve">
+    <value>hx должна быть меньше высоты молниеприёмника ({0} м).</value>
+  </data>
+  <data name="Model_NotBuilt" xml:space="preserve">
+    <value>Зона защиты не построена.</value>
+  </data>
+  <data name="Model_Built" xml:space="preserve">
+    <value>Зона защиты построена.</value>
+  </data>
+  <data name="Model_NoProtector" xml:space="preserve">
+    <value>Не выбран</value>
+  </data>
+  <data name="Model_ProtectorHeight" xml:space="preserve">
+    <value>h = {0} м</value>
+  </data>
+  <data name="Model_ProtectorOnLayout" xml:space="preserve">
+    <value>Молниеприёмник №{0} находится на листе «{1}»; зоны защиты строятся только в пространстве модели.</value>
+  </data>
+  <data name="Model_OnLayout" xml:space="preserve">
+    <value>на листе</value>
+  </data>
+  <data name="Pair_AlreadySelected" xml:space="preserve">
+    <value>Молниеприёмник №{0} уже выбран в качестве {1}. Выберите другой молниеприёмник.</value>
+  </data>
+  <data name="DoubleRod_FirstPosition" xml:space="preserve">
+    <value>первого молниеприёмника</value>
+  </data>
+  <data name="DoubleRod_SecondPosition" xml:space="preserve">
+    <value>второго молниеприёмника</value>
+  </data>
+  <data name="DoubleRod_SelectFirst" xml:space="preserve">
+    <value>Выберите первый молниеприёмник.</value>
+  </data>
+  <data name="DoubleRod_SelectSecond" xml:space="preserve">
+    <value>Выберите второй молниеприёмник.</value>
+  </data>
+  <data name="DoubleRod_SameProtectors" xml:space="preserve">
+    <value>Выберите два разных молниеприёмника.</value>
+  </data>
+  <data name="SingleWire_FirstPosition" xml:space="preserve">
+    <value>точки подвеса A</value>
+  </data>
+  <data name="SingleWire_SecondPosition" xml:space="preserve">
+    <value>точки подвеса B</value>
+  </data>
+  <data name="SingleWire_SelectFirst" xml:space="preserve">
+    <value>Выберите молниеприёмник точки подвеса A.</value>
+  </data>
+  <data name="SingleWire_SelectSecond" xml:space="preserve">
+    <value>Выберите молниеприёмник точки подвеса B.</value>
+  </data>
+  <data name="SingleWire_SameProtectors" xml:space="preserve">
+    <value>Выберите два разных молниеприёмника в качестве точек подвеса.</value>
+  </data>
+  <data name="Combined_SelectedHeader" xml:space="preserve">
+    <value>Выбранные молниеприёмники ({0})</value>
+  </data>
+  <data name="Combined_SelectedInactive" xml:space="preserve">
+    <value>Молниеприёмник №{0} неактивен.</value>
+  </data>
+  <data name="Combined_SelectedNotListed" xml:space="preserve">
+    <value>Молниеприёмника №{0} нет в списке.</value>
+  </data>
+  <data name="Combined_LeftUnchecked" xml:space="preserve">
+    <value>{0} Он не отмечен.</value>
+  </data>
+  <data name="Combined_OnLayoutSuffix" xml:space="preserve">
+    <value> — на листе</value>
+  </data>
+  <data name="Protectors_AddToolTip" xml:space="preserve">
+    <value>Добавить молниеприёмник</value>
+  </data>
+  <data name="Common_Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Protectors_EditToolTip" xml:space="preserve">
+    <value>Изменить выбранный молниеприёмник</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Protectors_DeleteToolTip" xml:space="preserve">
+    <value>Удалить выбранный молниеприёмник</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Protectors_ToggleToolTip" xml:space="preserve">
+    <value>Переключить выбранный молниеприёмник между активным и неактивным</value>
+  </data>
+  <data name="Protectors_SelectedLabel" xml:space="preserve">
+    <value>Выбран:</value>
+  </data>
+  <data name="Protectors_OnTheDrawing" xml:space="preserve">
+    <value>На чертеже</value>
+  </data>
+  <data name="Protectors_ColumnStatus" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="Protectors_ColumnNumber" xml:space="preserve">
+    <value>№</value>
+  </data>
+  <data name="Protectors_ColumnName" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Protectors_ColumnTitle" xml:space="preserve">
+    <value>Наименование</value>
+  </data>
+  <data name="Protectors_ColumnType" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Protectors_ColumnHeight" xml:space="preserve">
+    <value>h, м</value>
+  </data>
+  <data name="Protectors_ColumnBase" xml:space="preserve">
+    <value>Осн., м</value>
+  </data>
+  <data name="Protectors_ColumnPosition" xml:space="preserve">
+    <value>X; Y</value>
+  </data>
+  <data name="Protectors_GoToDrawing" xml:space="preserve">
+    <value>Перейти к чертежу</value>
+  </data>
+  <data name="Protectors_Empty" xml:space="preserve">
+    <value>На чертеже нет молниеприёмников.</value>
+  </data>
+  <data name="Protectors_EmptyHint" xml:space="preserve">
+    <value>Добавьте молниеприёмник кнопкой «Добавить».</value>
+  </data>
+  <data name="Protectors_InactiveHint" xml:space="preserve">
+    <value>Неактивные молниеприёмники не участвуют в расчёте зон защиты.</value>
+  </data>
+  <data name="Common_LastActionResult" xml:space="preserve">
+    <value>Результат последнего действия:</value>
+  </data>
+  <data name="Areas_DeleteToolTip" xml:space="preserve">
+    <value>Удалить отмеченные зоны защиты с чертежа</value>
+  </data>
+  <data name="Areas_SelectedLabel" xml:space="preserve">
+    <value>Выбрано:</value>
+  </data>
+  <data name="Common_ClearSelection" xml:space="preserve">
+    <value>Снять выбор</value>
+  </data>
+  <data name="Areas_BuiltOnTheDrawing" xml:space="preserve">
+    <value>Построено на чертеже</value>
+  </data>
+  <data name="Common_SelectAll" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="Areas_ColumnHandle" xml:space="preserve">
+    <value>Дескриптор</value>
+  </data>
+  <data name="Areas_ColumnMethod" xml:space="preserve">
+    <value>Методика расчёта</value>
+  </data>
+  <data name="Areas_ColumnKind" xml:space="preserve">
+    <value>Тип зоны</value>
+  </data>
+  <data name="Areas_ColumnReliability" xml:space="preserve">
+    <value>Надёжность</value>
+  </data>
+  <data name="Areas_ColumnHx" xml:space="preserve">
+    <value>Hx, м</value>
+  </data>
+  <data name="Areas_ColumnProtectors" xml:space="preserve">
+    <value>Молниеприёмники</value>
+  </data>
+  <data name="Areas_Empty" xml:space="preserve">
+    <value>На чертеже нет построенных зон защиты.</value>
+  </data>
+  <data name="Areas_EmptyHint" xml:space="preserve">
+    <value>Постройте зону в одном из разделов методики расчёта.</value>
+  </data>
+  <data name="Areas_Hint" xml:space="preserve">
+    <value>Отметьте зоны и нажмите «Удалить выбранные». Флажок в заголовке выбирает все зоны.</value>
+  </data>
+  <data name="Method_BuildArea" xml:space="preserve">
+    <value>Построить зону</value>
+  </data>
+  <data name="Method_CalculationModel" xml:space="preserve">
+    <value>Расчётная модель</value>
+  </data>
+  <data name="Method_SingleRodToolTip" xml:space="preserve">
+    <value>Зона защиты одного стержневого молниеприёмника</value>
+  </data>
+  <data name="Method_DoubleRodToolTip" xml:space="preserve">
+    <value>Зона защиты двух стержневых молниеприёмников, работающих совместно</value>
+  </data>
+  <data name="Method_SingleWireToolTip" xml:space="preserve">
+    <value>Зона защиты троса, натянутого между двумя молниеприёмниками</value>
+  </data>
+  <data name="Method_CombinedToolTip" xml:space="preserve">
+    <value>Одна общая зона защиты нескольких стержневых молниеприёмников</value>
+  </data>
+  <data name="Method_ProtectedHeight" xml:space="preserve">
+    <value>Высота защищаемого уровня hx</value>
+  </data>
+  <data name="Method_ProtectedHeightToolTip" xml:space="preserve">
+    <value>Высота защищаемого уровня над землёй</value>
+  </data>
+  <data name="Method_Reliability" xml:space="preserve">
+    <value>Надёжность защиты Pз</value>
+  </data>
+  <data name="Method_ReplaceExisting" xml:space="preserve">
+    <value>Заменить существующие зоны защиты</value>
+  </data>
+  <data name="Method_ReplaceExistingToolTip" xml:space="preserve">
+    <value>Перед построением новой зоны удаляет зоны защиты этой модели, построенные для выбранных молниеприёмников</value>
+  </data>
+  <data name="Method_InactiveHint" xml:space="preserve">
+    <value>Неактивные молниеприёмники не показаны: они не участвуют в расчёте зон защиты.</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ProtectorDialog_NameToolTip" xml:space="preserve">
+    <value>Краткое обозначение на чертеже, например МП-7</value>
+  </data>
+  <data name="ProtectorDialog_TitleToolTip" xml:space="preserve">
+    <value>Полное наименование, например Мачта ММ-30</value>
+  </data>
+  <data name="ProtectorDialog_Height" xml:space="preserve">
+    <value>Высота h</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeight" xml:space="preserve">
+    <value>Высота основания</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeightToolTip" xml:space="preserve">
+    <value>Отметка основания молниеприёмника; оставьте пустым, если не задана</value>
+  </data>
+  <data name="ProtectorDialog_Position" xml:space="preserve">
+    <value>Положение на чертеже</value>
+  </data>
+  <data name="ProtectorDialog_PickToolTip" xml:space="preserve">
+    <value>Указать положение на чертеже</value>
+  </data>
+  <data name="Common_Pick" xml:space="preserve">
+    <value>Указать</value>
+  </data>
+  <data name="ProtectorDialog_DescriptionToolTip" xml:space="preserve">
+    <value>Произвольный текст в атрибутах блока, например На кровле здания 2</value>
+  </data>
+  <data name="ProtectorDialog_Active" xml:space="preserve">
+    <value>Активен (участвует в расчёте зон защиты)</value>
+  </data>
+  <data name="ProtectorDialog_AlwaysActiveHint" xml:space="preserve">
+    <value>Новый молниеприёмник всегда добавляется активным.</value>
+  </data>
+  <data name="ProtectorDialog_RemoveAreas" xml:space="preserve">
+    <value>Удалить зоны защиты, построенные с этим молниеприёмником</value>
+  </data>
+  <data name="ProtectorDialog_SaveAsTemplate" xml:space="preserve">
+    <value>Сохранить в базу как шаблон</value>
+  </data>
+  <data name="Common_NotAvailableYet" xml:space="preserve">
+    <value>Пока недоступно</value>
+  </data>
+  <data name="Combined_SelectOnDrawingToolTip" xml:space="preserve">
+    <value>Выбрать молниеприёмники на чертеже рамкой (неактивные не учитываются)</value>
+  </data>
+  <data name="Combined_SelectOnDrawing" xml:space="preserve">
+    <value>Выбрать на чертеже</value>
+  </data>
+  <data name="Combined_Empty" xml:space="preserve">
+    <value>На чертеже нет активных молниеприёмников.</value>
+  </data>
+  <data name="Combined_EmptyHint" xml:space="preserve">
+    <value>Добавьте или активируйте молниеприёмники на странице «Молниеприёмники».</value>
+  </data>
+  <data name="DoubleRod_Pair" xml:space="preserve">
+    <value>Пара молниеприёмников</value>
+  </data>
+  <data name="DoubleRod_PickFirstToolTip" xml:space="preserve">
+    <value>Указать первый молниеприёмник на чертеже</value>
+  </data>
+  <data name="DoubleRod_PickSecondToolTip" xml:space="preserve">
+    <value>Указать второй молниеприёмник на чертеже</value>
+  </data>
+  <data name="SingleRod_Protector" xml:space="preserve">
+    <value>Молниеприёмник</value>
+  </data>
+  <data name="SingleRod_PickToolTip" xml:space="preserve">
+    <value>Указать молниеприёмник на чертеже</value>
+  </data>
+  <data name="SingleWire_SuspensionPoints" xml:space="preserve">
+    <value>Точки подвеса троса</value>
+  </data>
+  <data name="SingleWire_PickFirstToolTip" xml:space="preserve">
+    <value>Указать молниеприёмник точки подвеса A на чертеже</value>
+  </data>
+  <data name="SingleWire_PickSecondToolTip" xml:space="preserve">
+    <value>Указать молниеприёмник точки подвеса B на чертеже</value>
+  </data>
+  <data name="SingleWire_SpanLength" xml:space="preserve">
+    <value>Длина пролёта</value>
+  </data>
+  <data name="SingleWire_SpanLengthToolTip" xml:space="preserve">
+    <value>Расстояние по горизонтали между точками подвеса</value>
+  </data>
+  <data name="Common_UnitMeters" xml:space="preserve">
+    <value>м</value>
+  </data>
+  <data name="Main_WindowTitle" xml:space="preserve">
+    <value>Молниезащита v{0}</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Settings_Subtitle" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="Settings_Header" xml:space="preserve">
+    <value>Настройки приложения</value>
+  </data>
+  <data name="Settings_TabGeneral" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="Settings_InterfaceCard" xml:space="preserve">
+    <value>Интерфейс</value>
+  </data>
+  <data name="Settings_InterfaceLanguage" xml:space="preserve">
+    <value>Язык интерфейса</value>
+  </data>
+  <data name="Settings_DropToDefault" xml:space="preserve">
+    <value>Сбросить по умолчанию</value>
+  </data>
+  <data name="Settings_DropToDefaultToolTip" xml:space="preserve">
+    <value>Возвращает настройки по умолчанию; нажмите «Применить», чтобы сохранить их</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Settings_StatusIdle" xml:space="preserve">
+    <value>Сохранено в профиле пользователя</value>
+  </data>
+  <data name="Settings_StatusUnsaved" xml:space="preserve">
+    <value>● Есть несохранённые изменения</value>
+  </data>
+  <data name="Settings_StatusSaved" xml:space="preserve">
+    <value>✓ Настройки сохранены</value>
+  </data>
+  <data name="Settings_StatusFailed" xml:space="preserve">
+    <value>✕ Настройки не сохранены. {0}</value>
+  </data>
+  <data name="Settings_UnsupportedLanguage" xml:space="preserve">
+    <value>Язык «{0}» не поддерживается.</value>
+  </data>
+  <data name="Settings_LoadWarning" xml:space="preserve">
+    <value>Часть настроек не удалось прочитать, используются значения по умолчанию.
+{0}</value>
+  </data>
+  <data name="ProtectorDialog_EditNumberHint" xml:space="preserve">
+    <value>Номер №{0} изменить нельзя.</value>
+  </data>
+</root>

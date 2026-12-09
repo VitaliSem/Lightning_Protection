@@ -2,6 +2,8 @@ using System.Globalization;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.UI.Infrastructure;
+using LP.UI.Localization;
+using LP.UI.Resources;
 using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -28,15 +30,14 @@ public class CombinedProtectorItemViewModel : ObservableObject
         Number = data.Number;
         NumberText = item.NumberText;
         ProtectorHeightM = LightningProtectorBlockService.GetProtectorHeight(data);
-        HeightText = "h = " + LightningProtectorItemViewModel.FormatMeters(ProtectorHeightM) + " m";
+        HeightText = string.Format(CultureInfo.InvariantCulture, Strings.Model_ProtectorHeight, LightningProtectorItemViewModel.FormatMeters(ProtectorHeightM));
 
         UnavailableReason = isOnLayout
-            ? string.Format(CultureInfo.InvariantCulture,
-                "Lightning protector #{0} is on layout \"{1}\"; protection areas are built in model space only.", data.Number, entry.LayoutName)
+            ? string.Format(CultureInfo.InvariantCulture, Strings.Model_ProtectorOnLayout, data.Number, entry.LayoutName)
             : "";
 
-        var description = string.Join(Separator, new[] { data.Name?.Trim() ?? "", data.Type?.Trim() ?? "" }.Where(p => p.Length > 0));
-        Text = description + (isOnLayout ? " — on a layout" : "");
+        var description = string.Join(Separator, new[] { data.Name?.Trim() ?? "", DisplayTexts.ProtectorType(data.Type) }.Where(p => p.Length > 0));
+        Text = description + (isOnLayout ? Strings.Combined_OnLayoutSuffix : "");
     }
 
     public int Number { get; }

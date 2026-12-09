@@ -1,6 +1,7 @@
 <Window x:Class="LP.UI.Views.Dialogs.LightningProtectorDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LP.UI.Localization"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:LP.UI.ViewModels.LightningProtectors"
@@ -8,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:LightningProtectorDialogViewModel}"
         Title="{Binding WindowTitle}"
         Icon="{DynamicResource AppIcon}"
-        Width="420" SizeToContent="Height"
+        Width="460" SizeToContent="Height"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=NameBox}"
@@ -36,7 +37,7 @@
         <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0"
                 Padding="12,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource Btn}" Content="Cancel" MinWidth="76" Margin="0,0,8,0" IsCancel="True" />
+                <Button Style="{StaticResource Btn}" Content="{loc:Loc Common_Cancel}" MinWidth="76" Margin="0,0,8,0" IsCancel="True" />
                 <Button Style="{StaticResource BtnPrimary}" MinWidth="76" IsDefault="True" Command="{Binding ConfirmCommand}"
                         AutomationProperties.Name="{Binding ConfirmText}">
                     <StackPanel Orientation="Horizontal">
@@ -62,26 +63,26 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" Style="{StaticResource FieldLabel}" />
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc ProtectorDialog_NameField}" Style="{StaticResource FieldLabel}" />
                 <TextBox Grid.Row="1" Grid.Column="0" x:Name="NameBox" Style="{StaticResource Input}"
                          Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxNameLength, Mode=OneTime}"
                          Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name"
-                         ToolTip="Short designation shown on the drawing, e.g. MP-7" />
+                         ToolTip="{loc:Loc ProtectorDialog_NameToolTip}" />
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Title" Style="{StaticResource FieldLabel}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Loc ProtectorDialog_TitleField}" Style="{StaticResource FieldLabel}" />
                 <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource Input}"
                          Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxTitleLength, Mode=OneTime}"
                          Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Title"
-                         ToolTip="Full title, e.g. Mast MM-30" />
+                         ToolTip="{loc:Loc ProtectorDialog_TitleToolTip}" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding NumberHintText}"
                            Style="{StaticResource HintText}" Margin="0,0,0,12" />
             </Grid>
 
             <!-- Type (optional, None by default): each option shows its description as a tooltip -->
-            <TextBlock Text="Type" Style="{StaticResource FieldLabel}" />
+            <TextBlock Text="{loc:Loc Protectors_ColumnType}" Style="{StaticResource FieldLabel}" />
             <ComboBox Style="{StaticResource Select}" Margin="0,0,0,12" AutomationProperties.Name="Type"
-                      ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name">
+                      ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="DisplayName">
                 <ComboBox.ToolTip>
                     <TextBlock Text="{Binding SelectedType.Description}" TextWrapping="Wrap" MaxWidth="300" />
                 </ComboBox.ToolTip>
@@ -105,19 +106,19 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}">
-                    <Run Text="Height h" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                    <Run Text="{loc:Loc ProtectorDialog_Height}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
                 </TextBlock>
-                <TextBox Grid.Row="1" Grid.Column="0" Style="{StaticResource UnitInput}" Tag="m" Margin="{StaticResource ValidatedFieldMargin}"
+                <TextBox Grid.Row="1" Grid.Column="0" Style="{StaticResource UnitInput}" Tag="{loc:Loc Common_UnitMeters}" Margin="{StaticResource ValidatedFieldMargin}"
                          Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Height" />
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Base height" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource UnitInput}" Tag="m" Margin="{StaticResource ValidatedFieldMargin}"
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Loc ProtectorDialog_BaseHeight}" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource UnitInput}" Tag="{loc:Loc Common_UnitMeters}" Margin="{StaticResource ValidatedFieldMargin}"
                          Text="{Binding BaseHeightText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Base height"
-                         ToolTip="Elevation of the protector base; leave empty when not set" />
+                         ToolTip="{loc:Loc ProtectorDialog_BaseHeightToolTip}" />
             </Grid>
 
             <TextBlock Style="{StaticResource FieldLabel}">
-                <Run Text="Position on the drawing" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                <Run Text="{loc:Loc ProtectorDialog_Position}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
             </TextBlock>
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -134,35 +135,35 @@
                          Validation.ErrorTemplate="{StaticResource GroupErrorTemplate}"
                          Text="{Binding YText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Y" />
                 <Button Grid.Column="4" Style="{StaticResource Btn}" Command="{Binding PickCommand}" AutomationProperties.Name="Pick"
-                        ToolTip="Pick the position on the drawing">
+                        ToolTip="{loc:Loc ProtectorDialog_PickToolTip}">
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" Margin="0,0,5,0" />
-                        <TextBlock Text="Pick" />
+                        <TextBlock Text="{loc:Loc Common_Pick}" />
                     </StackPanel>
                 </Button>
             </Grid>
             <TextBlock Text="{Binding PositionHintText}" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
-            <TextBlock Text="Description" Style="{StaticResource FieldLabel}" />
+            <TextBlock Text="{loc:Loc ProtectorDialog_DescriptionField}" Style="{StaticResource FieldLabel}" />
             <TextBox Style="{StaticResource Input}" Height="Auto" MinHeight="48" Padding="6,4" VerticalContentAlignment="Top"
                      TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxHeight="96"
                      Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxDescriptionLength, Mode=OneTime}"
                      Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Description"
-                     ToolTip="Free text stored in the block attributes, e.g. On the roof of building 2" />
+                     ToolTip="{loc:Loc ProtectorDialog_DescriptionToolTip}" />
 
             <!-- A new protector is always active; the status of an edited one can be switched -->
             <CheckBox Style="{StaticResource Check}" Margin="0" IsChecked="{Binding IsActive}" IsEnabled="{Binding IsEditMode}"
-                      Content="Active (included in protection-area calculations)" AutomationProperties.Name="Active" />
-            <TextBlock Text="A new lightning protector is always added as active." Style="{StaticResource HintText}"
+                      Content="{loc:Loc ProtectorDialog_Active}" AutomationProperties.Name="Active" />
+            <TextBlock Text="{loc:Loc ProtectorDialog_AlwaysActiveHint}" Style="{StaticResource HintText}"
                        Margin="20,0,0,6" Visibility="{Binding IsAddMode, Converter={StaticResource BoolToVisibility}}" />
             <!-- The protection areas built with an edited protector are kept unless the user opts in -->
             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding RemoveProtectionAreas}"
-                      Content="Delete the protection areas built with this lightning protector"
+                      Content="{loc:Loc ProtectorDialog_RemoveAreas}"
                       AutomationProperties.Name="Delete protection areas"
                       Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SaveAsTemplate, Mode=OneWay}" IsEnabled="{Binding CanSaveAsTemplate}"
-                      Content="Save to database as a template"
-                      ToolTip="Not available yet" ToolTipService.ShowOnDisabled="True" />
+                      Content="{loc:Loc ProtectorDialog_SaveAsTemplate}"
+                      ToolTip="{loc:Loc Common_NotAvailableYet}" ToolTipService.ShowOnDisabled="True" />
 
             <!-- Errors shared by several fields (the coordinates) and the outcome of a failed save or pick -->
             <Border Style="{StaticResource ErrorBox}" Margin="0,8,0,0"

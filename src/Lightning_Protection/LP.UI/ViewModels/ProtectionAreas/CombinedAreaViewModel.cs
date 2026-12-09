@@ -7,6 +7,7 @@ using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Models.ProtectionAreas;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -34,7 +35,7 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
     public bool IsEmpty => Items.Count == 0;
 
     public string SelectedCountText =>
-        string.Format(CultureInfo.InvariantCulture, "Selected lightning protectors ({0})", CheckedItems.Count);
+        string.Format(CultureInfo.InvariantCulture, Strings.Combined_SelectedHeader, CheckedItems.Count);
 
     public ICommand PickCommand { get; }
 
@@ -67,14 +68,14 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
 
             if (item is null)
                 refused.Add(string.Format(CultureInfo.InvariantCulture,
-                    IsInactive(number) ? "Lightning protector #{0} is inactive." : "Lightning protector #{0} is not in the list.", number));
+                    IsInactive(number) ? Strings.Combined_SelectedInactive : Strings.Combined_SelectedNotListed, number));
             else if (!item.IsAvailable)
                 refused.Add(item.UnavailableReason);
             else
                 item.Restore(true);
         }
 
-        SetErrorMessage(refused.Count > 0 ? string.Join("\n", refused.Select(r => r + " It is left unchecked.")) : "");
+        SetErrorMessage(refused.Count > 0 ? string.Join("\n", refused.Select(r => string.Format(CultureInfo.InvariantCulture, Strings.Combined_LeftUnchecked, r))) : "");
         OnCheckedChanged();
     }
 

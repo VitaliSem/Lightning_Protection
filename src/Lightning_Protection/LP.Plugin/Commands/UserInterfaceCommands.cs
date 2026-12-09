@@ -1,5 +1,6 @@
 using System.Windows;
 using Autodesk.AutoCAD.Runtime;
+using LP.Core.Services;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Drawing.ProtectionAreas;
@@ -31,7 +32,10 @@ public class UserInterfaceCommands
                 return;
             }
 
-            _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository());
+            var assemblyFolder = System.IO.Path.GetDirectoryName(typeof(UserInterfaceCommands).Assembly.Location) ?? "";
+            var settings = new JsonSettingsStore(JsonSettingsStore.GetDefaultsPath(assemblyFolder), JsonSettingsStore.GetUserSettingsPath());
+
+            _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository(), settings);
             _window.Closed += (_, _) => _window = null;
 
             AcUiApp.ShowModelessWindow(_window);

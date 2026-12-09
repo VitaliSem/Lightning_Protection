@@ -1,3 +1,5 @@
+using LP.Core.Models.Base;
+using LP.Core.Models.Settings;
 using LP.UI.Tests.Fakes;
 using LP.UI.ViewModels;
 using LP.UI.ViewModels.LightningProtectors;
@@ -10,8 +12,10 @@ public class MainViewModelTests
     private readonly FakeLightningProtectorRepository _protectors = new();
     private readonly FakeProtectionAreaRepository _areas = new();
     private readonly FakeDialogService _dialogService = new();
+    private readonly FakeSettingsStore _settings = new();
+    private readonly FakeLanguageSwitcher _language = new();
 
-    private MainViewModel Create() => new(_protectors, _areas, _dialogService);
+    private MainViewModel Create() => new(_protectors, _areas, _dialogService, _settings, _language);
 
     private static CalculationMethodPageViewModel MethodPage(MainViewModel main) =>
         main.Pages.OfType<CalculationMethodPageViewModel>().First();
@@ -99,6 +103,96 @@ public class MainViewModelTests
         methodPage.SingleRod.BuildCommand.Execute(null);
 
         Assert.Equal("0 on the drawing", areasPage.Subtitle);
+    }
+
+    [Fact]
+    public void Settings_AreApartFromThePages()
+    {
+        var main = Create();
+
+        Assert.DoesNotContain(main.SettingsPage, main.Pages);
+        Assert.False(main.IsSettingsSelected);
+        Assert.Same(main.Pages[0], main.SelectedNavPage);
+    }
+
+    [Fact]
+    public void Create_SetsTheSavedLanguage()
+    {
+        _settings.LoadResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.RussianCode });
+
+        Create();
+
+        Assert.Equal([LanguageOption.RussianCode], _language.Set);
+    }
+
+    [Fact]
+    public void SelectingTheSettings_ClearsTheSidebarListSelection()
+    {
+        var main = Create();
+
+        main.IsSettingsSelected = true;
+
+        Assert.Same(main.SettingsPage, main.SelectedPage);
+        Assert.Null(main.SelectedNavPage);
+    }
+
+    [Fact]
+    public void SidebarList_NeverClearsTheSelection()
+    {
+        var main = Create();
+        main.IsSettingsSelected = true;
+
+        main.SelectedNavPage = null;
+        main.IsSettingsSelected = false;
+
+        Assert.Same(main.SettingsPage, main.SelectedPage);
+
+        main.SelectedNavPage = main.Pages[1];
+
+        Assert.Same(main.Pages[1], main.SelectedPage);
+        Assert.False(main.IsSettingsSelected);
+    }
+
+    [Fact]
+    public void ApplyingALanguage_SetsItAndMakesThePagesAgain()
+    {
+        var main = Create();
+        PageViewModel[] before = [.. main.Pages];
+        main.IsSettingsSelected = true;
+        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+
+        main.SettingsPage.ApplyCommand.Execute(null);
+
+        Assert.Equal([LanguageOption.EnglishCode, LanguageOption.RussianCode], _language.Set);
+        Assert.Equal(before.Length, main.Pages.Count);
+        Assert.Empty(main.Pages.Intersect(before));
+        Assert.Same(main.SettingsPage, main.SelectedPage);
+    }
+
+    [Fact]
+    public void ApplyingALanguage_LoadsTheNewPages()
+    {
+        _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2));
+        var main = Create();
+        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+
+        main.SettingsPage.ApplyCommand.Execute(null);
+
+        Assert.Equal("2 total · 2 active", main.Pages[0].Subtitle);
+    }
+
+    [Fact]
+    public void ApplyingTheSameLanguage_KeepsThePages()
+    {
+        var main = Create();
+        PageViewModel first = main.Pages[0];
+        _settings.SaveResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
+        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+
+        main.SettingsPage.ApplyCommand.Execute(null);
+
+        Assert.Same(first, main.Pages[0]);
+        Assert.Single(_language.Set);
     }
 
     [Fact]

@@ -323,11 +323,11 @@ const screens=[
   ann:['Документ с двумя вариантами — тип зоны А или Б.']},
  
  {n:'Настройки: Чертёж',d:'Масштаб, единицы, точность',set:{view:'settings',stab:'drawing'},
-  ann:['Отдельный раздел <b>Чертёж</b> в настройках: масштаб, единицы, точность.','У каждой настройки указано значение по умолчанию; «Сбросить раздел» возвращает их.','Предпросмотр показывает формат чисел с выбранной точностью.','«Применить» сохраняет в профиль пользователя — значения сохраняются между сеансами.','После применения значения используются в таблицах, диалогах, строке состояния и при построении. Попробуйте: точность 0 → Применить → вкладка «Молниеприёмники».']},
+  ann:['Отдельный раздел <b>Чертёж</b> в настройках: масштаб, единицы, точность.','У каждой настройки указано значение по умолчанию; «Сбросить по умолчанию» в левом нижнем углу возвращает все настройки к ним, «Применить» сохраняет.','Предпросмотр показывает формат чисел с выбранной точностью.','«Применить» сохраняет в профиль пользователя — значения сохраняются между сеансами.','После применения значения используются в таблицах, диалогах, строке состояния и при построении. Попробуйте: точность 0 → Применить → вкладка «Молниеприёмники».']},
  {n:'Чертёж: ошибки ввода',d:'Валидация',set:{view:'settings',stab:'drawing',d:{scale:'custom',custom:'0',units:'mm',prec:'8'}},
   ann:['Неверные значения подсвечиваются, под полем — понятное сообщение.','Метка «!» на вкладке раздела с ошибкой.','«Применить» заблокировано, в нижней панели — «Исправьте ошибки»; неверные значения не сохраняются.']},
  {n:'Чертёж: несохранённые изменения',d:'Перед применением',set:{view:'settings',stab:'drawing',d:{scale:'1:200',custom:'',units:'m',prec:3}},
-  ann:['Изменения видны в полях и предпросмотре, но пока не применены.','В нижней панели — «Есть несохранённые изменения»; «Отмена» возвращает сохранённые значения.']},
+  ann:['Изменения видны в полях и предпросмотре, но пока не применены.','В нижней панели — «Есть несохранённые изменения»; «Сбросить по умолчанию» возвращает значения по умолчанию.']},
  {n:'Настройки: Общие',d:'Язык интерфейса',set:{view:'settings'},
   ann:['Настройки разбиты на разделы: Общие, Чертёж, База данных, Построение.','Масштаб и единицы перенесены из «Общих» в раздел «Чертёж».']},
  {n:'Настройки: БД не найдена',d:'Состояние ошибки',set:{view:'settings',stab:'db',dbOk:false},
@@ -455,7 +455,7 @@ function settingsPanel(){
   let c='';
   if(S.stab=='general') c=`<div class="card"><div class="card-h">Интерфейс</div><div class="card-b">
      <div class="field" style="margin-bottom:0"><label class="lbl">Язык интерфейса</label>
-       <select class="sel" style="max-width:260px"><option>Русский</option><option>English</option><option>Беларуская</option></select></div></div></div>`;
+       <select class="sel" style="max-width:260px"><option>Русский</option><option>English</option></select></div></div></div>`;
   if(S.stab=='drawing'){
     const d=S.d,e=validate(d),p=/^\d+$/.test(String(d.prec))&&+d.prec<=6?+d.prec:cfg.prec,u=UNITS[d.units][1];
     const errBox=m=>m?`<div class="ferr">✕ ${m}</div>`:'';
@@ -476,8 +476,7 @@ function settingsPanel(){
          <input class="inp ${e.prec?'bad':''}" style="text-align:center" value="${d.prec}" onchange="setD('prec',this.value)">
          <button class="btn ico" onclick="setD('prec',Math.min(6,(+S.d.prec||0)+1))">+</button></div>${errBox(e.prec)}
        <div class="prev"><span>Предпросмотр</span>X = ${(1250.4).toFixed(p)} ${u} · rx = ${(24.7536).toFixed(p)} м · Hx = ${(10).toFixed(p)} м</div>
-       <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>
-     <div class="row"><button class="btn ghost" style="color:var(--accent)" onclick="S.d={...DEF};S.saved=false;render()">↺ Сбросить раздел «Чертёж» по умолчанию</button></div>`;
+       <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>`;
   }
   if(S.stab=='db') c=`<div class="card"><div class="card-h">База данных молниеприёмников</div><div class="card-b">
      <label class="lbl">Файл базы данных</label>
@@ -498,7 +497,7 @@ function settingsPanel(){
 function footer(){
   if(S.view=='settings'){const ne=Object.keys(validate(S.d)).length,dt=dirty();
     const st=ne?`<span class="fst bad">✕ Исправьте ошибки (${ne}) — изменения не сохранены</span>`:dt?`<span class="fst warn">● Есть несохранённые изменения</span>`:S.saved?`<span class="fst ok">✓ Настройки сохранены</span>`:`<span class="fst">Сохранено в профиле пользователя</span>`;
-    return `<div class="actions" style="align-items:center">${st}<span style="flex:1"></span><button class="btn" ${dt?'':'disabled'} onclick="S.d={...cfg};render()">Отмена</button><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
+    return `<div class="actions" style="align-items:center"><button class="btn" onclick="S.d={...DEF};S.saved=false;render()">Сбросить по умолчанию</button>${st}<span style="flex:1"></span><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
   if(S.view=='rods') return '';
   if(S.view=='zones'){const k=S.zsel.length;
     return `<div class="actions" style="align-items:center"><span class="hint" style="margin:0">Выбрано: <b style="color:var(--text)">${k}</b> из ${zones.length}</span><span style="flex:1"></span>

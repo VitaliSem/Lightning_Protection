@@ -1,4 +1,5 @@
 using System.Windows;
+using LP.Core.Services;
 using LP.UI.App.Services;
 
 namespace LP.UI.App;
@@ -14,7 +15,9 @@ public partial class App : Application
         var areas = new InMemoryProtectionAreaRepository(protectors);
         protectors.RemoveAreas = areas.RemoveByProtector;
 
-        var window = new MainWindow(protectors, areas);
+        var settings = new JsonSettingsStore(System.IO.Path.Combine(AppContext.BaseDirectory, "defaults.json"), JsonSettingsStore.GetUserSettingsPath());
+
+        var window = new MainWindow(protectors, areas, settings);
         MainWindow = window;
         window.Show();
     }

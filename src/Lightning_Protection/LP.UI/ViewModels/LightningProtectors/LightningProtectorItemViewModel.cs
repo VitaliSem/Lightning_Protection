@@ -1,12 +1,12 @@
 using System.Globalization;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.UI.Localization;
+using LP.UI.Resources;
 
 namespace LP.UI.ViewModels.LightningProtectors;
 
 public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 {
-    private const string PaperSpaceToolTip = "Paper-space coordinates (layout \"{0}\").";
-
     public LightningProtectorListEntry Entry { get; } = entry ?? throw new ArgumentNullException(nameof(entry));
 
     private LightningProtectorBlockData Data => Entry.Data;
@@ -20,6 +20,8 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
     public string Title => Data.Title ?? "";
 
     public string Type => Data.Type ?? "";
+
+    public string TypeText => DisplayTexts.ProtectorType(Data.Type);
 
     public bool HasType => !string.IsNullOrWhiteSpace(Data.Type);
 
@@ -37,7 +39,7 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 
     public bool IsActive => Data.IsActive;
 
-    public string StatusText => Data.IsActive ? "Active" : "Inactive";
+    public string StatusText => Data.IsActive ? Strings.Protectors_StatusActive : Strings.Protectors_StatusInactive;
 
     public string DisplayName => string.IsNullOrWhiteSpace(Data.Name) ? NumberText : $"{NumberText} {Data.Name}";
 
@@ -50,9 +52,9 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
     public bool IsInPaperSpace => !string.IsNullOrEmpty(Entry.LayoutName);
 
     public string PositionToolTip =>
-        IsInPaperSpace ? string.Format(CultureInfo.InvariantCulture, PaperSpaceToolTip, Entry.LayoutName) : "";
+        IsInPaperSpace ? string.Format(CultureInfo.InvariantCulture, Strings.Protectors_PaperSpaceToolTip, Entry.LayoutName) : "";
 
-    public string FocusToolTip => $"Show {NumberText} on the drawing";
+    public string FocusToolTip => string.Format(CultureInfo.InvariantCulture, Strings.Protectors_FocusToolTip, NumberText);
 
     public static string FormatMeters(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 

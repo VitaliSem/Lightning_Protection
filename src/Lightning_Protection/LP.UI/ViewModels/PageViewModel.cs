@@ -14,9 +14,12 @@ public abstract class PageViewModel : ObservableObject
     // Optional part of the icon drawn with a dashed stroke over IconData (same box).
     public virtual string? IconDashedData => null;
 
-    // Sidebar section the page belongs to: pages are grouped by it, and a non-empty section gets a separator and a caption,
-    // shown as written (in capitals, as in the design).
+    // Sidebar section the page belongs to (a key, never shown): pages are grouped by it, and a non-empty section gets a
+    // separator and the caption of its first page.
     public virtual string Section => "";
+
+    // Caption of the section, shown as written (in capitals, as in the design).
+    public virtual string SectionCaption => "";
 
     // False for a section that gets only the separator, without the caption.
     public virtual bool HasSectionCaption => true;

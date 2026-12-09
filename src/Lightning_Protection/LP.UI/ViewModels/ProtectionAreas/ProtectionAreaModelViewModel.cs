@@ -7,6 +7,7 @@ using LP.Core.Models.Base;
 using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
 
@@ -122,7 +123,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 
         if (!loaded.IsSuccess)
         {
-            SetErrorMessage(loaded.Message ?? "The lightning protectors could not be loaded.", isLoadError: true);
+            SetErrorMessage(loaded.Message ?? Strings.Model_LoadFailed, isLoadError: true);
             return false;
         }
 
@@ -195,15 +196,15 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
         {
             SetErrorMessage(string.Format(CultureInfo.InvariantCulture,
                 _inactiveNumbers.Contains(picked.Result)
-                    ? "Lightning protector #{0} is inactive. Select another lightning protector."
-                    : "Lightning protector #{0} is not in the list.",
+                    ? Strings.Model_PickedInactive
+                    : Strings.Model_PickedNotListed,
                 picked.Result));
             return null;
         }
 
         if (!option.IsAvailable)
         {
-            SetErrorMessage(option.UnavailableReason + " Select another lightning protector.");
+            SetErrorMessage(string.Format(CultureInfo.InvariantCulture, Strings.Model_PickedUnavailable, option.UnavailableReason));
             return null;
         }
 
@@ -228,16 +229,16 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
     protected static string? ValidateHx(string text, double? protectorHeightM)
     {
         if (string.IsNullOrWhiteSpace(text))
-            return "Enter the protected height hx.";
+            return Strings.Model_HxRequired;
 
         if (!LightningProtectorDialogViewModel.TryParseNumber(text, out var hx))
-            return "hx must be a number.";
+            return Strings.Model_HxNotNumber;
 
         if (hx < 0)
-            return "hx must not be negative.";
+            return Strings.Model_HxNegative;
 
         return hx >= protectorHeightM
-            ? string.Format(CultureInfo.InvariantCulture, "hx must be less than the protector height ({0} m).",
+            ? string.Format(CultureInfo.InvariantCulture, Strings.Model_HxTooHigh,
                 LightningProtectorItemViewModel.FormatMeters(protectorHeightM.Value))
             : null;
     }
@@ -267,11 +268,11 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 
         if (!built.IsSuccess)
         {
-            SetErrorMessage(!string.IsNullOrEmpty(built.Message) ? built.Message : "The protection area was not built.");
+            SetErrorMessage(!string.IsNullOrEmpty(built.Message) ? built.Message : Strings.Model_NotBuilt);
             return;
         }
 
-        SetResult(!string.IsNullOrEmpty(built.Result) ? built.Result : "The protection area was built.");
+        SetResult(!string.IsNullOrEmpty(built.Result) ? built.Result : Strings.Model_Built);
         UpdateReplaceAvailability();
         Built?.Invoke(this, EventArgs.Empty);
     }
