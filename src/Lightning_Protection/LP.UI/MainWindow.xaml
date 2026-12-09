@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:LP.UI.ViewModels"
         xmlns:protectors="clr-namespace:LP.UI.ViewModels.LightningProtectors"
         xmlns:areas="clr-namespace:LP.UI.ViewModels.ProtectionAreas"
+        xmlns:settings="clr-namespace:LP.UI.ViewModels.Settings"
         xmlns:views="clr-namespace:LP.UI.Views"
         Title="{Binding WindowTitle}"
         Icon="{DynamicResource AppIcon}"
@@ -30,6 +31,25 @@
             <DataTemplate DataType="{x:Type areas:CalculationMethodPageViewModel}">
                 <views:CalculationMethodPage />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type settings:SettingsPageViewModel}">
+                <views:SettingsPage />
+            </DataTemplate>
+
+            <!-- Sidebar entry of a page: its icon, title and subtitle -->
+            <DataTemplate x:Key="NavPageTemplate" DataType="{x:Type vm:PageViewModel}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Left" Margin="0,1,8,0" VerticalAlignment="Top">
+                        <Path Data="{Binding IconData}" Style="{StaticResource IconPath}" StrokeThickness="1.5" />
+                        <Path Data="{Binding IconDashedData}" Style="{StaticResource IconPath}" StrokeThickness="1.5"
+                              StrokeDashArray="1.4 1" />
+                    </Grid>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                </DockPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -45,31 +65,26 @@
         <!-- Sidebar -->
         <Border DockPanel.Dock="Left" Width="200" Background="{StaticResource SidebarBrush}"
                 BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="0,0,1,0" Padding="8,10">
-            <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
-                     ItemContainerStyle="{StaticResource NavItem}"
-                     Background="Transparent" BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <!-- Pages are grouped by Section (MainWindow.xaml.cs) -->
-                <ListBox.GroupStyle>
-                    <GroupStyle HeaderTemplate="{StaticResource NavSectionHeader}" />
-                </ListBox.GroupStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:PageViewModel}">
-                        <DockPanel>
-                            <Grid DockPanel.Dock="Left" Margin="0,1,8,0" VerticalAlignment="Top">
-                                <Path Data="{Binding IconData}" Style="{StaticResource IconPath}" StrokeThickness="1.5" />
-                                <Path Data="{Binding IconDashedData}" Style="{StaticResource IconPath}" StrokeThickness="1.5"
-                                      StrokeDashArray="1.4 1" />
-                            </Grid>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextBrush}" />
-                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
-                            </StackPanel>
-                        </DockPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <DockPanel>
+                <!-- Settings, at the bottom of the sidebar -->
+                <!-- Aligned with the list items, which the list box and its group container indent -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,0,2,0">
+                    <Border Height="1" Background="{StaticResource SidebarSeparatorBrush}" Margin="4,6,4,8" />
+                    <RadioButton Style="{StaticResource NavButton}" IsChecked="{Binding IsSettingsSelected}"
+                                 Content="{Binding SettingsPage}" ContentTemplate="{StaticResource NavPageTemplate}"
+                                 AutomationProperties.Name="Settings" />
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedNavPage}"
+                         ItemContainerStyle="{StaticResource NavItem}" ItemTemplate="{StaticResource NavPageTemplate}"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <!-- Pages are grouped by Section (MainWindow.xaml.cs) -->
+                    <ListBox.GroupStyle>
+                        <GroupStyle HeaderTemplate="{StaticResource NavSectionHeader}" />
+                    </ListBox.GroupStyle>
+                </ListBox>
+            </DockPanel>
         </Border>
 
         <!-- Page -->

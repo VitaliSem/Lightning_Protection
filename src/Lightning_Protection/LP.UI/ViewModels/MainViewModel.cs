@@ -1,50 +1,88 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using LP.Core.Interfaces;
 using LP.Core.Models.Calculation;
 using LP.UI.Infrastructure;
+using LP.UI.Localization;
+using LP.UI.Resources;
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
 using LP.UI.ViewModels.ProtectionAreas;
+using LP.UI.ViewModels.Settings;
 
 namespace LP.UI.ViewModels;
 
 public class MainViewModel : ObservableObject
 {
     private readonly ILightningProtectorRepository _repository;
+    private readonly IProtectionAreaRepository _areaRepository;
+    private readonly IDialogService _dialogService;
+    private readonly ILanguageSwitcher _languageSwitcher;
 
     private PageViewModel _selectedPage;
     private string _sourceName;
 
-    public MainViewModel(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, IDialogService dialogService)
+    public MainViewModel(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, IDialogService dialogService,
+        ISettingsStore settingsStore, ILanguageSwitcher languageSwitcher)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _areaRepository = areaRepository ?? throw new ArgumentNullException(nameof(areaRepository));
+        _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        _languageSwitcher = languageSwitcher ?? throw new ArgumentNullException(nameof(languageSwitcher));
         _sourceName = repository.SourceName;
-        Pages =
-        [
-            new LightningProtectorsPageViewModel(repository, dialogService),
-            new ProtectionAreasPageViewModel(areaRepository, dialogService),
-            .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, repository, areaRepository, dialogService)),
-        ];
-        _selectedPage = Pages[0];
 
-        foreach (PageViewModel page in Pages)
-            page.DrawingChanged += (sender, _) => RefreshOtherPages(sender);
+        SettingsPage = new SettingsPageViewModel(settingsStore);
+        SettingsPage.LanguageApplied += (_, _) => OnLanguageApplied();
+        _languageSwitcher.SetLanguage(SettingsPage.Language);
+
+        Pages = [];
+        AddPages();
+        _selectedPage = Pages[0];
     }
 
     // The assembly version comes from Version in Directory.Build.props
-    public string WindowTitle { get; } = $"Lightning Protection v{typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
+    public string WindowTitle =>
+        string.Format(CultureInfo.InvariantCulture, Strings.Main_WindowTitle, typeof(MainViewModel).Assembly.GetName().Version?.ToString(3));
 
     public string SourceName { get => _sourceName; private set => SetProperty(ref _sourceName, value); }
 
+    // The sidebar pages; the settings page is apart from them, at the bottom of the sidebar.
     public ObservableCollection<PageViewModel> Pages { get; }
+
+    public SettingsPageViewModel SettingsPage { get; }
 
     public PageViewModel SelectedPage
     {
         get => _selectedPage;
         set
         {
-            if (SetProperty(ref _selectedPage, value))
-                value.Refresh();
+            if (!SetProperty(ref _selectedPage, value))
+                return;
+
+            OnPropertyChanged(nameof(SelectedNavPage));
+            OnPropertyChanged(nameof(IsSettingsSelected));
+            value.Refresh();
+        }
+    }
+
+    // The selection of the sidebar list: none while the settings page is selected, and the list never clears the selection.
+    public PageViewModel? SelectedNavPage
+    {
+        get => IsSettingsSelected ? null : SelectedPage;
+        set
+        {
+            if (value is not null)
+                SelectedPage = value;
+        }
+    }
+
+    public bool IsSettingsSelected
+    {
+        get => SelectedPage == SettingsPage;
+        set
+        {
+            if (value)
+                SelectedPage = SettingsPage;
         }
     }
 
@@ -54,6 +92,41 @@ public class MainViewModel : ObservableObject
 
         foreach (PageViewModel page in Pages)
             page.Refresh();
+
+        SettingsPage.Refresh();
+    }
+
+    private void AddPages()
+    {
+        PageViewModel[] pages =
+        [
+            new LightningProtectorsPageViewModel(_repository, _dialogService),
+            new ProtectionAreasPageViewModel(_areaRepository, _dialogService),
+            .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, _repository, _areaRepository, _dialogService)),
+        ];
+
+        foreach (PageViewModel page in pages)
+        {
+            page.DrawingChanged += (sender, _) => RefreshOtherPages(sender);
+            Pages.Add(page);
+        }
+    }
+
+    // The pages read their texts once, so they are made again in the new language (their inputs are not kept);
+    // the settings page stays selected.
+    private void OnLanguageApplied()
+    {
+        _languageSwitcher.SetLanguage(SettingsPage.Language);
+
+        Pages.Clear();
+        AddPages();
+
+        foreach (PageViewModel page in Pages)
+            page.Refresh();
+
+        SettingsPage.OnLanguageChanged();
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(SelectedNavPage));
     }
 
     private void RefreshOtherPages(object? changedPage)

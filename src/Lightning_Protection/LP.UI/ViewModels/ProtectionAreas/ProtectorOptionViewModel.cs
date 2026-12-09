@@ -1,6 +1,8 @@
 using System.Globalization;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
+using LP.UI.Localization;
+using LP.UI.Resources;
 using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -18,7 +20,7 @@ public class ProtectorOptionViewModel
         UnavailableReason = unavailableReason;
     }
 
-    public static ProtectorOptionViewModel None { get; } = new(null, "None", null, "");
+    public static ProtectorOptionViewModel None { get; } = new(null, Strings.Model_NoProtector, null, "");
 
     /// <summary>
     /// An entry for an active protector of the list; a protector on a layout is listed but cannot be selected,
@@ -32,7 +34,7 @@ public class ProtectorOptionViewModel
         var isOnLayout = !string.IsNullOrEmpty(entry.LayoutName);
 
         var reason = isOnLayout
-            ? string.Format(CultureInfo.InvariantCulture, "Lightning protector #{0} is on layout \"{1}\"; protection areas are built in model space only.",
+            ? string.Format(CultureInfo.InvariantCulture, Strings.Model_ProtectorOnLayout,
                 data.Number, entry.LayoutName)
             : "";
 
@@ -40,9 +42,9 @@ public class ProtectorOptionViewModel
         {
             item.NumberText,
             data.Name?.Trim() ?? "",
-            data.Type?.Trim() ?? "",
-            "h = " + LightningProtectorItemViewModel.FormatMeters(heightM) + " m",
-            isOnLayout ? "on a layout" : "",
+            DisplayTexts.ProtectorType(data.Type),
+            string.Format(CultureInfo.InvariantCulture, Strings.Model_ProtectorHeight, LightningProtectorItemViewModel.FormatMeters(heightM)),
+            isOnLayout ? Strings.Model_OnLayout : "",
         };
         var text = string.Join(Separator, parts.Where(p => p.Length > 0));
 

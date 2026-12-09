@@ -1,6 +1,8 @@
 using System.Globalization;
 using LP.Core.Interfaces;
 using LP.Core.Models.Calculation;
+using LP.UI.Localization;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -26,11 +28,17 @@ public class CalculationMethodPageViewModel : PageViewModel
 
     public CalculationMethodOption Method { get; }
 
-    public override string Title => Method.Code;
+    public string MethodName => DisplayTexts.MethodName(Method);
+
+    public string MethodDescription => DisplayTexts.MethodDescription(Method);
+
+    public override string Title => DisplayTexts.MethodCode(Method);
 
     public override string Subtitle => string.Format(CultureInfo.InvariantCulture, "{0} · {1}", Method.Country, Method.Year);
 
-    public override string Section => "CALCULATION METHODS";
+    public override string Section => "CalculationMethods";
+
+    public override string SectionCaption => Strings.Methods_SectionCaption;
 
     public override string IconData => "M4,1.5 H9.5 L12.5,4.5 V14.5 H4 Z M6,7 H11 M6,9.5 H11 M6,12 H9";
 

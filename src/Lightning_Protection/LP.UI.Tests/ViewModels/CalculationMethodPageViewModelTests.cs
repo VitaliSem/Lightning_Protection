@@ -21,7 +21,7 @@ public class CalculationMethodPageViewModelTests
 
         Assert.Equal("SN 4.04.03", page.Title);
         Assert.Equal("BY · 2020", page.Subtitle);
-        Assert.Equal("CALCULATION METHODS", page.Section);
+        Assert.Equal("CALCULATION METHODS", page.SectionCaption);
     }
 
     [Fact]

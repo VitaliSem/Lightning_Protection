@@ -1,0 +1,607 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Protectors_Title" xml:space="preserve">
+    <value>Lightning protectors</value>
+  </data>
+  <data name="Protectors_Summary" xml:space="preserve">
+    <value>{0} total · {1} active</value>
+  </data>
+  <data name="Protectors_SelectedNone" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Protectors_ToggleStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Protectors_Inserted" xml:space="preserve">
+    <value>Lightning protector #{0} added to the drawing.</value>
+  </data>
+  <data name="Protectors_Updated" xml:space="preserve">
+    <value>Lightning protector #{0} updated.</value>
+  </data>
+  <data name="Protectors_Deleted" xml:space="preserve">
+    <value>Lightning protector #{0} deleted.</value>
+  </data>
+  <data name="Protectors_AreasDeleted" xml:space="preserve">
+    <value> Protection areas deleted: {0}.</value>
+  </data>
+  <data name="Protectors_Activated" xml:space="preserve">
+    <value>Lightning protector #{0} is now active.</value>
+  </data>
+  <data name="Protectors_Deactivated" xml:space="preserve">
+    <value>Lightning protector #{0} is now inactive.</value>
+  </data>
+  <data name="Protectors_StatusActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Protectors_StatusInactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Protectors_PaperSpaceToolTip" xml:space="preserve">
+    <value>Paper-space coordinates (layout &quot;{0}&quot;).</value>
+  </data>
+  <data name="Protectors_FocusToolTip" xml:space="preserve">
+    <value>Show {0} on the drawing</value>
+  </data>
+  <data name="DeleteProtector_WindowTitle" xml:space="preserve">
+    <value>Delete lightning protector</value>
+  </data>
+  <data name="DeleteProtector_Message" xml:space="preserve">
+    <value>Delete lightning protector {0}?</value>
+  </data>
+  <data name="DeleteProtector_Warning" xml:space="preserve">
+    <value>The protection areas built with this lightning protector will also be deleted from the drawing.</value>
+  </data>
+  <data name="Delete_Hint" xml:space="preserve">
+    <value>The deletion cannot be undone from this window.</value>
+  </data>
+  <data name="ProtectorDialog_AddTitle" xml:space="preserve">
+    <value>Add lightning protector</value>
+  </data>
+  <data name="ProtectorDialog_EditTitle" xml:space="preserve">
+    <value>Edit lightning protector — {0}</value>
+  </data>
+  <data name="ProtectorDialog_NumberHint" xml:space="preserve">
+    <value>Number #{0} is assigned automatically.</value>
+  </data>
+  <data name="ProtectorDialog_AddPositionHint" xml:space="preserve">
+    <value>World coordinates of the current space (model space or the current layout).</value>
+  </data>
+  <data name="ProtectorDialog_EditPositionHint" xml:space="preserve">
+    <value>The position cannot be changed in edit mode.</value>
+  </data>
+  <data name="ProtectorDialog_PaperSpacePositionHint" xml:space="preserve">
+    <value>Paper-space coordinates (layout &quot;{0}&quot;). </value>
+  </data>
+  <data name="ProtectorDialog_UnknownTypeDescription" xml:space="preserve">
+    <value>Type stored on the drawing; it is not in the list of types.</value>
+  </data>
+  <data name="ProtectorDialog_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ProtectorDialog_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ProtectorDialog_NoType" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ProtectorDialog_NoTypeDescription" xml:space="preserve">
+    <value>No type: the type of the lightning protector stays empty.</value>
+  </data>
+  <data name="ProtectorDialog_NotUpdated" xml:space="preserve">
+    <value>The lightning protector was not updated.</value>
+  </data>
+  <data name="ProtectorDialog_NotAdded" xml:space="preserve">
+    <value>The lightning protector was not added.</value>
+  </data>
+  <data name="ProtectorDialog_NameField" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ProtectorDialog_TitleField" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ProtectorDialog_DescriptionField" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="ProtectorDialog_TextTooLong" xml:space="preserve">
+    <value>{0} must not exceed {1} characters (entered {2}).</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeightNotNumber" xml:space="preserve">
+    <value>The base height must be a number.</value>
+  </data>
+  <data name="ProtectorDialog_HeightRequired" xml:space="preserve">
+    <value>Enter the height.</value>
+  </data>
+  <data name="ProtectorDialog_HeightNotNumber" xml:space="preserve">
+    <value>The height must be a number.</value>
+  </data>
+  <data name="ProtectorDialog_HeightNotPositive" xml:space="preserve">
+    <value>The height must be greater than 0 m.</value>
+  </data>
+  <data name="ProtectorDialog_HeightTooLarge" xml:space="preserve">
+    <value>The height must not exceed {0} m.</value>
+  </data>
+  <data name="ProtectorDialog_PositionRequired" xml:space="preserve">
+    <value>Enter X and Y or pick the position on the drawing.</value>
+  </data>
+  <data name="ProtectorDialog_PositionNotNumbers" xml:space="preserve">
+    <value>X and Y must be numbers.</value>
+  </data>
+  <data name="ProtectorType_Airrod" xml:space="preserve">
+    <value>Air rod</value>
+  </data>
+  <data name="ProtectorType_Airrod_Description" xml:space="preserve">
+    <value>A vertical spike-type element mounted directly onto a roof, facade, pipe stand, tripod, or substation gantry.</value>
+  </data>
+  <data name="ProtectorType_Airmast" xml:space="preserve">
+    <value>Air mast</value>
+  </data>
+  <data name="ProtectorType_Airmast_Description" xml:space="preserve">
+    <value>A free-standing supporting structure (tubular or lattice) installed on its own foundation or base.</value>
+  </data>
+  <data name="ProtectorType_Isolatedterminal" xml:space="preserve">
+    <value>Isolated terminal</value>
+  </data>
+  <data name="ProtectorType_Isolatedterminal_Description" xml:space="preserve">
+    <value>A rod or mast fitted with an insulating spacer to maintain the required separation distance from conductive parts of the structure.</value>
+  </data>
+  <data name="ProtectorType_Combinedmast" xml:space="preserve">
+    <value>Combined mast</value>
+  </data>
+  <data name="ProtectorType_Combinedmast_Description" xml:space="preserve">
+    <value>A dual-purpose structure (such as a floodlight mast, lighting pole, or tower) equipped with an air-termination rod at the top.</value>
+  </data>
+  <data name="ProtectorType_Suspensionpoint" xml:space="preserve">
+    <value>Suspension point</value>
+  </data>
+  <data name="ProtectorType_Suspensionpoint_Description" xml:space="preserve">
+    <value>An attachment node used to anchor a catenary air-termination wire to a mast, pole, or building structure.</value>
+  </data>
+  <data name="Areas_Title" xml:space="preserve">
+    <value>Protection areas</value>
+  </data>
+  <data name="Areas_Subtitle" xml:space="preserve">
+    <value>{0} on the drawing</value>
+  </data>
+  <data name="Areas_Deleted" xml:space="preserve">
+    <value>Protection areas deleted: {0}.</value>
+  </data>
+  <data name="Areas_Count" xml:space="preserve">
+    <value>{0} areas</value>
+  </data>
+  <data name="Areas_SelectedOfTotal" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Areas_DeleteSelectedCount" xml:space="preserve">
+    <value>Delete selected ({0})</value>
+  </data>
+  <data name="Areas_DeleteSelected" xml:space="preserve">
+    <value>Delete selected</value>
+  </data>
+  <data name="AreaKind_NotSpecified" xml:space="preserve">
+    <value>Not specified</value>
+  </data>
+  <data name="AreaKind_SingleRod" xml:space="preserve">
+    <value>Single rod</value>
+  </data>
+  <data name="AreaKind_SingleWire" xml:space="preserve">
+    <value>Single wire</value>
+  </data>
+  <data name="AreaKind_DoubleRod" xml:space="preserve">
+    <value>Double rod</value>
+  </data>
+  <data name="AreaKind_DoubleWire" xml:space="preserve">
+    <value>Double wire</value>
+  </data>
+  <data name="AreaKind_Combined" xml:space="preserve">
+    <value>Combined rods</value>
+  </data>
+  <data name="DeleteAreas_WindowTitle" xml:space="preserve">
+    <value>Delete protection areas</value>
+  </data>
+  <data name="DeleteAreas_Message" xml:space="preserve">
+    <value>Delete the selected protection areas from the drawing?</value>
+  </data>
+  <data name="DeleteAreas_Hint" xml:space="preserve">
+    <value>Lightning protectors are not deleted. The deletion cannot be undone from this window.</value>
+  </data>
+  <data name="Methods_SectionCaption" xml:space="preserve">
+    <value>CALCULATION METHODS</value>
+  </data>
+  <data name="Method_SN_4_04_03_Code" xml:space="preserve">
+    <value>SN 4.04.03</value>
+  </data>
+  <data name="Method_SN_4_04_03_Name" xml:space="preserve">
+    <value>SN 4.04.03-2020</value>
+  </data>
+  <data name="Method_SN_4_04_03_Description" xml:space="preserve">
+    <value>Section 10.1 of SN 4.04.03-2020: protection zones of rod and wire lightning protectors up to 150 m.</value>
+  </data>
+  <data name="Model_LoadFailed" xml:space="preserve">
+    <value>The lightning protectors could not be loaded.</value>
+  </data>
+  <data name="Model_PickedInactive" xml:space="preserve">
+    <value>Lightning protector #{0} is inactive. Select another lightning protector.</value>
+  </data>
+  <data name="Model_PickedNotListed" xml:space="preserve">
+    <value>Lightning protector #{0} is not in the list.</value>
+  </data>
+  <data name="Model_PickedUnavailable" xml:space="preserve">
+    <value>{0} Select another lightning protector.</value>
+  </data>
+  <data name="Model_HxRequired" xml:space="preserve">
+    <value>Enter the protected height hx.</value>
+  </data>
+  <data name="Model_HxNotNumber" xml:space="preserve">
+    <value>hx must be a number.</value>
+  </data>
+  <data name="Model_HxNegative" xml:space="preserve">
+    <value>hx must not be negative.</value>
+  </data>
+  <data name="Model_HxTooHigh" xml:space="preserve">
+    <value>hx must be less than the protector height ({0} m).</value>
+  </data>
+  <data name="Model_NotBuilt" xml:space="preserve">
+    <value>The protection area was not built.</value>
+  </data>
+  <data name="Model_Built" xml:space="preserve">
+    <value>The protection area was built.</value>
+  </data>
+  <data name="Model_NoProtector" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Model_ProtectorHeight" xml:space="preserve">
+    <value>h = {0} m</value>
+  </data>
+  <data name="Model_ProtectorOnLayout" xml:space="preserve">
+    <value>Lightning protector #{0} is on layout &quot;{1}&quot;; protection areas are built in model space only.</value>
+  </data>
+  <data name="Model_OnLayout" xml:space="preserve">
+    <value>on a layout</value>
+  </data>
+  <data name="Pair_AlreadySelected" xml:space="preserve">
+    <value>Lightning protector #{0} is already selected as the {1}. Select another lightning protector.</value>
+  </data>
+  <data name="DoubleRod_FirstPosition" xml:space="preserve">
+    <value>first protector</value>
+  </data>
+  <data name="DoubleRod_SecondPosition" xml:space="preserve">
+    <value>second protector</value>
+  </data>
+  <data name="DoubleRod_SelectFirst" xml:space="preserve">
+    <value>Select the first lightning protector.</value>
+  </data>
+  <data name="DoubleRod_SelectSecond" xml:space="preserve">
+    <value>Select the second lightning protector.</value>
+  </data>
+  <data name="DoubleRod_SameProtectors" xml:space="preserve">
+    <value>Select two different lightning protectors.</value>
+  </data>
+  <data name="SingleWire_FirstPosition" xml:space="preserve">
+    <value>suspension point A</value>
+  </data>
+  <data name="SingleWire_SecondPosition" xml:space="preserve">
+    <value>suspension point B</value>
+  </data>
+  <data name="SingleWire_SelectFirst" xml:space="preserve">
+    <value>Select the lightning protector of suspension point A.</value>
+  </data>
+  <data name="SingleWire_SelectSecond" xml:space="preserve">
+    <value>Select the lightning protector of suspension point B.</value>
+  </data>
+  <data name="SingleWire_SameProtectors" xml:space="preserve">
+    <value>Select two different lightning protectors as the suspension points.</value>
+  </data>
+  <data name="Combined_SelectedHeader" xml:space="preserve">
+    <value>Selected lightning protectors ({0})</value>
+  </data>
+  <data name="Combined_SelectedInactive" xml:space="preserve">
+    <value>Lightning protector #{0} is inactive.</value>
+  </data>
+  <data name="Combined_SelectedNotListed" xml:space="preserve">
+    <value>Lightning protector #{0} is not in the list.</value>
+  </data>
+  <data name="Combined_LeftUnchecked" xml:space="preserve">
+    <value>{0} It is left unchecked.</value>
+  </data>
+  <data name="Combined_OnLayoutSuffix" xml:space="preserve">
+    <value> — on a layout</value>
+  </data>
+  <data name="Protectors_AddToolTip" xml:space="preserve">
+    <value>Add a lightning protector</value>
+  </data>
+  <data name="Common_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Protectors_EditToolTip" xml:space="preserve">
+    <value>Edit the selected lightning protector</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Protectors_DeleteToolTip" xml:space="preserve">
+    <value>Delete the selected lightning protector</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Protectors_ToggleToolTip" xml:space="preserve">
+    <value>Switch the selected lightning protector between active and inactive</value>
+  </data>
+  <data name="Protectors_SelectedLabel" xml:space="preserve">
+    <value>Selected:</value>
+  </data>
+  <data name="Protectors_OnTheDrawing" xml:space="preserve">
+    <value>On the drawing</value>
+  </data>
+  <data name="Protectors_ColumnStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Protectors_ColumnNumber" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="Protectors_ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Protectors_ColumnTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Protectors_ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Protectors_ColumnHeight" xml:space="preserve">
+    <value>h, m</value>
+  </data>
+  <data name="Protectors_ColumnBase" xml:space="preserve">
+    <value>Base, m</value>
+  </data>
+  <data name="Protectors_ColumnPosition" xml:space="preserve">
+    <value>X; Y</value>
+  </data>
+  <data name="Protectors_GoToDrawing" xml:space="preserve">
+    <value>Go to drawing</value>
+  </data>
+  <data name="Protectors_Empty" xml:space="preserve">
+    <value>There are no lightning protectors on the drawing.</value>
+  </data>
+  <data name="Protectors_EmptyHint" xml:space="preserve">
+    <value>Add a lightning protector with the Add button.</value>
+  </data>
+  <data name="Protectors_InactiveHint" xml:space="preserve">
+    <value>Inactive lightning protectors are excluded from protection-area calculations.</value>
+  </data>
+  <data name="Common_LastActionResult" xml:space="preserve">
+    <value>Last action result:</value>
+  </data>
+  <data name="Areas_DeleteToolTip" xml:space="preserve">
+    <value>Delete the checked protection areas from the drawing</value>
+  </data>
+  <data name="Areas_SelectedLabel" xml:space="preserve">
+    <value>Selected:</value>
+  </data>
+  <data name="Common_ClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="Areas_BuiltOnTheDrawing" xml:space="preserve">
+    <value>Built on the drawing</value>
+  </data>
+  <data name="Common_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Areas_ColumnHandle" xml:space="preserve">
+    <value>Handle</value>
+  </data>
+  <data name="Areas_ColumnMethod" xml:space="preserve">
+    <value>Calculation method</value>
+  </data>
+  <data name="Areas_ColumnKind" xml:space="preserve">
+    <value>Area type</value>
+  </data>
+  <data name="Areas_ColumnReliability" xml:space="preserve">
+    <value>Reliability</value>
+  </data>
+  <data name="Areas_ColumnHx" xml:space="preserve">
+    <value>Hx, m</value>
+  </data>
+  <data name="Areas_ColumnProtectors" xml:space="preserve">
+    <value>Lightning protectors</value>
+  </data>
+  <data name="Areas_Empty" xml:space="preserve">
+    <value>There are no built protection areas on the drawing.</value>
+  </data>
+  <data name="Areas_EmptyHint" xml:space="preserve">
+    <value>Build an area in one of the calculation method sections.</value>
+  </data>
+  <data name="Areas_Hint" xml:space="preserve">
+    <value>Check areas and press «Delete selected». The header checkbox selects all areas.</value>
+  </data>
+  <data name="Method_BuildArea" xml:space="preserve">
+    <value>Build area</value>
+  </data>
+  <data name="Method_CalculationModel" xml:space="preserve">
+    <value>Calculation model</value>
+  </data>
+  <data name="Method_SingleRodToolTip" xml:space="preserve">
+    <value>Protection area of one rod lightning protector</value>
+  </data>
+  <data name="Method_DoubleRodToolTip" xml:space="preserve">
+    <value>Protection area of two rod lightning protectors working as a pair</value>
+  </data>
+  <data name="Method_SingleWireToolTip" xml:space="preserve">
+    <value>Protection area of a wire spanned between two lightning protectors</value>
+  </data>
+  <data name="Method_CombinedToolTip" xml:space="preserve">
+    <value>One combined protection area of several rod lightning protectors</value>
+  </data>
+  <data name="Method_ProtectedHeight" xml:space="preserve">
+    <value>Protected height hx</value>
+  </data>
+  <data name="Method_ProtectedHeightToolTip" xml:space="preserve">
+    <value>Height of the protected level above ground</value>
+  </data>
+  <data name="Method_Reliability" xml:space="preserve">
+    <value>Protection reliability Pз</value>
+  </data>
+  <data name="Method_ReplaceExisting" xml:space="preserve">
+    <value>Replace existing protection areas</value>
+  </data>
+  <data name="Method_ReplaceExistingToolTip" xml:space="preserve">
+    <value>Removes the protection areas of this model built for the selected lightning protectors before building the new one</value>
+  </data>
+  <data name="Method_InactiveHint" xml:space="preserve">
+    <value>Inactive lightning protectors are not listed: they are excluded from protection-area calculations.</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ProtectorDialog_NameToolTip" xml:space="preserve">
+    <value>Short designation shown on the drawing, e.g. MP-7</value>
+  </data>
+  <data name="ProtectorDialog_TitleToolTip" xml:space="preserve">
+    <value>Full title, e.g. Mast MM-30</value>
+  </data>
+  <data name="ProtectorDialog_Height" xml:space="preserve">
+    <value>Height h</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeight" xml:space="preserve">
+    <value>Base height</value>
+  </data>
+  <data name="ProtectorDialog_BaseHeightToolTip" xml:space="preserve">
+    <value>Elevation of the protector base; leave empty when not set</value>
+  </data>
+  <data name="ProtectorDialog_Position" xml:space="preserve">
+    <value>Position on the drawing</value>
+  </data>
+  <data name="ProtectorDialog_PickToolTip" xml:space="preserve">
+    <value>Pick the position on the drawing</value>
+  </data>
+  <data name="Common_Pick" xml:space="preserve">
+    <value>Pick</value>
+  </data>
+  <data name="ProtectorDialog_DescriptionToolTip" xml:space="preserve">
+    <value>Free text stored in the block attributes, e.g. On the roof of building 2</value>
+  </data>
+  <data name="ProtectorDialog_Active" xml:space="preserve">
+    <value>Active (included in protection-area calculations)</value>
+  </data>
+  <data name="ProtectorDialog_AlwaysActiveHint" xml:space="preserve">
+    <value>A new lightning protector is always added as active.</value>
+  </data>
+  <data name="ProtectorDialog_RemoveAreas" xml:space="preserve">
+    <value>Delete the protection areas built with this lightning protector</value>
+  </data>
+  <data name="ProtectorDialog_SaveAsTemplate" xml:space="preserve">
+    <value>Save to database as a template</value>
+  </data>
+  <data name="Common_NotAvailableYet" xml:space="preserve">
+    <value>Not available yet</value>
+  </data>
+  <data name="Combined_SelectOnDrawingToolTip" xml:space="preserve">
+    <value>Select lightning protectors on the drawing with a window (inactive ones are left out)</value>
+  </data>
+  <data name="Combined_SelectOnDrawing" xml:space="preserve">
+    <value>Select on the drawing</value>
+  </data>
+  <data name="Combined_Empty" xml:space="preserve">
+    <value>There are no active lightning protectors on the drawing.</value>
+  </data>
+  <data name="Combined_EmptyHint" xml:space="preserve">
+    <value>Add or activate lightning protectors on the Lightning protectors page.</value>
+  </data>
+  <data name="DoubleRod_Pair" xml:space="preserve">
+    <value>Lightning protector pair</value>
+  </data>
+  <data name="DoubleRod_PickFirstToolTip" xml:space="preserve">
+    <value>Pick the first lightning protector on the drawing</value>
+  </data>
+  <data name="DoubleRod_PickSecondToolTip" xml:space="preserve">
+    <value>Pick the second lightning protector on the drawing</value>
+  </data>
+  <data name="SingleRod_Protector" xml:space="preserve">
+    <value>Lightning protector</value>
+  </data>
+  <data name="SingleRod_PickToolTip" xml:space="preserve">
+    <value>Pick the lightning protector on the drawing</value>
+  </data>
+  <data name="SingleWire_SuspensionPoints" xml:space="preserve">
+    <value>Wire suspension points</value>
+  </data>
+  <data name="SingleWire_PickFirstToolTip" xml:space="preserve">
+    <value>Pick the lightning protector of suspension point A on the drawing</value>
+  </data>
+  <data name="SingleWire_PickSecondToolTip" xml:space="preserve">
+    <value>Pick the lightning protector of suspension point B on the drawing</value>
+  </data>
+  <data name="SingleWire_SpanLength" xml:space="preserve">
+    <value>Span length</value>
+  </data>
+  <data name="SingleWire_SpanLengthToolTip" xml:space="preserve">
+    <value>Horizontal distance between the suspension points</value>
+  </data>
+  <data name="Common_UnitMeters" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="Main_WindowTitle" xml:space="preserve">
+    <value>Lightning Protection v{0}</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_Subtitle" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Header" xml:space="preserve">
+    <value>Application settings</value>
+  </data>
+  <data name="Settings_TabGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_InterfaceCard" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Settings_InterfaceLanguage" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="Settings_DropToDefault" xml:space="preserve">
+    <value>Drop to default</value>
+  </data>
+  <data name="Settings_DropToDefaultToolTip" xml:space="preserve">
+    <value>Puts back the default settings; press Apply to save them</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Settings_StatusIdle" xml:space="preserve">
+    <value>Saved in the user profile</value>
+  </data>
+  <data name="Settings_StatusUnsaved" xml:space="preserve">
+    <value>● There are unsaved changes</value>
+  </data>
+  <data name="Settings_StatusSaved" xml:space="preserve">
+    <value>✓ Settings saved</value>
+  </data>
+  <data name="Settings_StatusFailed" xml:space="preserve">
+    <value>✕ The settings were not saved. {0}</value>
+  </data>
+  <data name="Settings_UnsupportedLanguage" xml:space="preserve">
+    <value>The language &apos;{0}&apos; is not supported.</value>
+  </data>
+  <data name="Settings_LoadWarning" xml:space="preserve">
+    <value>Some settings could not be read, their defaults are used.
+{0}</value>
+  </data>
+  <data name="ProtectorDialog_EditNumberHint" xml:space="preserve">
+    <value>Number #{0} cannot be changed.</value>
+  </data>
+</root>

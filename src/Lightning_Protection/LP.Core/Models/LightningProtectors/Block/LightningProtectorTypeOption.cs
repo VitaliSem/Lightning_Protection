@@ -20,11 +20,13 @@ namespace LP.Core.Models.LightningProtectors.Block
 
         public string Name { get; }
         public string Description { get; }
+        public string DisplayName { get; }
 
-        public LightningProtectorTypeOption(string name, string description)
+        public LightningProtectorTypeOption(string name, string description, string displayName = null)
         {
             Name = name;
             Description = description;
+            DisplayName = displayName ?? name;
         }
 
         public override string ToString() => Name;

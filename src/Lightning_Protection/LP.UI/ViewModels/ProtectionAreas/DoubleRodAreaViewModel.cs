@@ -2,6 +2,7 @@ using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.Calculation;
 using LP.Core.Models.ProtectionAreas;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -19,15 +20,15 @@ public class DoubleRodAreaViewModel : ProtectorPairAreaViewModel
         Refresh();
     }
 
-    protected override string FirstPosition => "first protector";
+    protected override string FirstPosition => Strings.DoubleRod_FirstPosition;
 
-    protected override string SecondPosition => "second protector";
+    protected override string SecondPosition => Strings.DoubleRod_SecondPosition;
 
-    protected override string SelectFirstMessage => "Select the first lightning protector.";
+    protected override string SelectFirstMessage => Strings.DoubleRod_SelectFirst;
 
-    protected override string SelectSecondMessage => "Select the second lightning protector.";
+    protected override string SelectSecondMessage => Strings.DoubleRod_SelectSecond;
 
-    protected override string SameProtectorsMessage => "Select two different lightning protectors.";
+    protected override string SameProtectorsMessage => Strings.DoubleRod_SameProtectors;
 
     protected override void UpdateReplaceAvailability() =>
         SetReplaceAvailability(SelectedFirst.Number is int number1 && SelectedSecond.Number is int number2

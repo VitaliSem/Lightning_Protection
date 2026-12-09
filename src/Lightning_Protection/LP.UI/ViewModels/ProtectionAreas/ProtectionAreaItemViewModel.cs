@@ -1,8 +1,8 @@
 using System.Globalization;
-using LP.Core.Helpers;
 using LP.Core.Models.Calculation;
 using LP.Core.Models.ProtectionAreas;
 using LP.UI.Infrastructure;
+using LP.UI.Localization;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
 
@@ -20,8 +20,8 @@ public class ProtectionAreaItemViewModel : ObservableObject
 
         Id = entry.Id;
         Handle = entry.Handle;
-        MethodText = method?.Name ?? entry.Method.ToString();
-        KindText = EnumHelper.GetDescription(entry.Kind);
+        MethodText = method is null ? entry.Method.ToString() : DisplayTexts.MethodName(method);
+        KindText = DisplayTexts.AreaKind(entry.Kind);
         ReliabilityText = new ReliabilityOptionViewModel(entry.Reliability).Text;
         HxText = entry.HxM.ToString("0.0", CultureInfo.InvariantCulture);
         ProtectorsText = string.Join(", ", entry.Protectors.Select(FormatProtector));

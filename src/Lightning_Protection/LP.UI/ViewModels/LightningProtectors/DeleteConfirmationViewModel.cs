@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows.Input;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 
 namespace LP.UI.ViewModels.LightningProtectors;
 
@@ -15,13 +17,13 @@ public class DeleteConfirmationViewModel : ObservableObject
 
     public int Number => Item.Number;
 
-    public string WindowTitle => "Delete lightning protector";
+    public string WindowTitle => Strings.DeleteProtector_WindowTitle;
 
-    public string Message => $"Delete lightning protector {Item.DisplayName}?";
+    public string Message => string.Format(CultureInfo.InvariantCulture, Strings.DeleteProtector_Message, Item.DisplayName);
 
-    public string Warning => "The protection areas built with this lightning protector will also be deleted from the drawing.";
+    public string Warning => Strings.DeleteProtector_Warning;
 
-    public string Hint => "The deletion cannot be undone from this window.";
+    public string Hint => Strings.Delete_Hint;
 
     public ICommand ConfirmCommand { get; }
 

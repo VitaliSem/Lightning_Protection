@@ -7,10 +7,26 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>LP.UI</RootNamespace>
+        <!-- Strings.resx is English; the other languages are satellite assemblies (ru-RU\LP.UI.resources.dll) -->
+        <NeutralLanguage>en-US</NeutralLanguage>
     </PropertyGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\LP.Core\LP.Core.csproj" />
+    </ItemGroup>
+
+    <!-- Strings.Designer.cs is generated from Strings.resx and checked in: a class generated at build time would not be
+         seen by the temporary project that compiles the XAML -->
+    <ItemGroup>
+        <EmbeddedResource Update="Resources\Strings.resx">
+            <Generator>PublicResXFileCodeGenerator</Generator>
+            <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
+        <Compile Update="Resources\Strings.Designer.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Strings.resx</DependentUpon>
+        </Compile>
     </ItemGroup>
 
 </Project>

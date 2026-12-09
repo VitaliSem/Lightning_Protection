@@ -53,15 +53,19 @@ LightningProtection.bundle/
     ├── net48/                 ← AutoCAD 2024
     │   ├── LP.Plugin.dll
     │   ├── LP.UI.dll
-    │   └── LP.Core.dll
+    │   ├── LP.Core.dll
+    │   └── ru-RU/
+    │       └── LP.UI.resources.dll
     └── net8/                  ← AutoCAD 2025–2026
         ├── LP.Plugin.dll
         ├── LP.Plugin.deps.json
         ├── LP.UI.dll
-        └── LP.Core.dll
+        ├── LP.Core.dll
+        └── ru-RU/
+            └── LP.UI.resources.dll
 ```
 
-`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
+`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
 
 The sources of the non-built files are in `src/Lightning_Protection/LightningProtection.Installer/Bundle/`.
 
@@ -109,8 +113,10 @@ msiexec /a LightningProtection.msi TARGETDIR=C:\Temp\lp-msi /qn
 
 ## Settings
 
-- **Shared defaults**: `Contents\Resources\defaults.json` in the bundle. It is machine-wide and read-only for users, and is replaced on every upgrade. It is a placeholder for now.
-- **Per-user settings**: `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\`. This folder is reserved for the user's own settings and is kept apart from the machine-wide bundle. The plugin doesn't use it yet. The MSI never creates or removes it, so a user's settings survive upgrades and uninstalls. The folder name must not end in `.bundle`, because AutoCAD scans `*.bundle` folders under `ApplicationPlugins` as plugins.
+- **Shared defaults**: `Contents\Resources\defaults.json` in the bundle, which the plugin finds relative to its own folder. It is machine-wide and read-only for users, and is replaced on every upgrade.
+- **Per-user settings**: `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\settings.json`. The plugin writes it when the user applies a change on the Settings page, and its values override the defaults. The folder is kept apart from the machine-wide bundle. The MSI never creates or removes it, so a user's settings survive upgrades and uninstalls. The folder name must not end in `.bundle`, because AutoCAD scans `*.bundle` folders under `ApplicationPlugins` as plugins.
+- **Format** (both files, every value optional): `{ "schemaVersion": 1, "general": { "language": "ru-RU" } }`. Settings are grouped by the section of the Settings page they belong to. A missing value falls back to the defaults file, then to the defaults built into the plugin (`ApplicationSettings.CreateDefault`). A value that cannot be read is ignored with a warning on the Settings page; the user file is never changed until the user applies, and an unreadable one is kept as `settings.json.bak` then.
+- **Languages**: `ru-RU` (Русский, the default) and `en-US` (English).
 
 ## Security (SECURELOAD)
 

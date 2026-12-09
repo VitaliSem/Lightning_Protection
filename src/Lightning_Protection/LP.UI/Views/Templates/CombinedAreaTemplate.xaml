@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LP.UI.Localization"
                     xmlns:vm="clr-namespace:LP.UI.ViewModels.ProtectionAreas">
 
     <ResourceDictionary.MergedDictionaries>
@@ -13,14 +14,14 @@
         <StackPanel>
             <DockPanel Margin="0,0,0,6">
                 <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Width="28" Padding="0" Margin="6,0,0,0"
-                        Command="{Binding ClearCommand}" AutomationProperties.Name="Clear selection" ToolTip="Clear selection">
+                        Command="{Binding ClearCommand}" AutomationProperties.Name="Clear selection" ToolTip="{loc:Loc Common_ClearSelection}">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" />
                 </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Command="{Binding PickCommand}"
-                        AutomationProperties.Name="Select on the drawing" ToolTip="Select lightning protectors on the drawing with a window (inactive ones are left out)">
+                        AutomationProperties.Name="Select on the drawing" ToolTip="{loc:Loc Combined_SelectOnDrawingToolTip}">
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource IconPath}" Data="{StaticResource IconFrame}" StrokeDashArray="2 1.5" Margin="0,0,5,0" />
-                        <TextBlock Text="Select on the drawing" />
+                        <TextBlock Text="{loc:Loc Combined_SelectOnDrawing}" />
                     </StackPanel>
                 </Button>
                 <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center">
@@ -65,8 +66,8 @@
                                 Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                         <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZone}" Width="28" Height="28" Stretch="Uniform"
                               Stroke="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
-                        <TextBlock Text="There are no active lightning protectors on the drawing." HorizontalAlignment="Center" Margin="0,8,0,0" />
-                        <TextBlock Text="Add or activate lightning protectors on the Lightning protectors page." Style="{StaticResource HintText}"
+                        <TextBlock Text="{loc:Loc Combined_Empty}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        <TextBlock Text="{loc:Loc Combined_EmptyHint}" Style="{StaticResource HintText}"
                                    HorizontalAlignment="Center" Margin="0,2,0,0" />
                     </StackPanel>
                 </Grid>

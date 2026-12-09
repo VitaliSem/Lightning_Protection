@@ -12,6 +12,7 @@
     <SolidColorBrush x:Key="MutedBrush" Color="#5F6368" />
     <SolidColorBrush x:Key="DisabledBrush" Color="#A0A0A0" />
     <SolidColorBrush x:Key="OkBrush" Color="#0F7B0F" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#9D5D00" />
     <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
     <SolidColorBrush x:Key="DangerLightBrush" Color="#FDE7E9" />
     <SolidColorBrush x:Key="InfoBrush" Color="#0B3D6B" />

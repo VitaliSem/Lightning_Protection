@@ -38,7 +38,8 @@ public class LightningProtectorDialogViewModelTests
         Assert.Equal(["None", "Air rod", "Air mast", "Isolated terminal", "Combined mast", "Suspension point"],
             dialog.Types.Select(t => t.Name));
         Assert.Same(LightningProtectorDialogViewModel.NoType, dialog.Types[0]);
-        Assert.Equal(LightningProtectorTypeOption.All, dialog.Types.Skip(1));
+        Assert.Equal(LightningProtectorTypeOption.All.Select(t => t.Name), dialog.Types.Skip(1).Select(t => t.Name));
+        Assert.Equal(LightningProtectorTypeOption.All.Select(t => t.Name), dialog.Types.Skip(1).Select(t => t.DisplayName));
         Assert.Equal(
             "A vertical spike-type element mounted directly onto a roof, facade, pipe stand, tripod, or substation gantry.",
             dialog.Types[1].Description);
@@ -421,7 +422,8 @@ public class LightningProtectorDialogViewModelTests
         Assert.Equal("Number #4 cannot be changed.", dialog.NumberHintText);
         Assert.Equal("MP-4", dialog.Name);
         Assert.Equal("Mast MM-30", dialog.Title);
-        Assert.Same(LightningProtectorTypeOption.All[1], dialog.SelectedType);
+        Assert.Same(dialog.Types[2], dialog.SelectedType);
+        Assert.Equal(LightningProtectorTypeOption.All[1].Name, dialog.SelectedType.Name);
         Assert.Equal("32.5", dialog.HeightText);
         Assert.Equal("1.25", dialog.BaseHeightText);
         Assert.Equal("1234.568", dialog.XText);
@@ -460,7 +462,8 @@ public class LightningProtectorDialogViewModelTests
     {
         var dialog = CreateEdit(EditedEntry(type: "air ROD"));
 
-        Assert.Same(LightningProtectorTypeOption.All[0], dialog.SelectedType);
+        Assert.Same(dialog.Types[1], dialog.SelectedType);
+        Assert.Equal(LightningProtectorTypeOption.All[0].Name, dialog.SelectedType.Name);
         Assert.Equal(6, dialog.Types.Count);
     }
 

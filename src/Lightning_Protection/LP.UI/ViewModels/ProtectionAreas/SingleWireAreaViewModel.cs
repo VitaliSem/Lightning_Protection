@@ -2,6 +2,7 @@ using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.Calculation;
 using LP.Core.Models.ProtectionAreas;
+using LP.UI.Resources;
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
 
@@ -30,15 +31,15 @@ public class SingleWireAreaViewModel : ProtectorPairAreaViewModel
         private set => SetProperty(ref _spanLengthText, value);
     }
 
-    protected override string FirstPosition => "suspension point A";
+    protected override string FirstPosition => Strings.SingleWire_FirstPosition;
 
-    protected override string SecondPosition => "suspension point B";
+    protected override string SecondPosition => Strings.SingleWire_SecondPosition;
 
-    protected override string SelectFirstMessage => "Select the lightning protector of suspension point A.";
+    protected override string SelectFirstMessage => Strings.SingleWire_SelectFirst;
 
-    protected override string SelectSecondMessage => "Select the lightning protector of suspension point B.";
+    protected override string SelectSecondMessage => Strings.SingleWire_SelectSecond;
 
-    protected override string SameProtectorsMessage => "Select two different lightning protectors as the suspension points.";
+    protected override string SameProtectorsMessage => Strings.SingleWire_SameProtectors;
 
     protected override void OnPairChanged()
     {

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
 
@@ -13,11 +14,11 @@ public class DeleteAreasConfirmationViewModel : ObservableObject
 
     public IReadOnlyList<string> AreaIds { get; }
 
-    public string WindowTitle => "Delete protection areas";
+    public string WindowTitle => Strings.DeleteAreas_WindowTitle;
 
-    public string Message => "Delete the selected protection areas from the drawing?";
+    public string Message => Strings.DeleteAreas_Message;
 
-    public string Hint => "Lightning protectors are not deleted. The deletion cannot be undone from this window.";
+    public string Hint => Strings.DeleteAreas_Hint;
 
     public ICommand ConfirmCommand { get; }
 

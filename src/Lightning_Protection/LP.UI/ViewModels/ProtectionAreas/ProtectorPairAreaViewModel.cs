@@ -5,6 +5,7 @@ using System.Windows.Input;
 using LP.Core.Interfaces;
 using LP.Core.Models.Calculation;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -132,7 +133,7 @@ public abstract class ProtectorPairAreaViewModel : ProtectionAreaModelViewModel
             return true;
 
         SetErrorMessage(string.Format(CultureInfo.InvariantCulture,
-            "Lightning protector #{0} is already selected as the {1}. Select another lightning protector.",
+            Strings.Pair_AlreadySelected,
             option.Number, otherPosition));
         return false;
     }

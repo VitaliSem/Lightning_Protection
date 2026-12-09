@@ -6,19 +6,13 @@ using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.LightningProtectors;
 
 public class LightningProtectorsPageViewModel : PageViewModel
 {
-    private const string InsertedMessage = "Lightning protector #{0} added to the drawing.";
-    private const string UpdatedMessage = "Lightning protector #{0} updated.";
-    private const string DeletedMessage = "Lightning protector #{0} deleted.";
-    private const string AreasDeletedMessage = " Protection areas deleted: {0}.";
-    private const string ActivatedMessage = "Lightning protector #{0} is now active.";
-    private const string DeactivatedMessage = "Lightning protector #{0} is now inactive.";
-
     private readonly ILightningProtectorRepository _repository;
     private readonly IDialogService _dialogService;
 
@@ -38,7 +32,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         FocusCommand = new RelayCommand<LightningProtectorItemViewModel>(Focus);
     }
 
-    public override string Title => "Lightning protectors";
+    public override string Title => Strings.Protectors_Title;
 
     public override string Subtitle => Summary;
 
@@ -95,13 +89,13 @@ public class LightningProtectorsPageViewModel : PageViewModel
     }
 
     public string Summary =>
-        string.Format(CultureInfo.InvariantCulture, "{0} total · {1} active", Items.Count, Items.Count(i => i.IsActive));
+        string.Format(CultureInfo.InvariantCulture, Strings.Protectors_Summary, Items.Count, Items.Count(i => i.IsActive));
 
-    public string SelectedText => SelectedItem?.DisplayName ?? "none";
+    public string SelectedText => SelectedItem?.DisplayName ?? Strings.Protectors_SelectedNone;
 
     public bool IsSelectedActive => SelectedItem?.IsActive ?? false;
 
-    public string ToggleText => SelectedItem is null ? "Status" : SelectedItem.StatusText;
+    public string ToggleText => SelectedItem is null ? Strings.Protectors_ToggleStatus : SelectedItem.StatusText;
 
     public string StatusMessage
     {
@@ -133,7 +127,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
-            ReloadAndReport(dialog.Saved.Number, InsertedMessage);
+            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Inserted);
     }
 
     private void Edit()
@@ -144,7 +138,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry);
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
-            ReloadAndReport(dialog.Saved.Number, UpdatedMessage + FormatAreasDeleted(dialog.DeletedAreaCount));
+            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Updated + FormatAreasDeleted(dialog.DeletedAreaCount));
     }
 
     private void Delete()
@@ -163,12 +157,12 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         if (!_isStatusLoadError)
             SetStatus(deleted.IsSuccess
-                ? string.Format(CultureInfo.InvariantCulture, DeletedMessage, confirmation.Number) + FormatAreasDeleted(deleted.Result)
+                ? string.Format(CultureInfo.InvariantCulture, Strings.Protectors_Deleted, confirmation.Number) + FormatAreasDeleted(deleted.Result)
                 : deleted.Message ?? "", isLoadError: false);
     }
 
     private static string FormatAreasDeleted(int count) =>
-        count > 0 ? string.Format(CultureInfo.InvariantCulture, AreasDeletedMessage, count) : "";
+        count > 0 ? string.Format(CultureInfo.InvariantCulture, Strings.Protectors_AreasDeleted, count) : "";
 
     private void ToggleActive()
     {
@@ -183,7 +177,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         if (!_isStatusLoadError)
             SetStatus(toggled.IsSuccess
-                ? string.Format(CultureInfo.InvariantCulture, toggled.Result ? ActivatedMessage : DeactivatedMessage, number)
+                ? string.Format(CultureInfo.InvariantCulture, toggled.Result ? Strings.Protectors_Activated : Strings.Protectors_Deactivated, number)
                 : toggled.Message ?? "", isLoadError: false);
     }
 

@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LP.UI.Localization"
                     xmlns:vm="clr-namespace:LP.UI.ViewModels.ProtectionAreas">
 
     <ResourceDictionary.MergedDictionaries>
@@ -10,7 +11,7 @@
     <DataTemplate DataType="{x:Type vm:SingleWireAreaViewModel}">
         <StackPanel>
             <TextBlock Style="{StaticResource FieldLabel}">
-                <Run Text="Wire suspension points" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                <Run Text="{loc:Loc SingleWire_SuspensionPoints}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
             </TextBlock>
             <Grid Margin="{StaticResource ValidatedFieldMargin}">
                 <Grid.ColumnDefinitions>
@@ -29,7 +30,7 @@
                           ItemsSource="{Binding FirstProtectors}" SelectedItem="{Binding SelectedFirst}" DisplayMemberPath="Text" />
                 <Button Grid.Column="4" Style="{StaticResource Btn}" Padding="0" Command="{Binding PickFirstCommand}"
                         AutomationProperties.Name="Pick suspension point A on the drawing"
-                        ToolTip="Pick the lightning protector of suspension point A on the drawing">
+                        ToolTip="{loc:Loc SingleWire_PickFirstToolTip}">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" />
                 </Button>
             </Grid>
@@ -50,16 +51,16 @@
                           ItemsSource="{Binding SecondProtectors}" SelectedItem="{Binding SelectedSecond}" DisplayMemberPath="Text" />
                 <Button Grid.Column="4" Style="{StaticResource Btn}" Padding="0" Command="{Binding PickSecondCommand}"
                         AutomationProperties.Name="Pick suspension point B on the drawing"
-                        ToolTip="Pick the lightning protector of suspension point B on the drawing">
+                        ToolTip="{loc:Loc SingleWire_PickSecondToolTip}">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" />
                 </Button>
             </Grid>
 
-            <TextBlock Text="Span length" Style="{StaticResource FieldLabel}" />
-            <TextBox Style="{StaticResource UnitInput}" Tag="m" HorizontalAlignment="Left" Width="200" Margin="{StaticResource ValidatedFieldMargin}"
+            <TextBlock Text="{loc:Loc SingleWire_SpanLength}" Style="{StaticResource FieldLabel}" />
+            <TextBox Style="{StaticResource UnitInput}" Tag="{loc:Loc Common_UnitMeters}" HorizontalAlignment="Left" Width="200" Margin="{StaticResource ValidatedFieldMargin}"
                      IsReadOnly="True" IsEnabled="False" AutomationProperties.Name="Span length"
                      Text="{Binding SpanLengthText, Mode=OneWay}"
-                     ToolTip="Horizontal distance between the suspension points" ToolTipService.ShowOnDisabled="True" />
+                     ToolTip="{loc:Loc SingleWire_SpanLengthToolTip}" ToolTipService.ShowOnDisabled="True" />
         </StackPanel>
     </DataTemplate>
 

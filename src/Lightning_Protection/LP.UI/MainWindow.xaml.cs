@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Data;
 using LP.Core.Interfaces;
+using LP.UI.Localization;
 using LP.UI.Services;
 using LP.UI.ViewModels;
 
@@ -8,11 +9,11 @@ namespace LP.UI;
 
 public partial class MainWindow : Window
 {
-    public MainWindow(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository)
+    public MainWindow(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, ISettingsStore settingsStore)
     {
-        MainViewModel viewModel;
+        var viewModel = new MainViewModel(repository, areaRepository, new DialogService(this), settingsStore, Localizer.Instance);
         InitializeComponent();
-        DataContext = viewModel = new MainViewModel(repository, areaRepository, new DialogService(this));
+        DataContext = viewModel;
 
         // Sidebar sections: the group header draws the separator and the caption of a section.
         CollectionViewSource.GetDefaultView(viewModel.Pages).GroupDescriptions

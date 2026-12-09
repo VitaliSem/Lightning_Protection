@@ -6,6 +6,8 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.UI.Infrastructure;
+using LP.UI.Localization;
+using LP.UI.Resources;
 
 namespace LP.UI.ViewModels.LightningProtectors;
 
@@ -15,12 +17,8 @@ namespace LP.UI.ViewModels.LightningProtectors;
 /// </summary>
 public class LightningProtectorDialogViewModel : ValidatableViewModel
 {
-    private const string NumberHint = "Number #{0} is assigned automatically.";
-    private const string EditTitle = "Edit lightning protector — {0}";
-    private const string AddPositionHint = "World coordinates of the current space (model space or the current layout).";
-    private const string EditPositionHint = "The position cannot be changed in edit mode.";
-    private const string PaperSpacePositionHint = "Paper-space coordinates (layout \"{0}\"). ";
-    private const string UnknownTypeDescription = "Type stored on the drawing; it is not in the list of types.";
+    private static LightningProtectorTypeOption? _noType;
+    private static CultureInfo? _noTypeCulture;
 
     private readonly ILightningProtectorRepository _repository;
     private readonly int? _editedNumber;
@@ -47,10 +45,10 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     public LightningProtectorDialogViewModel(ILightningProtectorRepository repository, int nextNumber)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
-        WindowTitle = "Add lightning protector";
-        NumberHintText = string.Format(CultureInfo.InvariantCulture, NumberHint, nextNumber);
-        PositionHintText = AddPositionHint;
-        Types = [NoType, .. LightningProtectorTypeOption.All];
+        WindowTitle = Strings.ProtectorDialog_AddTitle;
+        NumberHintText = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_NumberHint, nextNumber);
+        PositionHintText = Strings.ProtectorDialog_AddPositionHint;
+        Types = [NoType, .. LightningProtectorTypeOption.All.Select(LocalizeType)];
 
         ConfirmCommand = new RelayCommand(Confirm);
         PickCommand = new RelayCommand(RequestPick, () => IsAddMode);
@@ -64,12 +62,13 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         var numberText = "#" + data.Number.ToString(CultureInfo.InvariantCulture);
 
         _editedNumber = data.Number;
-        WindowTitle = string.Format(CultureInfo.InvariantCulture, EditTitle,
+        WindowTitle = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_EditTitle,
             string.IsNullOrWhiteSpace(data.Name) ? numberText : $"{numberText} {data.Name}");
-        NumberHintText = string.Format(CultureInfo.InvariantCulture, NumberHint, data.Number);
+        NumberHintText = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_EditNumberHint, data.Number);
         PositionHintText = string.IsNullOrEmpty(entry.LayoutName)
-            ? EditPositionHint
-            : string.Format(CultureInfo.InvariantCulture, PaperSpacePositionHint, entry.LayoutName) + EditPositionHint;
+            ? Strings.ProtectorDialog_EditPositionHint
+            : string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_PaperSpacePositionHint, entry.LayoutName)
+              + Strings.ProtectorDialog_EditPositionHint;
 
         _name = data.Name ?? "";
         _title = data.Title ?? "";
@@ -85,13 +84,13 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         if (type.Length == 0)
             return;
 
-        LightningProtectorTypeOption? known = LightningProtectorTypeOption.All
+        LightningProtectorTypeOption? known = Types.Skip(1)
             .FirstOrDefault(t => string.Equals(t.Name, type, StringComparison.OrdinalIgnoreCase));
 
         if (known is null)
         {
-            known = new LightningProtectorTypeOption(type, UnknownTypeDescription);
-            Types = [NoType, known, .. LightningProtectorTypeOption.All];
+            known = new LightningProtectorTypeOption(type, Strings.ProtectorDialog_UnknownTypeDescription);
+            Types = [NoType, known, .. Types.Skip(1)];
         }
 
         _selectedType = known;
@@ -105,7 +104,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
     public string WindowTitle { get; }
 
-    public string ConfirmText => IsEditMode ? "Save" : "Add";
+    public string ConfirmText => IsEditMode ? Strings.ProtectorDialog_Save : Strings.ProtectorDialog_Add;
 
     public string NumberHintText { get; }
 
@@ -117,8 +116,20 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
     public int MaxDescriptionLength => LightningProtectorBlockService.MaxDescriptionLength;
 
-    public static LightningProtectorTypeOption NoType { get; } =
-        new("None", "No type: the type of the lightning protector stays empty.");
+    // One entry per language, so the entry stays the same object while a dialog is open.
+    public static LightningProtectorTypeOption NoType
+    {
+        get
+        {
+            if (_noType is null || _noTypeCulture != Strings.Culture)
+            {
+                _noType = new LightningProtectorTypeOption(Strings.ProtectorDialog_NoType, Strings.ProtectorDialog_NoTypeDescription);
+                _noTypeCulture = Strings.Culture;
+            }
+
+            return _noType;
+        }
+    }
 
     public IReadOnlyList<LightningProtectorTypeOption> Types { get; }
 
@@ -231,8 +242,8 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         if (saved is null)
         {
             SetOutcome(message.Length > 0 ? message
-                : IsEditMode ? "The lightning protector was not updated."
-                : "The lightning protector was not added.");
+                : IsEditMode ? Strings.ProtectorDialog_NotUpdated
+                : Strings.ProtectorDialog_NotAdded);
             return;
         }
 
@@ -292,11 +303,11 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     /// </summary>
     private bool Validate()
     {
-        SetError(nameof(Name), LightningProtectorBlockService.ValidateTextLength(Name, MaxNameLength, "Name"));
-        SetError(nameof(Title), LightningProtectorBlockService.ValidateTextLength(Title, MaxTitleLength, "Title"));
-        SetError(nameof(Description), LightningProtectorBlockService.ValidateTextLength(Description, MaxDescriptionLength, "Description"));
+        SetError(nameof(Name), ValidateTextLength(Name, MaxNameLength, Strings.ProtectorDialog_NameField));
+        SetError(nameof(Title), ValidateTextLength(Title, MaxTitleLength, Strings.ProtectorDialog_TitleField));
+        SetError(nameof(Description), ValidateTextLength(Description, MaxDescriptionLength, Strings.ProtectorDialog_DescriptionField));
         SetError(nameof(HeightText), ValidateHeight(HeightText));
-        SetError(nameof(BaseHeightText), ValidateOptionalNumber(BaseHeightText, "The base height"));
+        SetError(nameof(BaseHeightText), ValidateOptionalNumber(BaseHeightText, Strings.ProtectorDialog_BaseHeightNotNumber));
 
         var positionError = IsEditMode ? "" : ValidatePosition(XText, YText) ?? "";
         SetError(nameof(XText), positionError);
@@ -309,28 +320,37 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private static string? ValidateHeight(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
-            return "Enter the height.";
+            return Strings.ProtectorDialog_HeightRequired;
 
         if (!TryParseNumber(text, out double height))
-            return "The height must be a number.";
+            return Strings.ProtectorDialog_HeightNotNumber;
 
         if (height <= 0)
-            return "The height must be greater than 0 m.";
+            return Strings.ProtectorDialog_HeightNotPositive;
 
         return height > LightningProtectorBlockService.MaxProtectorHeight
-            ? string.Format(CultureInfo.InvariantCulture, "The height must not exceed {0} m.", LightningProtectorBlockService.MaxProtectorHeight)
+            ? string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_HeightTooLarge, LightningProtectorBlockService.MaxProtectorHeight)
             : null;
     }
 
-    private static string? ValidateOptionalNumber(string text, string fieldName) =>
-        string.IsNullOrWhiteSpace(text) || TryParseNumber(text, out _) ? null : fieldName + " must be a number.";
+    private static string? ValidateOptionalNumber(string text, string error) =>
+        string.IsNullOrWhiteSpace(text) || TryParseNumber(text, out _) ? null : error;
+
+    private static string? ValidateTextLength(string text, int maxLength, string fieldName)
+    {
+        var length = (text ?? "").Trim().Length;
+
+        return length > maxLength
+            ? string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_TextTooLong, fieldName, maxLength, length)
+            : null;
+    }
 
     private static string? ValidatePosition(string xText, string yText)
     {
         if (string.IsNullOrWhiteSpace(xText) || string.IsNullOrWhiteSpace(yText))
-            return "Enter X and Y or pick the position on the drawing.";
+            return Strings.ProtectorDialog_PositionRequired;
 
-        return TryParseNumber(xText, out _) && TryParseNumber(yText, out _) ? null : "X and Y must be numbers.";
+        return TryParseNumber(xText, out _) && TryParseNumber(yText, out _) ? null : Strings.ProtectorDialog_PositionNotNumbers;
     }
 
     private void SetInput(ref string field, string value, [CallerMemberName] string? propertyName = null)
@@ -366,6 +386,9 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private static double ParseNumber(string text) => TryParseNumber(text, out var value) ? value : 0;
 
     private static double? ParseOptionalNumber(string text) => string.IsNullOrWhiteSpace(text) ? null : ParseNumber(text);
+
+    private static LightningProtectorTypeOption LocalizeType(LightningProtectorTypeOption type) =>
+        new(type.Name, DisplayTexts.ProtectorTypeDescription(type), DisplayTexts.ProtectorType(type.Name));
 
     private static string FormatNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

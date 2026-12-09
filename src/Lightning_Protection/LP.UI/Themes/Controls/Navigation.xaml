@@ -40,13 +40,72 @@
         <Setter Property="Foreground" Value="#55606C" />
     </Style>
 
+    <!-- Sidebar navigation item outside the page list (the settings entry at the bottom): a radio button drawn as a NavItem -->
+    <Style x:Key="NavButton" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="#55606C" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <Border x:Name="Bd" CornerRadius="5" Background="Transparent" Padding="8" />
+                        <Border x:Name="Marker" Width="3" CornerRadius="2" HorizontalAlignment="Left" Margin="0,9"
+                                Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
+                        <ContentPresenter Margin="8" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="White" />
+                            <Setter TargetName="Bd" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="2" ShadowDepth="1" Direction="270" Opacity="0.08" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="Marker" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Page tab (the sections of the settings page): the checked tab is bold with an accent underline -->
+    <Style x:Key="PageTab" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="12,7"
+                            Margin="0,0,2,-1">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Sidebar section header (header of a group of NavItems, bound to its CollectionViewGroup): a separator line and the
-         section caption; the group without a section (empty name) has no header, a section of pages without a caption
+         section caption of its first page; the group without a section (empty name) has no header, a section of pages without a caption
          (HasSectionCaption false) has only the separator -->
     <DataTemplate x:Key="NavSectionHeader">
         <StackPanel x:Name="Header">
             <Border Height="1" Background="{StaticResource SidebarSeparatorBrush}" Margin="4,6,4,8" />
-            <TextBlock x:Name="Caption" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold"
+            <TextBlock x:Name="Caption" Text="{Binding Items[0].SectionCaption}" FontSize="11" FontWeight="SemiBold"
                        Foreground="{StaticResource MutedBrush}" Margin="8,2,8,8" />
         </StackPanel>
         <DataTemplate.Triggers>

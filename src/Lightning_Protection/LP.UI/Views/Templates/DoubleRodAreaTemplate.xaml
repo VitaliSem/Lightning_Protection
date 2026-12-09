@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LP.UI.Localization"
                     xmlns:vm="clr-namespace:LP.UI.ViewModels.ProtectionAreas">
 
     <ResourceDictionary.MergedDictionaries>
@@ -10,7 +11,7 @@
     <DataTemplate DataType="{x:Type vm:DoubleRodAreaViewModel}">
         <StackPanel>
             <TextBlock Style="{StaticResource FieldLabel}">
-                <Run Text="Lightning protector pair" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                <Run Text="{loc:Loc DoubleRod_Pair}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
             </TextBlock>
             <Grid Margin="{StaticResource ValidatedFieldMargin}">
                 <Grid.ColumnDefinitions>
@@ -29,7 +30,7 @@
                           ItemsSource="{Binding FirstProtectors}" SelectedItem="{Binding SelectedFirst}" DisplayMemberPath="Text" />
                 <Button Grid.Column="4" Style="{StaticResource Btn}" Padding="0" Command="{Binding PickFirstCommand}"
                         AutomationProperties.Name="Pick the first protector on the drawing"
-                        ToolTip="Pick the first lightning protector on the drawing">
+                        ToolTip="{loc:Loc DoubleRod_PickFirstToolTip}">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" />
                 </Button>
             </Grid>
@@ -50,7 +51,7 @@
                           ItemsSource="{Binding SecondProtectors}" SelectedItem="{Binding SelectedSecond}" DisplayMemberPath="Text" />
                 <Button Grid.Column="4" Style="{StaticResource Btn}" Padding="0" Command="{Binding PickSecondCommand}"
                         AutomationProperties.Name="Pick the second protector on the drawing"
-                        ToolTip="Pick the second lightning protector on the drawing">
+                        ToolTip="{loc:Loc DoubleRod_PickSecondToolTip}">
                     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" />
                 </Button>
             </Grid>

@@ -5,6 +5,7 @@ using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.ProtectionAreas;
 using LP.UI.Infrastructure;
+using LP.UI.Resources;
 using LP.UI.Services;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
@@ -12,8 +13,6 @@ namespace LP.UI.ViewModels.ProtectionAreas;
 /// <summary>The protection areas page: the areas built in the drawing, checked and deleted together.</summary>
 public class ProtectionAreasPageViewModel : PageViewModel
 {
-    private const string DeletedMessage = "Protection areas deleted: {0}.";
-
     private readonly IProtectionAreaRepository _repository;
     private readonly IDialogService _dialogService;
 
@@ -30,15 +29,15 @@ public class ProtectionAreasPageViewModel : PageViewModel
         ToggleCommand = new RelayCommand<ProtectionAreaItemViewModel>(item => item.IsChecked = !item.IsChecked);
     }
 
-    public override string Title => "Protection areas";
+    public override string Title => Strings.Areas_Title;
 
-    public override string Subtitle => string.Format(CultureInfo.InvariantCulture, "{0} on the drawing", Items.Count);
+    public override string Subtitle => string.Format(CultureInfo.InvariantCulture, Strings.Areas_Subtitle, Items.Count);
 
     public override string IconData => "M8,2 V9";
 
     public override string IconDashedData => "M8,3.5 A5.5,5.5 0 1 1 7.99,3.5";
 
-    public override string Section => "PROTECTION AREAS";
+    public override string Section => "ProtectionAreas";
 
     public override bool HasSectionCaption => false;
 
@@ -81,17 +80,17 @@ public class ProtectionAreasPageViewModel : PageViewModel
 
     public bool IsEmpty => Items.Count == 0;
 
-    public string CountText => string.Format(CultureInfo.InvariantCulture, "{0} areas", Items.Count);
+    public string CountText => string.Format(CultureInfo.InvariantCulture, Strings.Areas_Count, Items.Count);
 
     public int SelectedCount => Items.Count(i => i.IsChecked);
 
     public bool HasSelection => SelectedCount > 0;
 
-    public string SelectedOfTotalText => string.Format(CultureInfo.InvariantCulture, "{0} of {1}", SelectedCount, Items.Count);
+    public string SelectedOfTotalText => string.Format(CultureInfo.InvariantCulture, Strings.Areas_SelectedOfTotal, SelectedCount, Items.Count);
 
     public string DeleteText => HasSelection
-        ? string.Format(CultureInfo.InvariantCulture, "Delete selected ({0})", SelectedCount)
-        : "Delete selected";
+        ? string.Format(CultureInfo.InvariantCulture, Strings.Areas_DeleteSelectedCount, SelectedCount)
+        : Strings.Areas_DeleteSelected;
 
     public bool? AllChecked
     {
@@ -157,7 +156,7 @@ public class ProtectionAreasPageViewModel : PageViewModel
 
         if (!_isStatusLoadError)
             SetStatus(deleted.IsSuccess
-                ? string.Format(CultureInfo.InvariantCulture, DeletedMessage, deleted.Result)
+                ? string.Format(CultureInfo.InvariantCulture, Strings.Areas_Deleted, deleted.Result)
                 : deleted.Message ?? "", isLoadError: false);
     }
 
