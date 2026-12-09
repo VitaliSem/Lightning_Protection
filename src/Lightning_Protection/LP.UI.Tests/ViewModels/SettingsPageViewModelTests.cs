@@ -9,8 +9,17 @@ namespace LP.UI.Tests.ViewModels;
 public class SettingsPageViewModelTests
 {
     private readonly FakeSettingsStore _store = new();
+    private readonly FakeDrawingSettingsRepository _drawing = new();
 
-    private SettingsPageViewModel Create() => new(_store);
+    private SettingsPageViewModel Create() => new(_store, _drawing);
+
+    private SettingsPageViewModel CreateOnDrawingTab()
+    {
+        var page = Create();
+        page.IsDrawingTabSelected = true;
+
+        return page;
+    }
 
     private static LanguageOption Russian => LanguageOption.Find(LanguageOption.RussianCode)!;
 
@@ -168,5 +177,195 @@ public class SettingsPageViewModelTests
 
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Fact]
+    public void Load_ListsTheDrawingScalesWithTheCurrentOneSelected()
+    {
+        var page = Create();
+
+        Assert.Equal(["1:1", "1:50", "1:100", "1:500"], page.Scales);
+        Assert.Equal("1:100", page.SelectedScale);
+        Assert.True(page.HasDrawing);
+        Assert.False(page.HasDrawingWarning);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Load_WithoutADrawing_DisablesTheScaleAndShowsTheMessage()
+    {
+        _drawing.GetFailure = "No drawing is open.";
+
+        var page = Create();
+
+        Assert.Empty(page.Scales);
+        Assert.False(page.HasDrawing);
+        Assert.True(page.HasDrawingWarning);
+        Assert.Contains("No drawing is open.", page.DrawingWarningMessage);
+        Assert.False(page.HasWarning);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void ChangingTheScale_MarksUnsavedChanges_AndChangingItBackClearsThem()
+    {
+        var page = CreateOnDrawingTab();
+
+        page.SelectedScale = "1:500";
+
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+
+        page.SelectedScale = "1:100";
+
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Fact]
+    public void Apply_SetsTheDrawingScaleWithoutSavingTheSettings()
+    {
+        var page = CreateOnDrawingTab();
+        var applied = 0;
+        page.LanguageApplied += (_, _) => applied++;
+        page.SelectedScale = "1:500";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500", Assert.Single(_drawing.SetCalls));
+        Assert.Empty(_store.Saved);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+        Assert.Equal(0, applied);
+    }
+
+    [Fact]
+    public void Apply_OfTheLanguageOnly_LeavesTheDrawingScale()
+    {
+        var page = Create();
+        page.SelectedLanguage = Russian;
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Single(_store.Saved);
+        Assert.Empty(_drawing.SetCalls);
+    }
+
+    [Fact]
+    public void Apply_OfBothTabs_SavesTheLanguageAndSetsTheScale()
+    {
+        var page = Create();
+        page.SelectedLanguage = Russian;
+        page.SelectedScale = "1:50";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(LanguageOption.RussianCode, Assert.Single(_store.Saved).Language);
+        Assert.Equal("1:50", Assert.Single(_drawing.SetCalls));
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void SwitchingTabs_KeepsApplyAvailableForTheChangesOfTheOtherTab()
+    {
+        var page = Create();
+        page.SelectedLanguage = Russian;
+
+        page.IsDrawingTabSelected = true;
+
+        Assert.True(page.IsDirty);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(LanguageOption.RussianCode, Assert.Single(_store.Saved).Language);
+        Assert.Empty(_drawing.SetCalls);
+    }
+
+    [Fact]
+    public void FailedScaleChange_KeepsTheDraftAndShowsTheMessage()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.SetResult = OperationResult<string>.Fail("The drawing has no scale \"1:500\".");
+        page.SelectedScale = "1:500";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500", page.SelectedScale);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Failed, page.Status);
+        Assert.Contains("The drawing has no scale \"1:500\".", page.StatusText);
+    }
+
+    [Fact]
+    public void DropToDefault_OnTheDrawingTab_ResetsTheApplicationSettingsAndLeavesTheScale()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+
+        Assert.Equal(SettingsTab.Drawing, page.SelectedTab);
+        Assert.False(page.IsGeneralTabSelected);
+        Assert.True(page.DropToDefaultCommand.CanExecute(null));
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Same(Russian, page.SelectedLanguage);
+        Assert.Equal("1:500", page.SelectedScale);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_PicksUpTheScaleChangedInTheDrawing()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.Current = "1:50";
+
+        page.Refresh();
+
+        Assert.Equal("1:50", page.SelectedScale);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_KeepsAnUnsavedScaleTheDrawingStillHas()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+
+        page.Refresh();
+
+        Assert.Equal("1:500", page.SelectedScale);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+    }
+
+    [Fact]
+    public void Refresh_DropsAnUnsavedScaleTheDrawingNoLongerHas()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+        _drawing.Names = ["1:1", "1:100"];
+
+        page.Refresh();
+
+        Assert.Equal(["1:1", "1:100"], page.Scales);
+        Assert.Equal("1:100", page.SelectedScale);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Fact]
+    public void Refresh_AfterTheDrawingIsClosed_DisablesTheScale()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+        _drawing.GetFailure = "No drawing is open.";
+
+        page.Refresh();
+
+        Assert.False(page.HasDrawing);
+        Assert.True(page.HasDrawingWarning);
+        Assert.False(page.IsDirty);
     }
 }

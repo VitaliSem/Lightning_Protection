@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
 using LP.Core.Enums;
@@ -11,25 +12,35 @@ namespace LP.UI.ViewModels.Settings;
 
 /// <summary>
 /// The settings page: edits a draft of the settings, saves it as the user's settings on Apply and puts back the defaults
-/// on Drop to default (saved on the next Apply).
+/// on Drop to default (saved on the next Apply). The Drawing tab edits settings of the active drawing instead: Apply
+/// writes them to the drawing, never to the settings files, and they have no defaults (Drop to default leaves them).
+/// Apply, Drop to default and the status concern every tab, whichever is selected.
 /// </summary>
 public class SettingsPageViewModel : PageViewModel
 {
     private readonly ISettingsStore _store;
+    private readonly IDrawingSettingsRepository _drawingSettings;
 
     private ApplicationSettings _saved;
     private LanguageOption _selectedLanguage;
     private SettingsStatus _status = SettingsStatus.Idle;
     private string _failureMessage = "";
     private string _warningMessage = "";
+    private SettingsTab _selectedTab = SettingsTab.General;
+    private string? _savedScale;
+    private string? _selectedScale;
+    private string? _drawingFailure;
 
-    public SettingsPageViewModel(ISettingsStore store)
+    public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
+        _drawingSettings = drawingSettings ?? throw new ArgumentNullException(nameof(drawingSettings));
 
         OperationResult<ApplicationSettings> loaded = Load(_store.Load);
         _saved = loaded.Result ?? ApplicationSettings.CreateDefault();
         _selectedLanguage = FindLanguage(_saved.Language);
+
+        LoadScales();
 
         ApplyCommand = new RelayCommand(Apply, () => IsDirty);
         DropToDefaultCommand = new RelayCommand(DropToDefault);
@@ -60,7 +71,66 @@ public class SettingsPageViewModel : PageViewModel
     // The language of the saved settings, the one the UI shows.
     public string Language => _saved.Language;
 
-    public bool IsDirty => !Draft.Equals(_saved);
+    public SettingsTab SelectedTab
+    {
+        get => _selectedTab;
+        set
+        {
+            if (!SetProperty(ref _selectedTab, value))
+                return;
+
+            OnPropertyChanged(nameof(IsGeneralTabSelected));
+            OnPropertyChanged(nameof(IsDrawingTabSelected));
+        }
+    }
+
+    public bool IsGeneralTabSelected
+    {
+        get => SelectedTab == SettingsTab.General;
+        set
+        {
+            if (value)
+                SelectedTab = SettingsTab.General;
+        }
+    }
+
+    public bool IsDrawingTabSelected
+    {
+        get => SelectedTab == SettingsTab.Drawing;
+        set
+        {
+            if (value)
+                SelectedTab = SettingsTab.Drawing;
+        }
+    }
+
+    // The annotation scales of the active drawing, in the drawing's order.
+    public ObservableCollection<string> Scales { get; } = [];
+
+    public string? SelectedScale
+    {
+        get => _selectedScale;
+        set
+        {
+            // The list clears the selection while its scales are replaced.
+            if (value is null || !SetProperty(ref _selectedScale, value))
+                return;
+
+            OnDraftChanged();
+        }
+    }
+
+    public bool HasDrawing => _savedScale is not null;
+
+    // Why the drawing settings could not be read, e.g. no drawing is open.
+    public string DrawingWarningMessage => _drawingFailure is null
+        ? ""
+        : string.Format(CultureInfo.InvariantCulture, Strings.Settings_DrawingLoadWarning, _drawingFailure);
+
+    public bool HasDrawingWarning => _drawingFailure is not null;
+
+    // Unsaved changes on any tab, not only the selected one.
+    public bool IsDirty => IsGeneralDirty || IsDrawingDirty;
 
     public SettingsStatus Status
     {
@@ -100,22 +170,48 @@ public class SettingsPageViewModel : PageViewModel
     // Raised after a saved change of the language.
     public event EventHandler? LanguageApplied;
 
-    public override void Refresh()
-    {
-    }
+    // The active drawing may have been switched or its scale changed in AutoCAD.
+    public override void Refresh() => LoadScales();
 
     // The language has changed: every text of the page is read again.
     public void OnLanguageChanged() => OnPropertyChanged(string.Empty);
 
     private ApplicationSettings Draft => new() { Language = SelectedLanguage.Code };
 
-    /// <summary>Validates and saves the draft; a failed save keeps the saved settings and the active language.</summary>
+    private bool IsGeneralDirty => !Draft.Equals(_saved);
+
+    private bool IsDrawingDirty => HasDrawing && !string.Equals(SelectedScale, _savedScale, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Saves the changed application settings and writes the changed drawing settings to the drawing; a failure keeps
+    /// what is not applied yet as the draft.
+    /// </summary>
     private void Apply()
     {
+        var languageChanged = false;
+
+        if (IsGeneralDirty && !ApplyGeneral(out languageChanged))
+            return;
+
+        if (IsDrawingDirty && !ApplyDrawing())
+            return;
+
+        OnPropertyChanged(nameof(IsDirty));
+        Status = SettingsStatus.Saved;
+
+        if (languageChanged)
+            LanguageApplied?.Invoke(this, EventArgs.Empty);
+    }
+
+    // A failed save keeps the saved settings and the active language.
+    private bool ApplyGeneral(out bool languageChanged)
+    {
+        languageChanged = false;
+
         if (LanguageOption.Find(SelectedLanguage.Code) is null)
         {
             Fail(string.Format(CultureInfo.InvariantCulture, Strings.Settings_UnsupportedLanguage, SelectedLanguage.Code));
-            return;
+            return false;
         }
 
         OperationResult<ApplicationSettings> saved = _store.Save(Draft);
@@ -123,20 +219,75 @@ public class SettingsPageViewModel : PageViewModel
         if (!saved.IsSuccess || saved.Result is null)
         {
             Fail(saved.Message ?? "");
-            return;
+            return false;
         }
 
-        var languageChanged = !string.Equals(saved.Result.Language, _saved.Language, StringComparison.OrdinalIgnoreCase);
+        languageChanged = !string.Equals(saved.Result.Language, _saved.Language, StringComparison.OrdinalIgnoreCase);
 
         _saved = saved.Result;
         _selectedLanguage = FindLanguage(_saved.Language);
         OnPropertyChanged(nameof(SelectedLanguage));
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(IsDirty));
-        Status = SettingsStatus.Saved;
 
-        if (languageChanged)
-            LanguageApplied?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    private bool ApplyDrawing()
+    {
+        OperationResult<string> set = _drawingSettings.SetCurrentScale(SelectedScale!);
+
+        if (!set.IsSuccess)
+        {
+            Fail(set.Message ?? "");
+            return false;
+        }
+
+        _savedScale = SelectedScale;
+        OnPropertyChanged(nameof(IsDirty));
+
+        return true;
+    }
+
+    /// <summary>
+    /// Reads the scales of the active drawing; an unsaved scale stays selected while the drawing still has it,
+    /// otherwise the drawing's current scale is selected.
+    /// </summary>
+    private void LoadScales()
+    {
+        var draft = IsDrawingDirty ? _selectedScale : null;
+        OperationResult<DrawingScaleList> loaded = _drawingSettings.GetScales();
+
+        if (!loaded.IsSuccess || loaded.Result is null)
+        {
+            Scales.Clear();
+            _savedScale = null;
+            _selectedScale = null;
+            _drawingFailure = loaded.Message ?? "";
+        }
+        else
+        {
+            if (!Scales.SequenceEqual(loaded.Result.Names))
+            {
+                Scales.Clear();
+
+                foreach (var name in loaded.Result.Names)
+                    Scales.Add(name);
+            }
+
+            _savedScale = loaded.Result.Current;
+            _selectedScale = draft is not null && Scales.Contains(draft) ? draft : _savedScale;
+            _drawingFailure = null;
+        }
+
+        OnPropertyChanged(nameof(SelectedScale));
+        OnPropertyChanged(nameof(HasDrawing));
+        OnPropertyChanged(nameof(DrawingWarningMessage));
+        OnPropertyChanged(nameof(HasDrawingWarning));
+        OnPropertyChanged(nameof(IsDirty));
+
+        if (Status == SettingsStatus.Unsaved && !IsDirty)
+            Status = SettingsStatus.Idle;
     }
 
     private void DropToDefault()

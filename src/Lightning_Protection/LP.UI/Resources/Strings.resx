@@ -567,6 +567,21 @@
   <data name="Settings_TabGeneral" xml:space="preserve">
     <value>General</value>
   </data>
+  <data name="Settings_TabDrawing" xml:space="preserve">
+    <value>Drawing</value>
+  </data>
+  <data name="Settings_ScaleCard" xml:space="preserve">
+    <value>Scale</value>
+  </data>
+  <data name="Settings_DrawingScale" xml:space="preserve">
+    <value>Drawing scale</value>
+  </data>
+  <data name="Settings_DrawingScaleHint" xml:space="preserve">
+    <value>The current annotation scale of the active drawing: new lightning protectors and area labels are drawn at it. Only the scales of the drawing are listed.</value>
+  </data>
+  <data name="Settings_DrawingLoadWarning" xml:space="preserve">
+    <value>The drawing settings are not available. {0}</value>
+  </data>
   <data name="Settings_InterfaceCard" xml:space="preserve">
     <value>Interface</value>
   </data>

@@ -4,6 +4,7 @@ using LP.Core.Services;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors;
 using LP.Plugin.Drawing.ProtectionAreas;
+using LP.Plugin.Drawing.Settings;
 using LP.UI;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 // ShowModelessWindow lives in the full Application (AcMgd), referenced through the AutoCAD.NET package
@@ -35,7 +36,8 @@ public class UserInterfaceCommands
             var assemblyFolder = System.IO.Path.GetDirectoryName(typeof(UserInterfaceCommands).Assembly.Location) ?? "";
             var settings = new JsonSettingsStore(JsonSettingsStore.GetDefaultsPath(assemblyFolder), JsonSettingsStore.GetUserSettingsPath());
 
-            _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository(), settings);
+            _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository(),
+                new AcadDrawingSettingsRepository(), settings);
             _window.Closed += (_, _) => _window = null;
 
             AcUiApp.ShowModelessWindow(_window);

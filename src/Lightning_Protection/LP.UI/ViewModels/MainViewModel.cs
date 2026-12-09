@@ -23,7 +23,7 @@ public class MainViewModel : ObservableObject
     private string _sourceName;
 
     public MainViewModel(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, IDialogService dialogService,
-        ISettingsStore settingsStore, ILanguageSwitcher languageSwitcher)
+        IDrawingSettingsRepository drawingSettings, ISettingsStore settingsStore, ILanguageSwitcher languageSwitcher)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _areaRepository = areaRepository ?? throw new ArgumentNullException(nameof(areaRepository));
@@ -31,7 +31,7 @@ public class MainViewModel : ObservableObject
         _languageSwitcher = languageSwitcher ?? throw new ArgumentNullException(nameof(languageSwitcher));
         _sourceName = repository.SourceName;
 
-        SettingsPage = new SettingsPageViewModel(settingsStore);
+        SettingsPage = new SettingsPageViewModel(settingsStore, drawingSettings);
         SettingsPage.LanguageApplied += (_, _) => OnLanguageApplied();
         _languageSwitcher.SetLanguage(SettingsPage.Language);
 

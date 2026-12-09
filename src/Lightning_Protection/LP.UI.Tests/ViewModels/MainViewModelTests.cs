@@ -12,10 +12,11 @@ public class MainViewModelTests
     private readonly FakeLightningProtectorRepository _protectors = new();
     private readonly FakeProtectionAreaRepository _areas = new();
     private readonly FakeDialogService _dialogService = new();
+    private readonly FakeDrawingSettingsRepository _drawingSettings = new();
     private readonly FakeSettingsStore _settings = new();
     private readonly FakeLanguageSwitcher _language = new();
 
-    private MainViewModel Create() => new(_protectors, _areas, _dialogService, _settings, _language);
+    private MainViewModel Create() => new(_protectors, _areas, _dialogService, _drawingSettings, _settings, _language);
 
     private static CalculationMethodPageViewModel MethodPage(MainViewModel main) =>
         main.Pages.OfType<CalculationMethodPageViewModel>().First();
