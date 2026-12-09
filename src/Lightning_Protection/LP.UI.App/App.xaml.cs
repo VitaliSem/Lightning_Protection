@@ -17,7 +17,7 @@ public partial class App : Application
 
         var settings = new JsonSettingsStore(System.IO.Path.Combine(AppContext.BaseDirectory, "defaults.json"), JsonSettingsStore.GetUserSettingsPath());
 
-        var window = new MainWindow(protectors, areas, settings);
+        var window = new MainWindow(protectors, areas, new InMemoryDrawingSettingsRepository(), settings);
         MainWindow = window;
         window.Show();
     }

@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:LP.UI.ViewModels.Settings"
+             xmlns:settings="clr-namespace:LP.UI.Views.Settings"
              xmlns:enums="clr-namespace:LP.Core.Enums;assembly=LP.Core"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
@@ -56,32 +57,23 @@
             <StackPanel Margin="10">
                 <TextBlock Text="{loc:Loc Settings_Header}" Style="{StaticResource PageHeader}" />
 
-                <!-- Sections of the settings: only General so far -->
+                <!-- Sections of the settings: General (application settings) and Drawing (settings of the active drawing) -->
                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource PageTab}" IsChecked="True" GroupName="SettingsSection"
+                        <RadioButton Style="{StaticResource PageTab}" GroupName="SettingsSection"
+                                     IsChecked="{Binding IsGeneralTabSelected}" AutomationProperties.Name="General"
                                      Content="{loc:Loc Settings_TabGeneral}" />
+                        <RadioButton Style="{StaticResource PageTab}" GroupName="SettingsSection"
+                                     IsChecked="{Binding IsDrawingTabSelected}" AutomationProperties.Name="Drawing"
+                                     Content="{loc:Loc Settings_TabDrawing}" />
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
-                            <TextBlock Text="{loc:Loc Settings_InterfaceCard}" FontWeight="SemiBold" />
-                        </Border>
-                        <StackPanel Margin="10">
-                            <TextBlock Text="{loc:Loc Settings_InterfaceLanguage}" Style="{StaticResource FieldLabel}" />
-                            <ComboBox Style="{StaticResource Select}" Width="260" HorizontalAlignment="Left"
-                                      ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                                      DisplayMemberPath="DisplayName" AutomationProperties.Name="Interface language" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
-                        Visibility="{Binding HasWarning, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding WarningMessage}" FontSize="11.5" TextWrapping="Wrap" />
-                </Border>
+                <!-- The content of each tab is its own user control (Views/Settings), bound to this page's view model -->
+                <settings:GeneralSettingsTab
+                    Visibility="{Binding IsGeneralTabSelected, Converter={StaticResource BoolToVisibility}}" />
+                <settings:DrawingSettingsTab
+                    Visibility="{Binding IsDrawingTabSelected, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

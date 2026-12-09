@@ -11,6 +11,32 @@ public static class ScaleHelper
     public static ObjectContextCollection GetScaleCollection(Database db) =>
         db.ObjectContextManager.GetContextCollection(AcadConstants.AnnotationScalesKey);
 
+    public static List<AnnotationScale> GetAllScales(Database db)
+    {
+        var result = new List<AnnotationScale>();
+
+        foreach (ObjectContext ctx in GetScaleCollection(db))
+        {
+            if (ctx is AnnotationScale scale)
+                result.Add(scale);
+        }
+
+        return result;
+    }
+
+    /// <summary>Makes an existing annotation scale current; false when the drawing has no scale with that name.</summary>
+    public static bool SetCurrentScale(Database db, string scaleName)
+    {
+        ObjectContextCollection occ = GetScaleCollection(db);
+
+        if (!occ.HasContext(scaleName))
+            return false;
+
+        db.Cannoscale = (AnnotationScale)occ.GetContext(scaleName);
+
+        return true;
+    }
+
     public static bool AddScaleToObject(Database db, DBObject obj, string scaleName)
     {
         ObjectContextCollection occ = GetScaleCollection(db);

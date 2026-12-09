@@ -1,0 +1,81 @@
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using LP.Core.Interfaces;
+using LP.Core.Models.Base;
+using LP.Core.Models.Settings;
+using LP.Plugin.Acad;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+using AcException = Autodesk.AutoCAD.Runtime.Exception;
+
+namespace LP.Plugin.Drawing.Settings;
+
+/// <summary>
+/// Settings of the active drawing for the UI window, read from and written to the drawing itself.
+/// Annotation scales are object contexts and need no transaction, but the modeless window still takes the document lock.
+/// </summary>
+public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
+{
+    private const string NoDrawingMessage = "No drawing is open.";
+
+    public OperationResult<DrawingScaleList> GetScales()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<DrawingScaleList>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            {
+                Database db = doc.Database;
+
+                return OperationResult<DrawingScaleList>.Ok(new DrawingScaleList
+                {
+                    Names = ScaleHelper.GetAllScales(db).Select(s => s.Name).ToList(),
+                    Current = db.Cannoscale.Name,
+                });
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<DrawingScaleList>.Fail(
+                $"AutoCAD error while reading the drawing scales: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<DrawingScaleList>.Fail("Error while reading the drawing scales: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<string> SetCurrentScale(string name)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<string>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            {
+                if (!ScaleHelper.SetCurrentScale(doc.Database, name))
+                    return OperationResult<string>.Fail($"The drawing has no scale \"{name}\".");
+
+                doc.Editor.Regen();
+                doc.Editor.UpdateScreen();
+
+                return OperationResult<string>.Ok(doc.Database.Cannoscale.Name);
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<string>.Fail(
+                $"AutoCAD error while setting the drawing scale: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<string>.Fail("Error while setting the drawing scale: " + ex.Message, ex);
+        }
+    }
+}

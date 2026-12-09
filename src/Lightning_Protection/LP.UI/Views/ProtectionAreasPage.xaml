@@ -152,7 +152,7 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="{loc:Loc Areas_ColumnReliability}" Binding="{Binding ReliabilityText}" Width="76" />
+                                <DataGridTextColumn Header="{loc:Loc Areas_ColumnReliability}" Binding="{Binding ReliabilityText}" Width="92" />
                                 <DataGridTextColumn Header="{loc:Loc Areas_ColumnHx}" Binding="{Binding HxText}" Width="56">
                                     <DataGridTextColumn.HeaderStyle>
                                         <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeader}">

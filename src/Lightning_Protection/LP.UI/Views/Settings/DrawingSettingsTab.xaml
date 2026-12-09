@@ -1,0 +1,44 @@
+<UserControl x:Class="LP.UI.Views.Settings.DrawingSettingsTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LP.UI.Localization"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:LP.UI.ViewModels.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsPageViewModel}"
+             d:DesignWidth="760">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales -->
+    <StackPanel>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <TextBlock Text="{loc:Loc Settings_ScaleCard}" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Margin="10">
+                    <TextBlock Text="{loc:Loc Settings_DrawingScale}" Style="{StaticResource FieldLabel}" />
+                    <ComboBox Style="{StaticResource Select}" Width="200" HorizontalAlignment="Left"
+                              ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"
+                              IsEnabled="{Binding HasDrawing}" AutomationProperties.Name="Drawing scale" />
+                    <TextBlock Text="{loc:Loc Settings_DrawingScaleHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
+                Visibility="{Binding HasDrawingWarning, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding DrawingWarningMessage}" FontSize="11.5" TextWrapping="Wrap" />
+        </Border>
+    </StackPanel>
+
+</UserControl>

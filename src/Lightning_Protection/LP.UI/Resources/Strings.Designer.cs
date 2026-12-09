@@ -1656,7 +1656,52 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Settings_TabGeneral", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drawing.
+        /// </summary>
+        public static string Settings_TabDrawing {
+            get {
+                return ResourceManager.GetString("Settings_TabDrawing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scale.
+        /// </summary>
+        public static string Settings_ScaleCard {
+            get {
+                return ResourceManager.GetString("Settings_ScaleCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drawing scale.
+        /// </summary>
+        public static string Settings_DrawingScale {
+            get {
+                return ResourceManager.GetString("Settings_DrawingScale", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The current annotation scale of the active drawing: new lightning protectors and area labels are drawn at it. Only the scales of the drawing are listed..
+        /// </summary>
+        public static string Settings_DrawingScaleHint {
+            get {
+                return ResourceManager.GetString("Settings_DrawingScaleHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing settings are not available. {0}.
+        /// </summary>
+        public static string Settings_DrawingLoadWarning {
+            get {
+                return ResourceManager.GetString("Settings_DrawingLoadWarning", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Interface.
         /// </summary>
