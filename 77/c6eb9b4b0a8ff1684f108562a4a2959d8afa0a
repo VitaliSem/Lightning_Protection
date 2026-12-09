@@ -1,0 +1,71 @@
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsTab.cs
+  s_a7ca45c66829de::t_aafc075f468ce7 1-7
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDrawingSettingsRepository.cs
+  s_6ecfb6a0ae9eae::t_2be08e02b0da67 1-36
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_6ecfb6a0ae9eae::t_2e789c0e2f4465 21,25
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_6ecfb6a0ae9eae::t_2a565eb56cb426 570-584
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_a7ca45c66829de::t_f8ce734d6932fc 1659-1704
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_6ecfb6a0ae9eae::t_81ab01510becdb 570-584
+src/Lightning_Protection/LP.Core/Models/Settings/DrawingScaleList.cs
+  s_6ecfb6a0ae9eae::t_3d2874b672a0e8 1-10
+src/Lightning_Protection/LP.Core/Interfaces/IDrawingSettingsRepository.cs
+  s_6ecfb6a0ae9eae::t_e9d4c9e25ace54 1-15
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/AcadDrawingSettingsRepository.cs
+  s_a7ca45c66829de::t_6458da4b7a9fde 1-81
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_6ecfb6a0ae9eae::t_9506e9b29b7a6f 46,83
+src/Lightning_Protection/LP.Plugin/Commands/UserInterfaceCommands.cs
+  s_a7ca45c66829de::t_72f865cf3a1f6c 7,39-40
+src/Lightning_Protection/LP.Plugin/Acad/ScaleHelper.cs
+  s_6ecfb6a0ae9eae::t_e43ea14a61f67a 14-39
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_6ecfb6a0ae9eae::t_b77fe536565b8f 26,34
+src/Lightning_Protection/LP.UI/MainWindow.xaml.cs
+  s_6ecfb6a0ae9eae::t_e8302cbf43cb39 12-13,15-16
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_6ecfb6a0ae9eae::t_0a6684d5f83bfd 15,19
+src/Lightning_Protection/LP.UI.App/App.xaml.cs
+  s_6ecfb6a0ae9eae::t_52b21b9147f943 20
+src/Lightning_Protection/LP.UI.App/Services/InMemoryDrawingSettingsRepository.cs
+  s_6ecfb6a0ae9eae::t_df9fd91c9a0be9 1-24
+src/Lightning_Protection/Directory.Build.props
+  s_6ecfb6a0ae9eae::t_3a304fb910ec42 7
+src/Lightning_Protection/LP.UI/Views/Settings/DrawingSettingsTab.xaml
+  s_6ecfb6a0ae9eae::t_f8c5ccdcee5b1a 1-44
+src/Lightning_Protection/LP.UI/Views/Settings/DrawingSettingsTab.xaml.cs
+  s_6ecfb6a0ae9eae::t_e1171f1dc5b66d 1-11
+src/Lightning_Protection/LP.UI/Views/Settings/GeneralSettingsTab.xaml
+  s_6ecfb6a0ae9eae::t_26a32ffe4bad7c 1-43
+src/Lightning_Protection/LP.UI/Views/Settings/GeneralSettingsTab.xaml.cs
+  s_6ecfb6a0ae9eae::t_38456a68a755d0 1-11
+src/Lightning_Protection/LP.UI/Views/SettingsPage.xaml
+  s_6ecfb6a0ae9eae::t_965246ee29c40a 8,60,63-64,66-68,72-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "77c6eb9b4b0a8ff1684f108562a4a2959d8afa0a",
+  "prompts": {},
+  "sessions": {
+    "s_6ecfb6a0ae9eae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e767919-22bf-41d4-b3dc-0fff9719ad63",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_a7ca45c66829de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92ef8c7f-f851-4338-bce0-6a5baecf2cd6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
