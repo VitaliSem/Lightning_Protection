@@ -97,7 +97,7 @@ LP.Core never references AutoCAD. LP.Plugin references LP.Core, calls its calcul
 
 ### Versioning
 
-The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`, currently in `0.y.z`). **At the end of every task, increase the version once** according to the rules of the `semver` skill (`.claude/skills/semver/SKILL.md`), which defines what MAJOR, MINOR and PATCH mean for the plugin and its drawings. The version is changed only in `Version` of `src/Lightning_Protection/Directory.Build.props`. The assemblies, the MSI and the bundle's `PackageContents.xml` (filled at build time) take it from there. Name the old and new version in the task summary. Never move to `1.0.0` without the user's decision.
+The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`, currently in `0.y.z`). **At the end of every task, increase the version once** — a task is the whole user story of the branch, follow-up requests included, so if the branch already changed `Version` compared to `master`, don't bump it again (details in the skill) — according to the rules of the `semver` skill (`.claude/skills/semver/SKILL.md`), which defines what MAJOR, MINOR and PATCH mean for the plugin and its drawings. The version is changed only in `Version` of `src/Lightning_Protection/Directory.Build.props`. The assemblies, the MSI and the bundle's `PackageContents.xml` (filled at build time) take it from there. Name the old and new version in the task summary. Never move to `1.0.0` without the user's decision.
 
 ### Implementation Status
 

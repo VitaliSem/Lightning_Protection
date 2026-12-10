@@ -8,7 +8,7 @@ using LP.UI.Infrastructure;
 using LP.UI.Resources;
 using LP.UI.Services;
 
-namespace LP.UI.ViewModels.ProtectionAreas;
+namespace LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 /// <summary>
 /// A calculation model built from two lightning protectors: collects the pair, each protector hidden from the other

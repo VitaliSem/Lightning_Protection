@@ -6,7 +6,7 @@ using LP.Core.Models.ProtectionAreas;
 using LP.UI.Infrastructure;
 using LP.UI.Services;
 
-namespace LP.UI.ViewModels.ProtectionAreas;
+namespace LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 /// <summary>
 /// The single-rod model of a calculation method page: collects the protector, hx and reliability, validates them and builds
