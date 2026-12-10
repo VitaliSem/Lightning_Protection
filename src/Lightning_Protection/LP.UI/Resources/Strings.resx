@@ -582,6 +582,36 @@
   <data name="Settings_DrawingLoadWarning" xml:space="preserve">
     <value>The drawing settings are not available. {0}</value>
   </data>
+  <data name="Settings_UnitsCard" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="Settings_DrawingUnits" xml:space="preserve">
+    <value>Drawing units</value>
+  </data>
+  <data name="Settings_Unit_mm" xml:space="preserve">
+    <value>Millimeters</value>
+  </data>
+  <data name="Settings_Unit_mm_Description" xml:space="preserve">
+    <value>1 unit = 1 mm</value>
+  </data>
+  <data name="Settings_Unit_cm" xml:space="preserve">
+    <value>Centimeters</value>
+  </data>
+  <data name="Settings_Unit_cm_Description" xml:space="preserve">
+    <value>1 unit = 1 cm</value>
+  </data>
+  <data name="Settings_Unit_m" xml:space="preserve">
+    <value>Meters</value>
+  </data>
+  <data name="Settings_Unit_m_Description" xml:space="preserve">
+    <value>1 unit = 1 m</value>
+  </data>
+  <data name="Settings_DrawingUnitsHint" xml:space="preserve">
+    <value>Coordinates and radii on the drawing are in drawing units; protector heights and hx are always entered in meters. Changing the units does not scale the objects already on the drawing: rebuild their protection areas.</value>
+  </data>
+  <data name="Settings_UnsupportedUnitsWarning" xml:space="preserve">
+    <value>The drawing units ({0}) are not supported by the application: calculations and protection area building are not guaranteed to be correct. Select millimeters, centimeters or meters.</value>
+  </data>
   <data name="Settings_InterfaceCard" xml:space="preserve">
     <value>Interface</value>
   </data>

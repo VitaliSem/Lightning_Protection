@@ -45,10 +45,11 @@ When a task contains several kinds of change, the highest one wins (a feature pl
 
 ## Before 1.0.0 (the current phase)
 
-Major version zero (`0.y.z`) is initial development: per the specification, anything may change at any time and the public API isn't stable yet. The project shifts the meaning down by one place while it is in `0.y.z`:
-- an incompatible change → **MINOR** (`0.3.4` → `0.4.0`);
-- new functionality → **MINOR** (`0.3.4` → `0.4.0`);
-- a fix or a no-behaviour change → **PATCH** (`0.3.4` → `0.3.5`).
+Major version zero (`0.y.z`) is initial development: per the specification, anything may change at any time and the public API isn't stable yet. While the project is in `0.y.z`, MINOR marks only big steps and everything else is PATCH:
+- a **big change** → **MINOR** (`0.3.4` → `0.4.0`): a new page in the sidebar, or a whole new kind of functionality (e.g. database support, a new calculation method); an incompatible change too;
+- a **small change** → **PATCH** (`0.3.4` → `0.3.5`): an addition or change within an existing page or tab (e.g. a new setting or card on a settings tab, a new field or option in a dialog, a new protection area model on an existing method page, a new command for an existing feature), and every fix or change with no new behaviour.
+
+These rules replace the "Classifying a change" table while in `0.y.z`: something listed there as MINOR is PATCH here unless it is a big change. If it's unclear whether a change is big, ask the user.
 
 Version `1.0.0` is the first public stable release. Only the user decides when to make it; never move to `1.0.0` on your own.
 

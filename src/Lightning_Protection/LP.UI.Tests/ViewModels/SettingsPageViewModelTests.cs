@@ -368,4 +368,218 @@ public class SettingsPageViewModelTests
         Assert.True(page.HasDrawingWarning);
         Assert.False(page.IsDirty);
     }
+
+    [Fact]
+    public void Units_AreExactlyMillimetersCentimetersAndMeters()
+    {
+        var page = Create();
+
+        Assert.Equal(["mm", "cm", "m"], page.Units.Select(u => u.Code));
+        Assert.Equal(["Millimeters", "Centimeters", "Meters"], page.Units.Select(u => u.Name));
+        Assert.Equal(["1 unit = 1 mm", "1 unit = 1 cm", "1 unit = 1 m"], page.Units.Select(u => u.Description));
+    }
+
+    [Fact]
+    public void Load_SelectsTheUnitsOfTheDrawing()
+    {
+        _drawing.CurrentUnits = DrawingUnitOption.CentimetersCode;
+
+        var page = Create();
+
+        Assert.Equal("cm", page.SelectedUnits?.Code);
+        Assert.False(page.HasUnsupportedUnits);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Load_UnsupportedUnits_SelectsNoneAndWarns()
+    {
+        _drawing.CurrentUnits = null;
+        _drawing.UnitsName = "Inches";
+
+        var page = Create();
+
+        Assert.Null(page.SelectedUnits);
+        Assert.True(page.HasUnsupportedUnits);
+        Assert.Contains("Inches", page.UnsupportedUnitsWarning);
+        Assert.Contains("not guaranteed", page.UnsupportedUnitsWarning);
+        Assert.True(page.HasDrawing);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Load_WithoutADrawing_SelectsNoUnits()
+    {
+        _drawing.GetFailure = "No drawing is open.";
+
+        var page = Create();
+
+        Assert.Null(page.SelectedUnits);
+        Assert.False(page.HasUnsupportedUnits);
+        Assert.False(page.HasDrawing);
+    }
+
+    [Fact]
+    public void Load_UnitsFailure_DisablesTheDrawingSettingsAndShowsTheMessage()
+    {
+        _drawing.GetUnitsFailure = "AutoCAD error while reading the drawing units.";
+
+        var page = Create();
+
+        Assert.Empty(page.Scales);
+        Assert.Null(page.SelectedUnits);
+        Assert.False(page.HasDrawing);
+        Assert.Contains("AutoCAD error while reading the drawing units.", page.DrawingWarningMessage);
+    }
+
+    [Fact]
+    public void ChangingTheUnits_MarksUnsavedChanges_AndChangingThemBackClearsThem()
+    {
+        var page = CreateOnDrawingTab();
+
+        page.SelectedUnits = Units(page, "m");
+
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+
+        page.SelectedUnits = Units(page, "mm");
+
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Fact]
+    public void Apply_SetsTheDrawingUnitsOnly()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedUnits = Units(page, "m");
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("m", Assert.Single(_drawing.SetUnitsCalls));
+        Assert.Empty(_drawing.SetCalls);
+        Assert.Empty(_store.Saved);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+    }
+
+    [Fact]
+    public void Apply_OfTheScaleOnly_LeavesTheUnits()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_drawing.SetUnitsCalls);
+    }
+
+    [Fact]
+    public void Apply_OfTheScaleAndTheUnits_SetsBoth()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+        page.SelectedUnits = Units(page, "cm");
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500", Assert.Single(_drawing.SetCalls));
+        Assert.Equal("cm", Assert.Single(_drawing.SetUnitsCalls));
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Apply_OfSupportedUnits_ClearsTheUnsupportedUnitsWarning()
+    {
+        _drawing.CurrentUnits = null;
+        _drawing.UnitsName = "Inches";
+        var page = CreateOnDrawingTab();
+        page.SelectedUnits = Units(page, "mm");
+
+        Assert.True(page.IsDirty);
+        Assert.True(page.HasUnsupportedUnits);
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("mm", Assert.Single(_drawing.SetUnitsCalls));
+        Assert.False(page.HasUnsupportedUnits);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void FailedUnitsChange_KeepsTheDraftAndTheScaleSetBeforeIt()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.SetUnitsResult = OperationResult<string>.Fail("The drawing is read-only.");
+        page.SelectedScale = "1:500";
+        page.SelectedUnits = Units(page, "m");
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500", _drawing.Current);
+        Assert.Equal("m", page.SelectedUnits?.Code);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Failed, page.Status);
+        Assert.Contains("The drawing is read-only.", page.StatusText);
+
+        _drawing.SetUnitsResult = null;
+        page.ApplyCommand.Execute(null);
+
+        Assert.Single(_drawing.SetCalls);
+        Assert.Equal(DrawingUnitOption.MetersCode, _drawing.CurrentUnits);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void DropToDefault_LeavesTheUnits()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedUnits = Units(page, "m");
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("m", page.SelectedUnits?.Code);
+    }
+
+    [Fact]
+    public void Refresh_PicksUpTheUnitsChangedInTheDrawing()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.CurrentUnits = DrawingUnitOption.MetersCode;
+
+        page.Refresh();
+
+        Assert.Equal("m", page.SelectedUnits?.Code);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_KeepsUnsavedUnits()
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedUnits = Units(page, "cm");
+
+        page.Refresh();
+
+        Assert.Equal("cm", page.SelectedUnits?.Code);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+    }
+
+    [Fact]
+    public void Refresh_OfADrawingWithUnsupportedUnits_SelectsNoneAndWarns()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.CurrentUnits = null;
+        _drawing.UnitsName = "Feet";
+
+        page.Refresh();
+
+        Assert.Null(page.SelectedUnits);
+        Assert.True(page.HasUnsupportedUnits);
+        Assert.Contains("Feet", page.UnsupportedUnitsWarning);
+    }
+
+    private static DrawingUnitOptionViewModel Units(SettingsPageViewModel page, string code) =>
+        page.Units.Single(u => u.Code == code);
 }

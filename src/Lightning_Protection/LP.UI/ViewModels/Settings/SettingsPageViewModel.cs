@@ -29,6 +29,9 @@ public class SettingsPageViewModel : PageViewModel
     private SettingsTab _selectedTab = SettingsTab.General;
     private string? _savedScale;
     private string? _selectedScale;
+    private string? _savedUnits;
+    private DrawingUnitOptionViewModel? _selectedUnits;
+    private string? _unsupportedUnitsName;
     private string? _drawingFailure;
 
     public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings)
@@ -40,7 +43,7 @@ public class SettingsPageViewModel : PageViewModel
         _saved = loaded.Result ?? ApplicationSettings.CreateDefault();
         _selectedLanguage = FindLanguage(_saved.Language);
 
-        LoadScales();
+        LoadDrawingSettings();
 
         ApplyCommand = new RelayCommand(Apply, () => IsDirty);
         DropToDefaultCommand = new RelayCommand(DropToDefault);
@@ -120,6 +123,30 @@ public class SettingsPageViewModel : PageViewModel
         }
     }
 
+    // The units offered for the drawing: exactly mm, cm and m.
+    public IReadOnlyList<DrawingUnitOptionViewModel> Units { get; } =
+        DrawingUnitOption.All.Select(u => new DrawingUnitOptionViewModel(u)).ToList();
+
+    // None while the drawing uses a unit that is not offered.
+    public DrawingUnitOptionViewModel? SelectedUnits
+    {
+        get => _selectedUnits;
+        set
+        {
+            // The list clears the selection while the drawing's units are not offered.
+            if (value is null || !SetProperty(ref _selectedUnits, value))
+                return;
+
+            OnDraftChanged();
+        }
+    }
+
+    public bool HasUnsupportedUnits => _unsupportedUnitsName is not null;
+
+    public string UnsupportedUnitsWarning => _unsupportedUnitsName is null
+        ? ""
+        : string.Format(CultureInfo.InvariantCulture, Strings.Settings_UnsupportedUnitsWarning, _unsupportedUnitsName);
+
     public bool HasDrawing => _savedScale is not null;
 
     // Why the drawing settings could not be read, e.g. no drawing is open.
@@ -170,17 +197,28 @@ public class SettingsPageViewModel : PageViewModel
     // Raised after a saved change of the language.
     public event EventHandler? LanguageApplied;
 
-    // The active drawing may have been switched or its scale changed in AutoCAD.
-    public override void Refresh() => LoadScales();
+    // The active drawing may have been switched or its scale or units changed in AutoCAD.
+    public override void Refresh() => LoadDrawingSettings();
 
     // The language has changed: every text of the page is read again.
-    public void OnLanguageChanged() => OnPropertyChanged(string.Empty);
+    public void OnLanguageChanged()
+    {
+        foreach (var units in Units)
+            units.OnLanguageChanged();
+
+        OnPropertyChanged(string.Empty);
+    }
 
     private ApplicationSettings Draft => new() { Language = SelectedLanguage.Code };
 
     private bool IsGeneralDirty => !Draft.Equals(_saved);
 
-    private bool IsDrawingDirty => HasDrawing && !string.Equals(SelectedScale, _savedScale, StringComparison.Ordinal);
+    private bool IsDrawingDirty => IsScaleDirty || IsUnitsDirty;
+
+    private bool IsScaleDirty => HasDrawing && !string.Equals(SelectedScale, _savedScale, StringComparison.Ordinal);
+
+    private bool IsUnitsDirty =>
+        HasDrawing && SelectedUnits is not null && !string.Equals(SelectedUnits.Code, _savedUnits, StringComparison.Ordinal);
 
     /// <summary>
     /// Saves the changed application settings and writes the changed drawing settings to the drawing; a failure keeps
@@ -233,54 +271,88 @@ public class SettingsPageViewModel : PageViewModel
         return true;
     }
 
+    // A change that is set stays set when the next one fails.
     private bool ApplyDrawing()
     {
-        OperationResult<string> set = _drawingSettings.SetCurrentScale(SelectedScale!);
-
-        if (!set.IsSuccess)
+        if (IsScaleDirty)
         {
-            Fail(set.Message ?? "");
-            return false;
+            OperationResult<string> set = _drawingSettings.SetCurrentScale(SelectedScale!);
+
+            if (!set.IsSuccess)
+            {
+                Fail(set.Message ?? "");
+                return false;
+            }
+
+            _savedScale = SelectedScale;
+            OnPropertyChanged(nameof(IsDirty));
         }
 
-        _savedScale = SelectedScale;
-        OnPropertyChanged(nameof(IsDirty));
+        if (IsUnitsDirty)
+        {
+            OperationResult<string> set = _drawingSettings.SetUnits(SelectedUnits!.Code);
+
+            if (!set.IsSuccess)
+            {
+                Fail(set.Message ?? "");
+                return false;
+            }
+
+            _savedUnits = SelectedUnits.Code;
+            _unsupportedUnitsName = null;
+            OnPropertyChanged(nameof(HasUnsupportedUnits));
+            OnPropertyChanged(nameof(UnsupportedUnitsWarning));
+            OnPropertyChanged(nameof(IsDirty));
+        }
 
         return true;
     }
 
     /// <summary>
-    /// Reads the scales of the active drawing; an unsaved scale stays selected while the drawing still has it,
-    /// otherwise the drawing's current scale is selected.
+    /// Reads the scales and units of the active drawing. An unsaved scale stays selected while the drawing still has it and
+    /// an unsaved unit stays selected, otherwise the drawing's own are selected; units that are not offered select none.
     /// </summary>
-    private void LoadScales()
+    private void LoadDrawingSettings()
     {
-        var draft = IsDrawingDirty ? _selectedScale : null;
-        OperationResult<DrawingScaleList> loaded = _drawingSettings.GetScales();
+        var draftScale = IsScaleDirty ? _selectedScale : null;
+        var draftUnits = IsUnitsDirty ? _selectedUnits : null;
+        var scales = _drawingSettings.GetScales();
+        var units = scales.IsSuccess && scales.Result is not null ? _drawingSettings.GetUnits() : null;
 
-        if (!loaded.IsSuccess || loaded.Result is null)
+        if (!scales.IsSuccess || scales.Result is null || units is null || !units.IsSuccess || units.Result is null)
         {
             Scales.Clear();
             _savedScale = null;
             _selectedScale = null;
-            _drawingFailure = loaded.Message ?? "";
+            _savedUnits = null;
+            _selectedUnits = null;
+            _unsupportedUnitsName = null;
+            _drawingFailure = (units is null ? scales.Message : units.Message) ?? "";
         }
         else
         {
-            if (!Scales.SequenceEqual(loaded.Result.Names))
+            if (!Scales.SequenceEqual(scales.Result.Names))
             {
                 Scales.Clear();
 
-                foreach (var name in loaded.Result.Names)
+                foreach (var name in scales.Result.Names)
                     Scales.Add(name);
             }
 
-            _savedScale = loaded.Result.Current;
-            _selectedScale = draft is not null && Scales.Contains(draft) ? draft : _savedScale;
+            _savedScale = scales.Result.Current;
+            _selectedScale = draftScale is not null && Scales.Contains(draftScale) ? draftScale : _savedScale;
+
+            var savedUnits = Units.FirstOrDefault(u => string.Equals(u.Code, units.Result.Current, StringComparison.OrdinalIgnoreCase));
+            _savedUnits = savedUnits?.Code;
+            _selectedUnits = draftUnits ?? savedUnits;
+            _unsupportedUnitsName = savedUnits is null ? units.Result.Name ?? "" : null;
             _drawingFailure = null;
         }
 
         OnPropertyChanged(nameof(SelectedScale));
+        OnPropertyChanged(nameof(SelectedUnits));
+        OnPropertyChanged(nameof(HasUnsupportedUnits));
+        OnPropertyChanged(nameof(UnsupportedUnitsWarning));
         OnPropertyChanged(nameof(HasDrawing));
         OnPropertyChanged(nameof(DrawingWarningMessage));
         OnPropertyChanged(nameof(HasDrawingWarning));

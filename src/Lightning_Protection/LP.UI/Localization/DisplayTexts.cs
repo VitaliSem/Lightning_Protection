@@ -2,6 +2,7 @@ using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.UI.Resources;
 
 namespace LP.UI.Localization;
@@ -32,6 +33,11 @@ public static class DisplayTexts
 
     public static string ProtectorTypeDescription(LightningProtectorTypeOption type) =>
         Get(ProtectorTypeKey(type) + "_Description") ?? type.Description;
+
+    public static string DrawingUnitName(DrawingUnitOption unit) => Get("Settings_Unit_" + unit.Code) ?? unit.Name;
+
+    public static string DrawingUnitDescription(DrawingUnitOption unit) =>
+        Get("Settings_Unit_" + unit.Code + "_Description") ?? "1 unit = 1 " + unit.Code;
 
     private static string ProtectorTypeKey(LightningProtectorTypeOption type) => "ProtectorType_" + type.Name.Replace(" ", "");
 

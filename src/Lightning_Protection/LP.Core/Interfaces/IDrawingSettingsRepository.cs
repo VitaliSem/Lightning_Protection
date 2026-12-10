@@ -11,5 +11,11 @@ namespace LP.Core.Interfaces
 
         /// <summary>Makes an existing annotation scale of the drawing current; returns its name.</summary>
         OperationResult<string> SetCurrentScale(string name);
+
+        /// <summary>Returns the units of the drawing and whether they are one of the supported units.</summary>
+        OperationResult<DrawingUnits> GetUnits();
+
+        /// <summary>Sets a supported unit as the units of the drawing; returns its code.</summary>
+        OperationResult<string> SetUnits(string code);
     }
 }

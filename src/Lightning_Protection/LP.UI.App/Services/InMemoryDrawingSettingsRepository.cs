@@ -4,11 +4,12 @@ using LP.Core.Models.Settings;
 
 namespace LP.UI.App.Services;
 
-// Drawing settings without a drawing: a sample scale list whose current scale is kept in memory.
+// Drawing settings without a drawing: a sample scale list whose current scale and the units are kept in memory.
 public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 {
     private readonly List<string> _scales = ["1:1", "1:50", "1:100", "1:200", "1:500"];
     private string _current = "1:100";
+    private DrawingUnitOption _units = DrawingUnitOption.Find(DrawingUnitOption.MillimetersCode)!;
 
     public OperationResult<DrawingScaleList> GetScales() =>
         OperationResult<DrawingScaleList>.Ok(new DrawingScaleList { Names = [.. _scales], Current = _current });
@@ -20,5 +21,19 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 
         _current = name;
         return OperationResult<string>.Ok(name);
+    }
+
+    public OperationResult<DrawingUnits> GetUnits() =>
+        OperationResult<DrawingUnits>.Ok(new DrawingUnits { Current = _units.Code, Name = _units.Name });
+
+    public OperationResult<string> SetUnits(string code)
+    {
+        var units = DrawingUnitOption.Find(code);
+
+        if (units is null)
+            return OperationResult<string>.Fail($"The drawing units \"{code}\" are not supported.");
+
+        _units = units;
+        return OperationResult<string>.Ok(units.Code);
     }
 }

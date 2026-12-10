@@ -582,6 +582,36 @@
   <data name="Settings_DrawingLoadWarning" xml:space="preserve">
     <value>Настройки чертежа недоступны. {0}</value>
   </data>
+  <data name="Settings_UnitsCard" xml:space="preserve">
+    <value>Единицы</value>
+  </data>
+  <data name="Settings_DrawingUnits" xml:space="preserve">
+    <value>Единицы чертежа</value>
+  </data>
+  <data name="Settings_Unit_mm" xml:space="preserve">
+    <value>Миллиметры</value>
+  </data>
+  <data name="Settings_Unit_mm_Description" xml:space="preserve">
+    <value>1 ед. = 1 мм</value>
+  </data>
+  <data name="Settings_Unit_cm" xml:space="preserve">
+    <value>Сантиметры</value>
+  </data>
+  <data name="Settings_Unit_cm_Description" xml:space="preserve">
+    <value>1 ед. = 1 см</value>
+  </data>
+  <data name="Settings_Unit_m" xml:space="preserve">
+    <value>Метры</value>
+  </data>
+  <data name="Settings_Unit_m_Description" xml:space="preserve">
+    <value>1 ед. = 1 м</value>
+  </data>
+  <data name="Settings_DrawingUnitsHint" xml:space="preserve">
+    <value>Координаты и радиусы на чертеже — в единицах чертежа; высоты МП и hx всегда вводятся в метрах. Смена единиц не масштабирует объекты, уже нанесённые на чертёж: перестройте их зоны защиты.</value>
+  </data>
+  <data name="Settings_UnsupportedUnitsWarning" xml:space="preserve">
+    <value>Единицы чертежа ({0}) не поддерживаются приложением: правильность расчётов и построения зон защиты не гарантируется. Выберите миллиметры, сантиметры или метры.</value>
+  </data>
   <data name="Settings_InterfaceCard" xml:space="preserve">
     <value>Интерфейс</value>
   </data>
