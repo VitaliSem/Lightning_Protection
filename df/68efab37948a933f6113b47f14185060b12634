@@ -1,0 +1,35 @@
+CLAUDE.md
+  s_5f4e23d7d5ea9e::t_ca6c64ec1c0eda 111
+src/Lightning_Protection/Directory.Build.props
+  s_5f4e23d7d5ea9e::t_6c324cde6cf7fd 7
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_5f4e23d7d5ea9e::t_a54ddc4f72f4e5 139,141
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_5f4e23d7d5ea9e::t_9030419aec5115 81,91,118-140
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_5f4e23d7d5ea9e::t_2d96f2baf25066 1497-1515
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_5f4e23d7d5ea9e::t_5dbbedbfb762a8 516-521
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_5f4e23d7d5ea9e::t_e0969deead6587 516-521
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CombinedAreaViewModel.cs
+  s_5f4e23d7d5ea9e::t_9374fbb1f69846 28,43-44,132-139
+src/Lightning_Protection/LP.UI/Views/Templates/CombinedAreaTemplate.xaml
+  s_5f4e23d7d5ea9e::t_d7e33da85ae5da 20-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df68efab37948a933f6113b47f14185060b12634",
+  "prompts": {},
+  "sessions": {
+    "s_5f4e23d7d5ea9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "87f83f0b-f1f5-4f4e-8182-a759ede6f00c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
