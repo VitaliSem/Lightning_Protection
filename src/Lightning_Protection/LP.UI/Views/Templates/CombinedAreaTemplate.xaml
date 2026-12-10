@@ -13,9 +13,19 @@
     <DataTemplate DataType="{x:Type vm:CombinedAreaViewModel}">
         <StackPanel>
             <DockPanel Margin="0,0,0,6">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Width="28" Padding="0" Margin="6,0,0,0"
-                        Command="{Binding ClearCommand}" AutomationProperties.Name="Clear selection" ToolTip="{loc:Loc Common_ClearSelection}">
-                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="6,0,0,0"
+                        Command="{Binding ClearCommand}" AutomationProperties.Name="Clear selection">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Common_ClearSelection}" />
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="6,0,0,0" Command="{Binding SelectAllCommand}"
+                        AutomationProperties.Name="Select all" ToolTip="{loc:Loc Combined_SelectAllToolTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconSelectAll}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Combined_SelectAll}" />
+                    </StackPanel>
                 </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Command="{Binding PickCommand}"
                         AutomationProperties.Name="Select on the drawing" ToolTip="{loc:Loc Combined_SelectOnDrawingToolTip}">

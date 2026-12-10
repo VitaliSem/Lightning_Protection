@@ -513,6 +513,12 @@
   <data name="Combined_SelectOnDrawing" xml:space="preserve">
     <value>Выбрать на чертеже</value>
   </data>
+  <data name="Combined_SelectAll" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="Combined_SelectAllToolTip" xml:space="preserve">
+    <value>Отметить все молниеприёмники списка (размещённые на листе не учитываются)</value>
+  </data>
   <data name="Combined_Empty" xml:space="preserve">
     <value>На чертеже нет активных молниеприёмников.</value>
   </data>

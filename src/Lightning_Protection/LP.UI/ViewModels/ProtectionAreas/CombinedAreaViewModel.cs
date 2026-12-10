@@ -25,6 +25,7 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
         : base(method, protectorRepository, areaRepository, dialogService)
     {
         PickCommand = new RelayCommand(() => DialogService.PickOnDrawing(PickProtectors), () => !IsEmpty);
+        SelectAllCommand = new RelayCommand(SelectAll, () => !IsEmpty);
         ClearCommand = new RelayCommand(Clear, () => !IsEmpty);
 
         Refresh();
@@ -38,6 +39,8 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
         string.Format(CultureInfo.InvariantCulture, Strings.Combined_SelectedHeader, CheckedItems.Count);
 
     public ICommand PickCommand { get; }
+
+    public ICommand SelectAllCommand { get; }
 
     public ICommand ClearCommand { get; }
 
@@ -125,6 +128,14 @@ public class CombinedAreaViewModel : ProtectionAreaModelViewModel
             Method = Method.Method,
             RemoveExisting = ReplaceExisting,
         });
+
+    private void SelectAll()
+    {
+        foreach (CombinedProtectorItemViewModel item in Items)
+            item.Restore(item.IsAvailable);
+
+        OnCheckedChanged();
+    }
 
     private void Clear()
     {

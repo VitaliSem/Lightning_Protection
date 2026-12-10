@@ -318,7 +318,7 @@ const screens=[
  {n:'Тросовый молниеприёмник',d:'ТКП 336-2011',set:{view:'tkp',model:'cable',rel:2},
   ann:['Две точки подвеса троса — из МП на чертеже.','Доп. параметр — стрела провеса.']},
  {n:'Множество МП',d:'Выбор селектором',set:{view:'so153',model:'multi',rel:2},
-  ann:['Выбор рамкой на чертеже.','Неактивные МП исключаются и недоступны.']},
+  ann:['Выбор рамкой на чертеже.','«Выбрать все» — отметить все доступные МП (между «Выбрать на чертеже» и «Снять выбор»).','Неактивные МП исключаются и недоступны.']},
  {n:'РД 34.21.122-87',d:'Зоны А / Б',set:{view:'rd87',rel:0},
   ann:['Документ с двумя вариантами — тип зоны А или Б.']},
  
@@ -348,6 +348,7 @@ function icon(n,s=16){const p={
  folder:'<path d="M2 4h4l1.5 1.5H14V12H2z" fill="none" stroke="currentColor"/>',
  search:'<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor"/><path d="M10 10l4 4" stroke="currentColor"/>',
  x:'<path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.3"/>',
+ all:'<rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="currentColor"/><path d="M5 8l2 2.5 4-5" fill="none" stroke="currentColor" stroke-width="1.3"/>',
  zones:'<circle cx="8" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/><path d="M8 2v7" stroke="currentColor" stroke-width="1.5"/>',
  frame:'<rect x="2.5" y="3.5" width="11" height="9" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/><path d="M8 6v4M6 8h4" stroke="currentColor"/>',
 };return `<svg width="${s}" height="${s}" viewBox="0 0 16 16">${p[n]}</svg>`}
@@ -401,7 +402,7 @@ function zonesPanel(){
   return `<div class="h2">Зоны защиты</div>
    <div class="card">
     <div class="acc"><b>Построено на чертеже</b><span class="cnt">${n} шт</span>
-      <span class="sum">${k?`Выбрано: <b style="color:var(--text)">${k}</b> · <a href="#" onclick="S.zsel=[];render();return false" style="color:var(--accent)">снять выбор</a>`:''}</span></div>
+      <span class="sum">${k?`Выбрано: <b style="color:var(--text)">${k}</b>`:''}</span><button class="btn" ${k?'':'disabled'} onclick="S.zsel=[];render()">${icon('x')}Снять выбор</button></div>
     ${n?`<div class="tw"><table class="grid">
      <tr><th style="width:36px;text-align:center"><input type="checkbox" id="zall" title="Выбрать все" ${k==n?'checked':''} onclick="S.zsel=${k==n}?[]:zones.map((_,i)=>i);render()" style="accent-color:var(--accent);margin:0"></th>
        <th style="width:80px">Handle</th><th>Методика</th><th style="width:100px">Вид</th><th style="width:120px">Надёжность</th><th style="width:70px;text-align:right">Hx, м</th></tr>
@@ -423,7 +424,7 @@ function methodPanel(){
      <div class="g2" style="margin-top:4px"><div><label class="lbl">Длина пролёта</label><div class="unit"><input class="inp" value="276.5" disabled><i>м</i></div></div>
      <div><label class="lbl">Стрела провеса троса</label><div class="unit"><input class="inp" value="2.0"><i>м</i></div></div></div>`;
   else sel=`<div class="row" style="margin-bottom:6px"><label class="lbl" style="margin:0;flex:1">Выбранные молниеприёмники (${S.multi.filter(id=>rods.find(r=>r.id==id).on).length})</label>
-       <button class="btn">${icon('frame')}Выбрать на чертеже</button><button class="btn ico" title="Очистить выбор" onclick="S.multi=[];render()">${icon('x')}</button></div>
+       <button class="btn">${icon('frame')}Выбрать на чертеже</button><button class="btn" title="Отметить все активные молниеприёмники" onclick="S.multi=rods.filter(r=>r.on).map(r=>r.id);render()">${icon('all')}Выбрать все</button><button class="btn" onclick="S.multi=[];render()">${icon('x')}Снять выбор</button></div>
      <div class="multi">${rods.map(r=>`<label class="it ${r.on?'':'dis'}"><input type="checkbox" ${S.multi.includes(r.id)&&r.on?'checked':''} ${r.on?'':'disabled'} onchange="tgMulti('${r.id}')" style="accent-color:var(--accent)"> <b>${r.id}</b> ${r.type}${r.on?'':' — неактивен'}<span class="h">h=${r.h} м</span></label>`).join('')}</div>
      <div class="info">⚠ Неактивные молниеприёмники недоступны для выбора и не участвуют в расчёте.</div>`;
   return `<div class="card">
