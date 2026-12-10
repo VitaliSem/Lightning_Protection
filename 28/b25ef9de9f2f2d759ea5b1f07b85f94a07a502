@@ -1,0 +1,81 @@
+src/Lightning_Protection/Directory.Build.props
+  s_2013f50799d1ec::t_eb3184fe9b3435 7
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_2013f50799d1ec::t_b82923120939dc 16,49,86
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_2013f50799d1ec::t_970fbc14942ee4 30
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_2013f50799d1ec::t_7b24862fcc0068 50,67,291
+src/Lightning_Protection/LP.UI.Tests/ViewModels/DoubleRodAreaViewModelTests.cs
+  s_2013f50799d1ec::t_8e646ec981e888 52,194
+src/Lightning_Protection/LP.UI.Tests/ViewModels/ProtectionAreasPageViewModelTests.cs
+  s_2013f50799d1ec::t_10e73cb89eb337 57
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_2013f50799d1ec::t_970b33ce1a9746 40,74-75,87,204-205
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleWireAreaViewModelTests.cs
+  s_2013f50799d1ec::t_91c24d97691db6 104,126
+src/Lightning_Protection/LP.UI.Tests/Views/CalculationMethodPageTests.cs
+  s_2013f50799d1ec::t_07c89e8c003cf6 17-18,60,116
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_2013f50799d1ec::t_bdbf107df92860 61,147,150,153-155
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_2013f50799d1ec::t_1f5e1fbad0a18d 1634,1795-1866
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_2013f50799d1ec::t_b0416471dbab88 562,615-638
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_2013f50799d1ec::t_0c36b98521651d 562,615-638
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorItemViewModel.cs
+  s_2013f50799d1ec::t_e9bba6a2441702 2,4,10,12-13,54,63,65
+CLAUDE.md
+  s_2013f50799d1ec::t_93c696eacb048f 111
+src/Lightning_Protection/LP.Core/Interfaces/IDrawingSettingsRepository.cs
+  s_2013f50799d1ec::t_16dd2592b7155d 20-25
+src/Lightning_Protection/LP.Core/Models/Settings/DrawingPrecision.cs
+  s_2013f50799d1ec::t_d94e7ba8c26ef4 1-11
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_2013f50799d1ec::t_da0d1511004ef7 25
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/AcadDrawingSettingsRepository.cs
+  s_2013f50799d1ec::t_b4bd7ba69e3a4f 143-196
+src/Lightning_Protection/LP.UI.App/Services/InMemoryDrawingSettingsRepository.cs
+  s_2013f50799d1ec::t_7aafa29755cb57 7,13,40-50
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDrawingSettingsRepository.cs
+  s_2013f50799d1ec::t_6369ca1d27e1f3 34-44,81-98
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorDialogViewModelTests.cs
+  s_2013f50799d1ec::t_19cce66d16ed13 13,15,378,382-424,446,451,470,473
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorItemViewModelTests.cs
+  s_2013f50799d1ec::t_057cd2dd34b31c 22,75-81,83-84,91-99
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_2013f50799d1ec::t_dd996ec0797dc1 13,17,36-73,334-335
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_2013f50799d1ec::t_f56598133897e0 583-779
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorDialogViewModel.cs
+  s_2013f50799d1ec::t_170dc815f3f7c8 7,26-27,48-49,52,63-65,81-84,223-225,265,393-402
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorsPageViewModel.cs
+  s_2013f50799d1ec::t_b8f209a2c354fe 8,18,24,26-27,30,54-55,63,134,145,171-179
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_2013f50799d1ec::t_11c0733b9333f1 20,32,36,105
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaItemViewModel.cs
+  s_2013f50799d1ec::t_c8cfc6d36adb16 6,27
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaModelViewModel.cs
+  s_2013f50799d1ec::t_2aa24d2bd373fc 24
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_2013f50799d1ec::t_4a3f575a5ba6d3 10,22-23,38-40,54,56-57,158-190,238-241,261,268-269,276-278,358-373,378-380,386,389,391-392,400-403,422-426,434-435,453-476
+src/Lightning_Protection/LP.UI/Views/Settings/DrawingSettingsTab.xaml
+  s_2013f50799d1ec::t_4e410bc482c629 21,85-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28b25ef9de9f2f2d759ea5b1f07b85f94a07a502",
+  "prompts": {},
+  "sessions": {
+    "s_2013f50799d1ec": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4be971a1-23b0-4c3b-b6b1-194c59e2ba4e",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
