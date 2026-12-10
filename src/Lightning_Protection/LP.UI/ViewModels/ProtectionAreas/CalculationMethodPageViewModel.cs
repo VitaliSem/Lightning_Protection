@@ -4,6 +4,7 @@ using LP.Core.Models.Calculation;
 using LP.UI.Localization;
 using LP.UI.Resources;
 using LP.UI.Services;
+using LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
 

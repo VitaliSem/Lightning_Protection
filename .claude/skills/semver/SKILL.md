@@ -56,7 +56,13 @@ Version `1.0.0` is the first public stable release. Only the user decides when t
 ## Applying the bump
 
 At the end of every task, bump the version **once**: one bump per task, not per commit and not per file.
-1. Read the current `Version` in `src/Lightning_Protection/Directory.Build.props`.
+
+A task is the whole user story of the current branch (e.g. `userstory/s-72-…`), including every follow-up request and fix made for it, in the same conversation or later. Never bump again for a follow-up:
+- Compare the `Version` with the one on `master` (`git show master:src/Lightning_Protection/Directory.Build.props`). If the branch already changed it, the task's bump is done: leave the version as it is.
+- Only when a follow-up raises the task's kind (e.g. a PATCH task gets a MINOR change) is the version recomputed, from the version on `master`, never from the branch's already bumped one (`master` 0.4.4, branch 0.4.5, then a MINOR change → 0.5.0, not 0.5.1).
+- On `master` itself, or without a branch for the task, a follow-up request in the same conversation is part of the same task as well.
+
+1. Read the current `Version` in `src/Lightning_Protection/Directory.Build.props`, and the one on `master` (see above).
 2. Classify the task's changes with the tables above, taking the highest kind and the pre-1.0 rule into account.
 3. Write the new version in `<Version>` of `src/Lightning_Protection/Directory.Build.props`, and **nowhere else**. The other places take it from there:
    - the assemblies' version attributes, through the SDK;

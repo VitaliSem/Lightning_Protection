@@ -5,7 +5,7 @@ using LP.Core.Models.ProtectionAreas;
 using LP.UI.Resources;
 using LP.UI.Services;
 
-namespace LP.UI.ViewModels.ProtectionAreas;
+namespace LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 /// <summary>
 /// The double-rod model of a calculation method page: collects the two protectors of the pair, hx and reliability, validates

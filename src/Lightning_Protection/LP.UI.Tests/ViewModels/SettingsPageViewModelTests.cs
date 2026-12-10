@@ -30,7 +30,7 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        Assert.Equal(["Русский", "English"], page.Languages.Select(l => l.DisplayName));
+        Assert.Equal(["Русский", "English"], page.General.Languages.Select(l => l.DisplayName));
     }
 
     [Fact]
@@ -38,12 +38,12 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        Assert.Same(English, page.SelectedLanguage);
+        Assert.Same(English, page.General.SelectedLanguage);
         Assert.Equal(LanguageOption.EnglishCode, page.Language);
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
         Assert.Equal("Saved in the user profile", page.StatusText);
-        Assert.False(page.HasWarning);
+        Assert.False(page.General.HasWarning);
     }
 
     [Fact]
@@ -53,9 +53,9 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.True(page.HasWarning);
-        Assert.Contains("The user settings file is broken.", page.WarningMessage);
-        Assert.Same(Russian, page.SelectedLanguage);
+        Assert.True(page.General.HasWarning);
+        Assert.Contains("The user settings file is broken.", page.General.WarningMessage);
+        Assert.Same(Russian, page.General.SelectedLanguage);
     }
 
     [Fact]
@@ -65,8 +65,8 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Same(Russian, page.SelectedLanguage);
-        Assert.Contains("Access denied.", page.WarningMessage);
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Contains("Access denied.", page.General.WarningMessage);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         Assert.True(page.IsDirty);
         Assert.True(page.ApplyCommand.CanExecute(null));
@@ -87,8 +87,8 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        page.SelectedLanguage = Russian;
-        page.SelectedLanguage = English;
+        page.General.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = English;
 
         Assert.False(page.IsDirty);
         Assert.False(page.ApplyCommand.CanExecute(null));
@@ -101,7 +101,7 @@ public class SettingsPageViewModelTests
         var page = Create();
         var applied = 0;
         page.LanguageApplied += (_, _) => applied++;
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         page.ApplyCommand.Execute(null);
 
@@ -120,7 +120,7 @@ public class SettingsPageViewModelTests
         var applied = 0;
         page.LanguageApplied += (_, _) => applied++;
         _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         page.ApplyCommand.Execute(null);
 
@@ -138,7 +138,7 @@ public class SettingsPageViewModelTests
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Same(Russian, page.SelectedLanguage);
+        Assert.Same(Russian, page.General.SelectedLanguage);
         Assert.True(page.IsDirty);
         Assert.Empty(_store.Saved);
     }
@@ -152,7 +152,7 @@ public class SettingsPageViewModelTests
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Same(English, page.SelectedLanguage);
+        Assert.Same(English, page.General.SelectedLanguage);
     }
 
     [Fact]
@@ -184,10 +184,10 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        Assert.Equal(["1:1", "1:50", "1:100", "1:500"], page.Scales);
-        Assert.Equal("1:100", page.SelectedScale);
-        Assert.True(page.HasDrawing);
-        Assert.False(page.HasDrawingWarning);
+        Assert.Equal(["1:1", "1:50", "1:100", "1:500"], page.Drawing.Scales);
+        Assert.Equal("1:100", page.Drawing.SelectedScale);
+        Assert.True(page.Drawing.HasDrawing);
+        Assert.False(page.Drawing.HasDrawingWarning);
         Assert.False(page.IsDirty);
     }
 
@@ -198,11 +198,11 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Empty(page.Scales);
-        Assert.False(page.HasDrawing);
-        Assert.True(page.HasDrawingWarning);
-        Assert.Contains("No drawing is open.", page.DrawingWarningMessage);
-        Assert.False(page.HasWarning);
+        Assert.Empty(page.Drawing.Scales);
+        Assert.False(page.Drawing.HasDrawing);
+        Assert.True(page.Drawing.HasDrawingWarning);
+        Assert.Contains("No drawing is open.", page.Drawing.DrawingWarningMessage);
+        Assert.False(page.General.HasWarning);
         Assert.False(page.IsDirty);
     }
 
@@ -211,12 +211,12 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
 
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
 
-        page.SelectedScale = "1:100";
+        page.Drawing.SelectedScale = "1:100";
 
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
@@ -228,7 +228,7 @@ public class SettingsPageViewModelTests
         var page = CreateOnDrawingTab();
         var applied = 0;
         page.LanguageApplied += (_, _) => applied++;
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         page.ApplyCommand.Execute(null);
 
@@ -243,7 +243,7 @@ public class SettingsPageViewModelTests
     public void Apply_OfTheLanguageOnly_LeavesTheDrawingScale()
     {
         var page = Create();
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         page.ApplyCommand.Execute(null);
 
@@ -255,8 +255,8 @@ public class SettingsPageViewModelTests
     public void Apply_OfBothTabs_SavesTheLanguageAndSetsTheScale()
     {
         var page = Create();
-        page.SelectedLanguage = Russian;
-        page.SelectedScale = "1:50";
+        page.General.SelectedLanguage = Russian;
+        page.Drawing.SelectedScale = "1:50";
 
         page.ApplyCommand.Execute(null);
 
@@ -269,7 +269,7 @@ public class SettingsPageViewModelTests
     public void SwitchingTabs_KeepsApplyAvailableForTheChangesOfTheOtherTab()
     {
         var page = Create();
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         page.IsDrawingTabSelected = true;
 
@@ -288,11 +288,11 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
         _drawing.SetResult = OperationResult<string>.Fail("The drawing has no scale \"1:500\".");
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         page.ApplyCommand.Execute(null);
 
-        Assert.Equal("1:500", page.SelectedScale);
+        Assert.Equal("1:500", page.Drawing.SelectedScale);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Failed, page.Status);
         Assert.Contains("The drawing has no scale \"1:500\".", page.StatusText);
@@ -302,7 +302,7 @@ public class SettingsPageViewModelTests
     public void DropToDefault_OnTheDrawingTab_ResetsTheApplicationSettingsAndLeavesTheScale()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         Assert.Equal(SettingsTab.Drawing, page.SelectedTab);
         Assert.False(page.IsGeneralTabSelected);
@@ -310,8 +310,8 @@ public class SettingsPageViewModelTests
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Same(Russian, page.SelectedLanguage);
-        Assert.Equal("1:500", page.SelectedScale);
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Equal("1:500", page.Drawing.SelectedScale);
         Assert.True(page.IsDirty);
     }
 
@@ -323,7 +323,7 @@ public class SettingsPageViewModelTests
 
         page.Refresh();
 
-        Assert.Equal("1:50", page.SelectedScale);
+        Assert.Equal("1:50", page.Drawing.SelectedScale);
         Assert.False(page.IsDirty);
     }
 
@@ -331,11 +331,11 @@ public class SettingsPageViewModelTests
     public void Refresh_KeepsAnUnsavedScaleTheDrawingStillHas()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         page.Refresh();
 
-        Assert.Equal("1:500", page.SelectedScale);
+        Assert.Equal("1:500", page.Drawing.SelectedScale);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
     }
@@ -344,13 +344,13 @@ public class SettingsPageViewModelTests
     public void Refresh_DropsAnUnsavedScaleTheDrawingNoLongerHas()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
         _drawing.Names = ["1:1", "1:100"];
 
         page.Refresh();
 
-        Assert.Equal(["1:1", "1:100"], page.Scales);
-        Assert.Equal("1:100", page.SelectedScale);
+        Assert.Equal(["1:1", "1:100"], page.Drawing.Scales);
+        Assert.Equal("1:100", page.Drawing.SelectedScale);
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
     }
@@ -359,13 +359,13 @@ public class SettingsPageViewModelTests
     public void Refresh_AfterTheDrawingIsClosed_DisablesTheScale()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
         _drawing.GetFailure = "No drawing is open.";
 
         page.Refresh();
 
-        Assert.False(page.HasDrawing);
-        Assert.True(page.HasDrawingWarning);
+        Assert.False(page.Drawing.HasDrawing);
+        Assert.True(page.Drawing.HasDrawingWarning);
         Assert.False(page.IsDirty);
     }
 
@@ -374,9 +374,9 @@ public class SettingsPageViewModelTests
     {
         var page = Create();
 
-        Assert.Equal(["mm", "cm", "m"], page.Units.Select(u => u.Code));
-        Assert.Equal(["Millimeters", "Centimeters", "Meters"], page.Units.Select(u => u.Name));
-        Assert.Equal(["1 unit = 1 mm", "1 unit = 1 cm", "1 unit = 1 m"], page.Units.Select(u => u.Description));
+        Assert.Equal(["mm", "cm", "m"], page.Drawing.Units.Select(u => u.Code));
+        Assert.Equal(["Millimeters", "Centimeters", "Meters"], page.Drawing.Units.Select(u => u.Name));
+        Assert.Equal(["1 unit = 1 mm", "1 unit = 1 cm", "1 unit = 1 m"], page.Drawing.Units.Select(u => u.Description));
     }
 
     [Fact]
@@ -386,8 +386,8 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Equal("cm", page.SelectedUnits?.Code);
-        Assert.False(page.HasUnsupportedUnits);
+        Assert.Equal("cm", page.Drawing.SelectedUnits?.Code);
+        Assert.False(page.Drawing.HasUnsupportedUnits);
         Assert.False(page.IsDirty);
     }
 
@@ -399,11 +399,11 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Null(page.SelectedUnits);
-        Assert.True(page.HasUnsupportedUnits);
-        Assert.Contains("Inches", page.UnsupportedUnitsWarning);
-        Assert.Contains("not guaranteed", page.UnsupportedUnitsWarning);
-        Assert.True(page.HasDrawing);
+        Assert.Null(page.Drawing.SelectedUnits);
+        Assert.True(page.Drawing.HasUnsupportedUnits);
+        Assert.Contains("Inches", page.Drawing.UnsupportedUnitsWarning);
+        Assert.Contains("not guaranteed", page.Drawing.UnsupportedUnitsWarning);
+        Assert.True(page.Drawing.HasDrawing);
         Assert.False(page.IsDirty);
     }
 
@@ -414,9 +414,9 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Null(page.SelectedUnits);
-        Assert.False(page.HasUnsupportedUnits);
-        Assert.False(page.HasDrawing);
+        Assert.Null(page.Drawing.SelectedUnits);
+        Assert.False(page.Drawing.HasUnsupportedUnits);
+        Assert.False(page.Drawing.HasDrawing);
     }
 
     [Fact]
@@ -426,10 +426,10 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Empty(page.Scales);
-        Assert.Null(page.SelectedUnits);
-        Assert.False(page.HasDrawing);
-        Assert.Contains("AutoCAD error while reading the drawing units.", page.DrawingWarningMessage);
+        Assert.Empty(page.Drawing.Scales);
+        Assert.Null(page.Drawing.SelectedUnits);
+        Assert.False(page.Drawing.HasDrawing);
+        Assert.Contains("AutoCAD error while reading the drawing units.", page.Drawing.DrawingWarningMessage);
     }
 
     [Fact]
@@ -437,12 +437,12 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
 
-        page.SelectedUnits = Units(page, "m");
+        page.Drawing.SelectedUnits = Units(page, "m");
 
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
 
-        page.SelectedUnits = Units(page, "mm");
+        page.Drawing.SelectedUnits = Units(page, "mm");
 
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
@@ -452,7 +452,7 @@ public class SettingsPageViewModelTests
     public void Apply_SetsTheDrawingUnitsOnly()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedUnits = Units(page, "m");
+        page.Drawing.SelectedUnits = Units(page, "m");
 
         page.ApplyCommand.Execute(null);
 
@@ -467,7 +467,7 @@ public class SettingsPageViewModelTests
     public void Apply_OfTheScaleOnly_LeavesTheUnits()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
         page.ApplyCommand.Execute(null);
 
@@ -478,8 +478,8 @@ public class SettingsPageViewModelTests
     public void Apply_OfTheScaleAndTheUnits_SetsBoth()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
-        page.SelectedUnits = Units(page, "cm");
+        page.Drawing.SelectedScale = "1:500";
+        page.Drawing.SelectedUnits = Units(page, "cm");
 
         page.ApplyCommand.Execute(null);
 
@@ -494,15 +494,15 @@ public class SettingsPageViewModelTests
         _drawing.CurrentUnits = null;
         _drawing.UnitsName = "Inches";
         var page = CreateOnDrawingTab();
-        page.SelectedUnits = Units(page, "mm");
+        page.Drawing.SelectedUnits = Units(page, "mm");
 
         Assert.True(page.IsDirty);
-        Assert.True(page.HasUnsupportedUnits);
+        Assert.True(page.Drawing.HasUnsupportedUnits);
 
         page.ApplyCommand.Execute(null);
 
         Assert.Equal("mm", Assert.Single(_drawing.SetUnitsCalls));
-        Assert.False(page.HasUnsupportedUnits);
+        Assert.False(page.Drawing.HasUnsupportedUnits);
         Assert.False(page.IsDirty);
     }
 
@@ -511,13 +511,13 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
         _drawing.SetUnitsResult = OperationResult<string>.Fail("The drawing is read-only.");
-        page.SelectedScale = "1:500";
-        page.SelectedUnits = Units(page, "m");
+        page.Drawing.SelectedScale = "1:500";
+        page.Drawing.SelectedUnits = Units(page, "m");
 
         page.ApplyCommand.Execute(null);
 
         Assert.Equal("1:500", _drawing.Current);
-        Assert.Equal("m", page.SelectedUnits?.Code);
+        Assert.Equal("m", page.Drawing.SelectedUnits?.Code);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Failed, page.Status);
         Assert.Contains("The drawing is read-only.", page.StatusText);
@@ -534,11 +534,11 @@ public class SettingsPageViewModelTests
     public void DropToDefault_LeavesTheUnits()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedUnits = Units(page, "m");
+        page.Drawing.SelectedUnits = Units(page, "m");
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Equal("m", page.SelectedUnits?.Code);
+        Assert.Equal("m", page.Drawing.SelectedUnits?.Code);
     }
 
     [Fact]
@@ -549,7 +549,7 @@ public class SettingsPageViewModelTests
 
         page.Refresh();
 
-        Assert.Equal("m", page.SelectedUnits?.Code);
+        Assert.Equal("m", page.Drawing.SelectedUnits?.Code);
         Assert.False(page.IsDirty);
     }
 
@@ -557,11 +557,11 @@ public class SettingsPageViewModelTests
     public void Refresh_KeepsUnsavedUnits()
     {
         var page = CreateOnDrawingTab();
-        page.SelectedUnits = Units(page, "cm");
+        page.Drawing.SelectedUnits = Units(page, "cm");
 
         page.Refresh();
 
-        Assert.Equal("cm", page.SelectedUnits?.Code);
+        Assert.Equal("cm", page.Drawing.SelectedUnits?.Code);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
     }
@@ -575,9 +575,9 @@ public class SettingsPageViewModelTests
 
         page.Refresh();
 
-        Assert.Null(page.SelectedUnits);
-        Assert.True(page.HasUnsupportedUnits);
-        Assert.Contains("Feet", page.UnsupportedUnitsWarning);
+        Assert.Null(page.Drawing.SelectedUnits);
+        Assert.True(page.Drawing.HasUnsupportedUnits);
+        Assert.Contains("Feet", page.Drawing.UnsupportedUnitsWarning);
     }
 
     [Fact]
@@ -587,10 +587,10 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Equal("4", page.PrecisionText);
-        Assert.False(page.HasPrecisionError);
-        Assert.False(page.HasUnsupportedPrecision);
-        Assert.Equal("Preview: X = 1250.4000", page.PrecisionPreview);
+        Assert.Equal("4", page.Drawing.PrecisionText);
+        Assert.False(page.Drawing.HasPrecisionError);
+        Assert.False(page.Drawing.HasUnsupportedPrecision);
+        Assert.Equal("Preview: X = 1250.4000", page.Drawing.PrecisionPreview);
         Assert.False(page.IsDirty);
     }
 
@@ -601,11 +601,11 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.Equal("", page.PrecisionText);
-        Assert.False(page.HasPrecisionError);
-        Assert.True(page.HasUnsupportedPrecision);
-        Assert.Contains("8 decimal places", page.UnsupportedPrecisionWarning);
-        Assert.Contains("from 0 to 6", page.UnsupportedPrecisionWarning);
+        Assert.Equal("", page.Drawing.PrecisionText);
+        Assert.False(page.Drawing.HasPrecisionError);
+        Assert.True(page.Drawing.HasUnsupportedPrecision);
+        Assert.Contains("8 decimal places", page.Drawing.UnsupportedPrecisionWarning);
+        Assert.Contains("from 0 to 6", page.Drawing.UnsupportedPrecisionWarning);
         Assert.False(page.IsDirty);
         Assert.False(page.ApplyCommand.CanExecute(null));
     }
@@ -617,10 +617,10 @@ public class SettingsPageViewModelTests
 
         var page = Create();
 
-        Assert.False(page.HasDrawing);
-        Assert.Equal("", page.PrecisionText);
-        Assert.False(page.HasPrecisionError);
-        Assert.Contains("AutoCAD error while reading the drawing precision.", page.DrawingWarningMessage);
+        Assert.False(page.Drawing.HasDrawing);
+        Assert.Equal("", page.Drawing.PrecisionText);
+        Assert.False(page.Drawing.HasPrecisionError);
+        Assert.Contains("AutoCAD error while reading the drawing precision.", page.Drawing.DrawingWarningMessage);
     }
 
     [Fact]
@@ -628,13 +628,13 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
 
-        page.PrecisionText = "3";
+        page.Drawing.PrecisionText = "3";
 
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
-        Assert.Equal("Preview: X = 1250.400", page.PrecisionPreview);
+        Assert.Equal("Preview: X = 1250.400", page.Drawing.PrecisionPreview);
 
-        page.PrecisionText = "2";
+        page.Drawing.PrecisionText = "2";
 
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
@@ -649,14 +649,14 @@ public class SettingsPageViewModelTests
     public void InvalidPrecision_ShowsTheErrorAndBlocksApply(string text)
     {
         var page = CreateOnDrawingTab();
-        page.SelectedScale = "1:500";
+        page.Drawing.SelectedScale = "1:500";
 
-        page.PrecisionText = text;
+        page.Drawing.PrecisionText = text;
 
-        Assert.True(page.HasPrecisionError);
-        Assert.Equal("Enter a whole number from 0 to 6.", page.PrecisionError);
+        Assert.True(page.Drawing.HasPrecisionError);
+        Assert.Equal("Enter a whole number from 0 to 6.", page.Drawing.PrecisionError);
         Assert.False(page.ApplyCommand.CanExecute(null));
-        Assert.Equal("Preview: X = 1250.40", page.PrecisionPreview);
+        Assert.Equal("Preview: X = 1250.40", page.Drawing.PrecisionPreview);
 
         page.ApplyCommand.Execute(null);
 
@@ -668,18 +668,18 @@ public class SettingsPageViewModelTests
     public void StepButtons_KeepThePrecisionFromZeroToSix()
     {
         var page = CreateOnDrawingTab();
-        page.PrecisionText = "1";
+        page.Drawing.PrecisionText = "1";
 
-        page.DecreasePrecisionCommand.Execute(null);
-        page.DecreasePrecisionCommand.Execute(null);
+        page.Drawing.DecreasePrecisionCommand.Execute(null);
+        page.Drawing.DecreasePrecisionCommand.Execute(null);
 
-        Assert.Equal("0", page.PrecisionText);
+        Assert.Equal("0", page.Drawing.PrecisionText);
 
-        page.PrecisionText = "5";
-        page.IncreasePrecisionCommand.Execute(null);
-        page.IncreasePrecisionCommand.Execute(null);
+        page.Drawing.PrecisionText = "5";
+        page.Drawing.IncreasePrecisionCommand.Execute(null);
+        page.Drawing.IncreasePrecisionCommand.Execute(null);
 
-        Assert.Equal("6", page.PrecisionText);
+        Assert.Equal("6", page.Drawing.PrecisionText);
     }
 
     [Fact]
@@ -688,9 +688,9 @@ public class SettingsPageViewModelTests
         _drawing.Precision = 8;
         var page = CreateOnDrawingTab();
 
-        page.DecreasePrecisionCommand.Execute(null);
+        page.Drawing.DecreasePrecisionCommand.Execute(null);
 
-        Assert.Equal("6", page.PrecisionText);
+        Assert.Equal("6", page.Drawing.PrecisionText);
         Assert.True(page.IsDirty);
     }
 
@@ -698,7 +698,7 @@ public class SettingsPageViewModelTests
     public void Apply_SetsTheDrawingPrecisionOnly()
     {
         var page = CreateOnDrawingTab();
-        page.PrecisionText = "0";
+        page.Drawing.PrecisionText = "0";
 
         page.ApplyCommand.Execute(null);
 
@@ -715,12 +715,12 @@ public class SettingsPageViewModelTests
     {
         _drawing.Precision = 8;
         var page = CreateOnDrawingTab();
-        page.PrecisionText = "3";
+        page.Drawing.PrecisionText = "3";
 
         page.ApplyCommand.Execute(null);
 
         Assert.Equal(3, _drawing.Precision);
-        Assert.False(page.HasUnsupportedPrecision);
+        Assert.False(page.Drawing.HasUnsupportedPrecision);
         Assert.False(page.IsDirty);
     }
 
@@ -729,11 +729,11 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnDrawingTab();
         _drawing.SetPrecisionResult = OperationResult<int>.Fail("The drawing is read-only.");
-        page.PrecisionText = "5";
+        page.Drawing.PrecisionText = "5";
 
         page.ApplyCommand.Execute(null);
 
-        Assert.Equal("5", page.PrecisionText);
+        Assert.Equal("5", page.Drawing.PrecisionText);
         Assert.Equal(2, _drawing.Precision);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Failed, page.Status);
@@ -744,11 +744,11 @@ public class SettingsPageViewModelTests
     public void DropToDefault_LeavesThePrecision()
     {
         var page = CreateOnDrawingTab();
-        page.PrecisionText = "5";
+        page.Drawing.PrecisionText = "5";
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Equal("5", page.PrecisionText);
+        Assert.Equal("5", page.Drawing.PrecisionText);
         Assert.True(page.IsDirty);
     }
 
@@ -760,7 +760,7 @@ public class SettingsPageViewModelTests
 
         page.Refresh();
 
-        Assert.Equal("6", page.PrecisionText);
+        Assert.Equal("6", page.Drawing.PrecisionText);
         Assert.False(page.IsDirty);
     }
 
@@ -768,17 +768,17 @@ public class SettingsPageViewModelTests
     public void Refresh_KeepsAnUnsavedPrecision()
     {
         var page = CreateOnDrawingTab();
-        page.PrecisionText = "4";
+        page.Drawing.PrecisionText = "4";
 
         page.Refresh();
 
-        Assert.Equal("4", page.PrecisionText);
+        Assert.Equal("4", page.Drawing.PrecisionText);
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
     }
 
     private static DrawingUnitOptionViewModel Units(SettingsPageViewModel page, string code) =>
-        page.Units.Single(u => u.Code == code);
+        page.Drawing.Units.Single(u => u.Code == code);
 
     // -------------------------------------------------------------------------
     // Building
@@ -800,12 +800,12 @@ public class SettingsPageViewModelTests
 
         var page = CreateOnBuildingTab();
 
-        Assert.Equal("MY_ZONES", page.ProtectionAreasLayer.Name);
-        Assert.Equal("LP_RODS", page.ActiveProtectorsLayer.Name);
-        Assert.Equal("LP_ZONE_LABELS", page.ProtectionAreaLabelsLayer.Name);
-        Assert.Equal("LP_RODS_INACTIVE", page.InactiveProtectorsLayer.Name);
+        Assert.Equal("MY_ZONES", page.Building.ProtectionAreasLayer.Name);
+        Assert.Equal("LP_RODS", page.Building.ActiveProtectorsLayer.Name);
+        Assert.Equal("LP_ZONE_LABELS", page.Building.ProtectionAreaLabelsLayer.Name);
+        Assert.Equal("LP_RODS_INACTIVE", page.Building.InactiveProtectorsLayer.Name);
         Assert.False(page.IsDirty);
-        Assert.False(page.HasLayerError);
+        Assert.False(page.Building.HasLayerError);
     }
 
     [Fact]
@@ -813,13 +813,13 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnBuildingTab();
 
-        page.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
 
         Assert.True(page.IsDirty);
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
         Assert.True(page.ApplyCommand.CanExecute(null));
 
-        page.ActiveProtectorsLayer.Name = "LP_RODS";
+        page.Building.ActiveProtectorsLayer.Name = "LP_RODS";
 
         Assert.False(page.IsDirty);
         Assert.Equal(SettingsStatus.Idle, page.Status);
@@ -834,11 +834,11 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnBuildingTab();
 
-        page.InactiveProtectorsLayer.Name = name;
+        page.Building.InactiveProtectorsLayer.Name = name;
 
-        Assert.True(page.HasLayerError);
-        Assert.Equal(error, page.InactiveProtectorsLayer.Error);
-        Assert.False(page.ActiveProtectorsLayer.HasError);
+        Assert.True(page.Building.HasLayerError);
+        Assert.Equal(error, page.Building.InactiveProtectorsLayer.Error);
+        Assert.False(page.Building.ActiveProtectorsLayer.HasError);
         Assert.False(page.ApplyCommand.CanExecute(null));
     }
 
@@ -847,15 +847,15 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnBuildingTab();
 
-        page.ProtectionAreaLabelsLayer.Name = "lp_zones";
+        page.Building.ProtectionAreaLabelsLayer.Name = "lp_zones";
 
-        Assert.Equal("This name is already used for another layer.", page.ProtectionAreasLayer.Error);
-        Assert.Equal("This name is already used for another layer.", page.ProtectionAreaLabelsLayer.Error);
+        Assert.Equal("This name is already used for another layer.", page.Building.ProtectionAreasLayer.Error);
+        Assert.Equal("This name is already used for another layer.", page.Building.ProtectionAreaLabelsLayer.Error);
         Assert.False(page.ApplyCommand.CanExecute(null));
 
-        page.ProtectionAreaLabelsLayer.Name = "LABELS";
+        page.Building.ProtectionAreaLabelsLayer.Name = "LABELS";
 
-        Assert.False(page.HasLayerError);
+        Assert.False(page.Building.HasLayerError);
         Assert.True(page.ApplyCommand.CanExecute(null));
     }
 
@@ -863,8 +863,8 @@ public class SettingsPageViewModelTests
     public void Apply_RenamesTheChangedLayersThenSavesTheNames()
     {
         var page = CreateOnBuildingTab();
-        page.ActiveProtectorsLayer.Name = "RODS";
-        page.ProtectionAreasLayer.Name = "ZONES";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ProtectionAreasLayer.Name = "ZONES";
 
         page.ApplyCommand.Execute(null);
 
@@ -883,7 +883,7 @@ public class SettingsPageViewModelTests
     public void ApplyOfTheLanguageOnly_DoesNotRenameLayers()
     {
         var page = Create();
-        page.SelectedLanguage = Russian;
+        page.General.SelectedLanguage = Russian;
 
         page.ApplyCommand.Execute(null);
 
@@ -896,13 +896,13 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnBuildingTab();
         _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Fail("The layer \"RODS\" already exists in the drawing."));
-        page.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
 
         page.ApplyCommand.Execute(null);
 
         Assert.Empty(_store.Saved);
         Assert.True(page.IsDirty);
-        Assert.Equal("RODS", page.ActiveProtectorsLayer.Name);
+        Assert.Equal("RODS", page.Building.ActiveProtectorsLayer.Name);
         Assert.Equal(SettingsStatus.Failed, page.Status);
         Assert.Equal("✕ The settings were not saved. The drawing layers were not renamed: The layer \"RODS\" already exists in the drawing.",
             page.StatusText);
@@ -913,7 +913,7 @@ public class SettingsPageViewModelTests
     {
         var page = CreateOnBuildingTab();
         _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
-        page.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
 
         page.ApplyCommand.Execute(null);
 
@@ -930,7 +930,7 @@ public class SettingsPageViewModelTests
         var page = CreateOnBuildingTab();
         _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Ok([]));
         _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
-        page.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
 
         page.ApplyCommand.Execute(null);
 
@@ -945,7 +945,7 @@ public class SettingsPageViewModelTests
             [new LayerRename { Layer = BuildingLayer.ActiveProtectors, OldName = "LP_RODS", NewName = "RODS" }]));
         _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Fail("Layer RODS is in use."));
         _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
-        page.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
 
         page.ApplyCommand.Execute(null);
 
@@ -961,13 +961,13 @@ public class SettingsPageViewModelTests
         _store.LoadResult = OperationResult<ApplicationSettings>.Ok(settings);
         _store.DefaultsResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
         var page = CreateOnBuildingTab();
-        page.InactiveProtectorsLayer.Name = "";
+        page.Building.InactiveProtectorsLayer.Name = "";
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Equal("LP_RODS", page.ActiveProtectorsLayer.Name);
-        Assert.Equal("LP_RODS_INACTIVE", page.InactiveProtectorsLayer.Name);
-        Assert.False(page.HasLayerError);
+        Assert.Equal("LP_RODS", page.Building.ActiveProtectorsLayer.Name);
+        Assert.Equal("LP_RODS_INACTIVE", page.Building.InactiveProtectorsLayer.Name);
+        Assert.False(page.Building.HasLayerError);
         Assert.True(page.IsDirty);
         Assert.Empty(_store.Saved);
     }

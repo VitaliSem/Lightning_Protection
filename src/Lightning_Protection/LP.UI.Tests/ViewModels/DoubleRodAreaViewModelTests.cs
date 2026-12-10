@@ -4,6 +4,7 @@ using LP.Core.Models.Calculation;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.UI.Tests.Fakes;
 using LP.UI.ViewModels.ProtectionAreas;
+using LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 namespace LP.UI.Tests.ViewModels;
 

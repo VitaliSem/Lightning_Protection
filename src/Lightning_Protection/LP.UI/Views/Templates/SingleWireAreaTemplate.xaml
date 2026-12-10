@@ -1,14 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:LP.UI.Localization"
-                    xmlns:vm="clr-namespace:LP.UI.ViewModels.ProtectionAreas">
+                    xmlns:tabs="clr-namespace:LP.UI.ViewModels.ProtectionAreas.Tabs">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Single wire: the suspension points A and B, each protector hidden from the other selector, then the span length -->
-    <DataTemplate DataType="{x:Type vm:SingleWireAreaViewModel}">
+    <DataTemplate DataType="{x:Type tabs:SingleWireAreaViewModel}">
         <StackPanel>
             <TextBlock Style="{StaticResource FieldLabel}">
                 <Run Text="{loc:Loc SingleWire_SuspensionPoints}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />

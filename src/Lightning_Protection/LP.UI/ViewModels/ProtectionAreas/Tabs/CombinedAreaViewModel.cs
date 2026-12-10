@@ -10,7 +10,7 @@ using LP.UI.Infrastructure;
 using LP.UI.Resources;
 using LP.UI.Services;
 
-namespace LP.UI.ViewModels.ProtectionAreas;
+namespace LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 /// <summary>
 /// The combined rods model of a calculation method page: collects the checked protectors, hx and reliability, validates them

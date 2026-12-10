@@ -72,13 +72,17 @@
                     </StackPanel>
                 </Border>
 
-                <!-- The content of each tab is its own user control (Views/Settings), bound to this page's view model -->
-                <settings:GeneralSettingsTab
-                    Visibility="{Binding IsGeneralTabSelected, Converter={StaticResource BoolToVisibility}}" />
-                <settings:DrawingSettingsTab
-                    Visibility="{Binding IsDrawingTabSelected, Converter={StaticResource BoolToVisibility}}" />
-                <settings:BuildingSettingsTab
-                    Visibility="{Binding IsBuildingTabSelected, Converter={StaticResource BoolToVisibility}}" />
+                <!-- The content of each tab is its own user control (Views/Settings) bound to the tab's own view model;
+                     the wrapper keeps this page's view model for the visibility -->
+                <Border Visibility="{Binding IsGeneralTabSelected, Converter={StaticResource BoolToVisibility}}">
+                    <settings:GeneralSettingsTab DataContext="{Binding General}" />
+                </Border>
+                <Border Visibility="{Binding IsDrawingTabSelected, Converter={StaticResource BoolToVisibility}}">
+                    <settings:DrawingSettingsTab DataContext="{Binding Drawing}" />
+                </Border>
+                <Border Visibility="{Binding IsBuildingTabSelected, Converter={StaticResource BoolToVisibility}}">
+                    <settings:BuildingSettingsTab DataContext="{Binding Building}" />
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

@@ -11,7 +11,7 @@ using LP.UI.Resources;
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
 
-namespace LP.UI.ViewModels.ProtectionAreas;
+namespace LP.UI.ViewModels.ProtectionAreas.Tabs;
 
 /// <summary>
 /// A calculation model of a calculation method page: the protector list, hx, reliability and the replace option shared by

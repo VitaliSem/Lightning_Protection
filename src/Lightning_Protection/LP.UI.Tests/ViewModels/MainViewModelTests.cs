@@ -160,7 +160,7 @@ public class MainViewModelTests
         var main = Create();
         PageViewModel[] before = [.. main.Pages];
         main.IsSettingsSelected = true;
-        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+        main.SettingsPage.General.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
 
         main.SettingsPage.ApplyCommand.Execute(null);
 
@@ -175,7 +175,7 @@ public class MainViewModelTests
     {
         _protectors.SetEntries(FakeLightningProtectorRepository.Entry(1), FakeLightningProtectorRepository.Entry(2));
         var main = Create();
-        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+        main.SettingsPage.General.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
 
         main.SettingsPage.ApplyCommand.Execute(null);
 
@@ -188,7 +188,7 @@ public class MainViewModelTests
         var main = Create();
         PageViewModel first = main.Pages[0];
         _settings.SaveResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
-        main.SettingsPage.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
+        main.SettingsPage.General.SelectedLanguage = LanguageOption.Find(LanguageOption.RussianCode)!;
 
         main.SettingsPage.ApplyCommand.Execute(null);
 
