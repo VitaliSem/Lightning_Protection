@@ -101,7 +101,7 @@ public class SingleWireAreaViewModelTests
 
         panel.SelectedSecond = Option(panel, 5);
 
-        Assert.Equal("25.5", panel.SpanLengthText);
+        Assert.Equal("25.50", panel.SpanLengthText);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public class SingleWireAreaViewModelTests
 
         Assert.Equal(1, panel.SelectedFirst.Number);
         Assert.Equal(4, panel.SelectedSecond.Number);
-        Assert.Equal("12", panel.SpanLengthText);
+        Assert.Equal("12.00", panel.SpanLengthText);
     }
 
     [Fact]

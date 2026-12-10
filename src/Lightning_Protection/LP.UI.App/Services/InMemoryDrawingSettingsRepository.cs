@@ -4,12 +4,13 @@ using LP.Core.Models.Settings;
 
 namespace LP.UI.App.Services;
 
-// Drawing settings without a drawing: a sample scale list whose current scale and the units are kept in memory.
+// Drawing settings without a drawing: a sample scale list whose current scale, the units and the precision are kept in memory.
 public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 {
     private readonly List<string> _scales = ["1:1", "1:50", "1:100", "1:200", "1:500"];
     private string _current = "1:100";
     private DrawingUnitOption _units = DrawingUnitOption.Find(DrawingUnitOption.MillimetersCode)!;
+    private int _precision = 2;
 
     public OperationResult<DrawingScaleList> GetScales() =>
         OperationResult<DrawingScaleList>.Ok(new DrawingScaleList { Names = [.. _scales], Current = _current });
@@ -35,5 +36,16 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 
         _units = units;
         return OperationResult<string>.Ok(units.Code);
+    }
+
+    public OperationResult<int> GetPrecision() => OperationResult<int>.Ok(_precision);
+
+    public OperationResult<int> SetPrecision(int precision)
+    {
+        if (!DrawingPrecision.IsSupported(precision))
+            return OperationResult<int>.Fail($"The drawing precision {precision} is not supported.");
+
+        _precision = precision;
+        return OperationResult<int>.Ok(precision);
     }
 }

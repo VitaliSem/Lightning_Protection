@@ -559,7 +559,7 @@
     <value>Настройки</value>
   </data>
   <data name="Settings_Subtitle" xml:space="preserve">
-    <value>Общие</value>
+    <value>Общие, чертёж</value>
   </data>
   <data name="Settings_Header" xml:space="preserve">
     <value>Настройки приложения</value>
@@ -611,6 +611,30 @@
   </data>
   <data name="Settings_UnsupportedUnitsWarning" xml:space="preserve">
     <value>Единицы чертежа ({0}) не поддерживаются приложением: правильность расчётов и построения зон защиты не гарантируется. Выберите миллиметры, сантиметры или метры.</value>
+  </data>
+  <data name="Settings_PrecisionCard" xml:space="preserve">
+    <value>Точность</value>
+  </data>
+  <data name="Settings_DrawingPrecision" xml:space="preserve">
+    <value>Знаков после запятой (0–6)</value>
+  </data>
+  <data name="Settings_DecreasePrecision" xml:space="preserve">
+    <value>Меньше знаков после запятой</value>
+  </data>
+  <data name="Settings_IncreasePrecision" xml:space="preserve">
+    <value>Больше знаков после запятой</value>
+  </data>
+  <data name="Settings_PrecisionPreview" xml:space="preserve">
+    <value>Предпросмотр: X = {0}</value>
+  </data>
+  <data name="Settings_DrawingPrecisionHint" xml:space="preserve">
+    <value>Задаёт точность линейных единиц чертежа (LUPREC) и число знаков после запятой у координат в таблицах и диалогах приложения. Высоты и hx всегда показываются с 2 знаками после запятой.</value>
+  </data>
+  <data name="Settings_PrecisionInvalid" xml:space="preserve">
+    <value>Введите целое число от {0} до {1}.</value>
+  </data>
+  <data name="Settings_UnsupportedPrecisionWarning" xml:space="preserve">
+    <value>В чертеже задано {0} знаков после запятой — приложение это не поддерживает. Задайте значение от {1} до {2}.</value>
   </data>
   <data name="Settings_InterfaceCard" xml:space="preserve">
     <value>Интерфейс</value>

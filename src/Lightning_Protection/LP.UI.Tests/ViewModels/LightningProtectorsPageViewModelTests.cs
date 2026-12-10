@@ -10,10 +10,11 @@ public class LightningProtectorsPageViewModelTests
 {
     private readonly FakeLightningProtectorRepository _repository = new();
     private readonly FakeDialogService _dialogs = new();
+    private readonly FakeDrawingSettingsRepository _drawingSettings = new();
 
     private LightningProtectorsPageViewModel CreateLoaded()
     {
-        var page = new LightningProtectorsPageViewModel(_repository, _dialogs);
+        var page = new LightningProtectorsPageViewModel(_repository, _drawingSettings, _dialogs);
         page.Refresh();
         return page;
     }
@@ -30,6 +31,44 @@ public class LightningProtectorsPageViewModelTests
         var page = CreateLoaded();
 
         Assert.Equal([1, 2, 5], page.Items.Select(i => i.Number));
+    }
+
+    [Theory]
+    [InlineData(0, "1013; 2492")]
+    [InlineData(3, "1012.750; 2491.600")]
+    [InlineData(8, "1012.750000; 2491.600000")]
+    public void Refresh_ShowsTheCoordinatesWithTheDrawingPrecision(int precision, string expected)
+    {
+        _drawingSettings.Precision = precision;
+        _repository.SetEntries(Entry(1, x: 1012.75, y: 2491.6));
+
+        var page = CreateLoaded();
+
+        Assert.Equal(expected, page.Items[0].PositionText);
+        Assert.Equal("20.00", page.Items[0].HeightText);
+    }
+
+    [Fact]
+    public void Refresh_PrecisionFailure_ShowsTheCoordinatesWithSixDecimals()
+    {
+        _drawingSettings.GetPrecisionFailure = "No drawing is open.";
+        _repository.SetEntries(Entry(1, x: 1.5, y: 2));
+
+        var page = CreateLoaded();
+
+        Assert.Equal("1.500000; 2.000000", page.Items[0].PositionText);
+    }
+
+    [Fact]
+    public void Refresh_PicksUpThePrecisionChangedInTheDrawing()
+    {
+        _repository.SetEntries(Entry(1, x: 1.5, y: 2));
+        var page = CreateLoaded();
+        _drawingSettings.Precision = 0;
+
+        page.Refresh();
+
+        Assert.Equal("2; 2", page.Items[0].PositionText);
     }
 
     [Fact]
@@ -292,8 +331,8 @@ public class LightningProtectorsPageViewModelTests
         var dialog = Assert.Single(_dialogs.Dialogs);
         Assert.True(dialog.IsEditMode);
         Assert.Equal("MP-2", dialog.Name);
-        Assert.Equal("15", dialog.XText);
-        Assert.Equal("25", dialog.YText);
+        Assert.Equal("15.00", dialog.XText);
+        Assert.Equal("25.00", dialog.YText);
     }
 
     [Fact]

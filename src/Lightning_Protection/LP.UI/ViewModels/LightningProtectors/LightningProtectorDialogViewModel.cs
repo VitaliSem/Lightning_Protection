@@ -4,6 +4,7 @@ using System.Windows.Input;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.Core.Services;
 using LP.UI.Infrastructure;
 using LP.UI.Localization;
@@ -22,6 +23,8 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
     private readonly ILightningProtectorRepository _repository;
     private readonly int? _editedNumber;
+    private readonly int _coordinateDecimals;
+    private Point3D? _pickedPosition;
 
     private string _name = "";
     private string _title = "";
@@ -42,9 +45,11 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     // Errors are shown from the first confirmation on and then follow every change.
     private bool _showErrors;
 
-    public LightningProtectorDialogViewModel(ILightningProtectorRepository repository, int nextNumber)
+    public LightningProtectorDialogViewModel(
+        ILightningProtectorRepository repository, int nextNumber, int coordinateDecimals = DrawingPrecision.Max)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _coordinateDecimals = coordinateDecimals;
         WindowTitle = Strings.ProtectorDialog_AddTitle;
         NumberHintText = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_NumberHint, nextNumber);
         PositionHintText = Strings.ProtectorDialog_AddPositionHint;
@@ -55,8 +60,9 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     }
 
     /// <summary>Opens the dialog in edit mode, filled with the current values of the protector.</summary>
-    public LightningProtectorDialogViewModel(ILightningProtectorRepository repository, LightningProtectorListEntry entry)
-        : this(repository, (entry ?? throw new ArgumentNullException(nameof(entry))).Data.Number)
+    public LightningProtectorDialogViewModel(
+        ILightningProtectorRepository repository, LightningProtectorListEntry entry, int coordinateDecimals = DrawingPrecision.Max)
+        : this(repository, (entry ?? throw new ArgumentNullException(nameof(entry))).Data.Number, coordinateDecimals)
     {
         LightningProtectorBlockData data = entry.Data;
         var numberText = "#" + data.Number.ToString(CultureInfo.InvariantCulture);
@@ -72,10 +78,10 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
         _name = data.Name ?? "";
         _title = data.Title ?? "";
-        _heightText = FormatNumber(data.HeightM);
-        _baseHeightText = data.BaseHeightM.HasValue ? FormatNumber(data.BaseHeightM.Value) : "";
-        _xText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.X ?? 0);
-        _yText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.Y ?? 0);
+        _heightText = LightningProtectorItemViewModel.FormatMeters(data.HeightM);
+        _baseHeightText = data.BaseHeightM.HasValue ? LightningProtectorItemViewModel.FormatMeters(data.BaseHeightM.Value) : "";
+        _xText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.X ?? 0, coordinateDecimals);
+        _yText = LightningProtectorItemViewModel.FormatCoordinate(entry.Position?.Y ?? 0, coordinateDecimals);
         _description = data.Description ?? "";
         _isActive = data.IsActive;
 
@@ -214,8 +220,9 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         }
 
         SetOutcome("");
-        XText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.X);
-        YText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.Y);
+        XText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.X, _coordinateDecimals);
+        YText = LightningProtectorItemViewModel.FormatCoordinate(picked.Result.Y, _coordinateDecimals);
+        _pickedPosition = picked.Result;
     }
 
     /// <summary>
@@ -255,7 +262,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     {
         OperationResult<LightningProtectorBlockData> result = _repository.Insert(new LightningProtectorInsertDto
         {
-            Position = new Point3D(ParseNumber(XText), ParseNumber(YText)),
+            Position = GetInsertPosition(),
             Name = Name,
             Title = Title,
             Type = SelectedTypeName,
@@ -383,12 +390,20 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         OnPropertyChanged(nameof(HasErrorMessage));
     }
 
+    private Point3D GetInsertPosition()
+    {
+        if (_pickedPosition is not null
+            && XText == LightningProtectorItemViewModel.FormatCoordinate(_pickedPosition.X, _coordinateDecimals)
+            && YText == LightningProtectorItemViewModel.FormatCoordinate(_pickedPosition.Y, _coordinateDecimals))
+            return _pickedPosition;
+
+        return new Point3D(ParseNumber(XText), ParseNumber(YText));
+    }
+
     private static double ParseNumber(string text) => TryParseNumber(text, out var value) ? value : 0;
 
     private static double? ParseOptionalNumber(string text) => string.IsNullOrWhiteSpace(text) ? null : ParseNumber(text);
 
     private static LightningProtectorTypeOption LocalizeType(LightningProtectorTypeOption type) =>
         new(type.Name, DisplayTexts.ProtectorTypeDescription(type), DisplayTexts.ProtectorType(type.Name));
-
-    private static string FormatNumber(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

@@ -19,7 +19,7 @@ public class LightningProtectorItemViewModelTests
         Assert.Equal("MP-3", item.Name);
         Assert.Equal("Main rod", item.Title);
         Assert.Equal("Rod", item.Type);
-        Assert.Equal("25.5", item.HeightText);
+        Assert.Equal("25.50", item.HeightText);
         Assert.Equal("-1.25", item.BaseHeightText);
         Assert.Equal("On the roof", item.Description);
         Assert.Equal("Active", item.StatusText);
@@ -72,17 +72,29 @@ public class LightningProtectorItemViewModelTests
     }
 
     [Theory]
-    [InlineData(1012.75, 2491.6, "1012.75; 2491.6")]
-    [InlineData(-5, 0, "-5; 0")]
-    [InlineData(1.0004, 2.3333, "1; 2.333")]
-    [InlineData(1000.12345, -0.0005, "1000.123; -0.001")]
-    public void PositionText_FormatsXAndY(double x, double y, string expected)
+    [InlineData(1012.75, 2491.6, 2, "1012.75; 2491.60")]
+    [InlineData(-5, 0, 2, "-5.00; 0.00")]
+    [InlineData(1012.75, 2491.6, 0, "1013; 2492")]
+    [InlineData(1.0004, 2.3333, 3, "1.000; 2.333")]
+    [InlineData(1000.12345, -0.0005, 3, "1000.123; -0.001")]
+    [InlineData(1000.1234567, 0.5, 6, "1000.123457; 0.500000")]
+    public void PositionText_FormatsXAndYWithTheDecimals(double x, double y, int decimals, string expected)
     {
-        var item = Create(new LightningProtectorBlockData(1, "", "", 10, true), new Point3D(x, y));
+        var item = new LightningProtectorItemViewModel(
+            new LightningProtectorListEntry(new LightningProtectorBlockData(1, "", "", 10, true), new Point3D(x, y), null), decimals);
 
         Assert.Equal(expected, item.PositionText);
         Assert.Equal(x, item.X);
         Assert.Equal(y, item.Y);
+    }
+
+    [Fact]
+    public void Heights_HaveTwoDecimals()
+    {
+        var item = Create(new LightningProtectorBlockData(1, "", "", 10, true, 1.256));
+
+        Assert.Equal("10.00", item.HeightText);
+        Assert.Equal("1.26", item.BaseHeightText);
     }
 
     [Fact]

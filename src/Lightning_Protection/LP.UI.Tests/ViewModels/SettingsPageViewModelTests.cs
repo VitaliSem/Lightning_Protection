@@ -580,6 +580,203 @@ public class SettingsPageViewModelTests
         Assert.Contains("Feet", page.UnsupportedUnitsWarning);
     }
 
+    [Fact]
+    public void Load_ShowsThePrecisionOfTheDrawing()
+    {
+        _drawing.Precision = 4;
+
+        var page = Create();
+
+        Assert.Equal("4", page.PrecisionText);
+        Assert.False(page.HasPrecisionError);
+        Assert.False(page.HasUnsupportedPrecision);
+        Assert.Equal("Preview: X = 1250.4000", page.PrecisionPreview);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Load_UnsupportedPrecision_LeavesTheFieldEmptyAndWarns()
+    {
+        _drawing.Precision = 8;
+
+        var page = Create();
+
+        Assert.Equal("", page.PrecisionText);
+        Assert.False(page.HasPrecisionError);
+        Assert.True(page.HasUnsupportedPrecision);
+        Assert.Contains("8 decimal places", page.UnsupportedPrecisionWarning);
+        Assert.Contains("from 0 to 6", page.UnsupportedPrecisionWarning);
+        Assert.False(page.IsDirty);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Load_PrecisionFailure_DisablesTheDrawingSettingsAndShowsTheMessage()
+    {
+        _drawing.GetPrecisionFailure = "AutoCAD error while reading the drawing precision.";
+
+        var page = Create();
+
+        Assert.False(page.HasDrawing);
+        Assert.Equal("", page.PrecisionText);
+        Assert.False(page.HasPrecisionError);
+        Assert.Contains("AutoCAD error while reading the drawing precision.", page.DrawingWarningMessage);
+    }
+
+    [Fact]
+    public void ChangingThePrecision_MarksUnsavedChanges_AndChangingItBackClearsThem()
+    {
+        var page = CreateOnDrawingTab();
+
+        page.PrecisionText = "3";
+
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+        Assert.Equal("Preview: X = 1250.400", page.PrecisionPreview);
+
+        page.PrecisionText = "2";
+
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Theory]
+    [InlineData("7")]
+    [InlineData("-1")]
+    [InlineData("2.5")]
+    [InlineData("abc")]
+    [InlineData("")]
+    public void InvalidPrecision_ShowsTheErrorAndBlocksApply(string text)
+    {
+        var page = CreateOnDrawingTab();
+        page.SelectedScale = "1:500";
+
+        page.PrecisionText = text;
+
+        Assert.True(page.HasPrecisionError);
+        Assert.Equal("Enter a whole number from 0 to 6.", page.PrecisionError);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+        Assert.Equal("Preview: X = 1250.40", page.PrecisionPreview);
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_drawing.SetCalls);
+        Assert.Empty(_drawing.SetPrecisionCalls);
+    }
+
+    [Fact]
+    public void StepButtons_KeepThePrecisionFromZeroToSix()
+    {
+        var page = CreateOnDrawingTab();
+        page.PrecisionText = "1";
+
+        page.DecreasePrecisionCommand.Execute(null);
+        page.DecreasePrecisionCommand.Execute(null);
+
+        Assert.Equal("0", page.PrecisionText);
+
+        page.PrecisionText = "5";
+        page.IncreasePrecisionCommand.Execute(null);
+        page.IncreasePrecisionCommand.Execute(null);
+
+        Assert.Equal("6", page.PrecisionText);
+    }
+
+    [Fact]
+    public void StepButtons_FromAnUnsupportedPrecision_GoIntoTheSupportedRange()
+    {
+        _drawing.Precision = 8;
+        var page = CreateOnDrawingTab();
+
+        page.DecreasePrecisionCommand.Execute(null);
+
+        Assert.Equal("6", page.PrecisionText);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Apply_SetsTheDrawingPrecisionOnly()
+    {
+        var page = CreateOnDrawingTab();
+        page.PrecisionText = "0";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(0, Assert.Single(_drawing.SetPrecisionCalls));
+        Assert.Empty(_drawing.SetCalls);
+        Assert.Empty(_drawing.SetUnitsCalls);
+        Assert.Empty(_store.Saved);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+    }
+
+    [Fact]
+    public void Apply_OfASupportedPrecision_ClearsTheUnsupportedPrecisionWarning()
+    {
+        _drawing.Precision = 8;
+        var page = CreateOnDrawingTab();
+        page.PrecisionText = "3";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(3, _drawing.Precision);
+        Assert.False(page.HasUnsupportedPrecision);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void FailedPrecisionChange_KeepsTheDraftAndShowsTheMessage()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.SetPrecisionResult = OperationResult<int>.Fail("The drawing is read-only.");
+        page.PrecisionText = "5";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("5", page.PrecisionText);
+        Assert.Equal(2, _drawing.Precision);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Failed, page.Status);
+        Assert.Contains("The drawing is read-only.", page.StatusText);
+    }
+
+    [Fact]
+    public void DropToDefault_LeavesThePrecision()
+    {
+        var page = CreateOnDrawingTab();
+        page.PrecisionText = "5";
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("5", page.PrecisionText);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_PicksUpThePrecisionChangedInTheDrawing()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.Precision = 6;
+
+        page.Refresh();
+
+        Assert.Equal("6", page.PrecisionText);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_KeepsAnUnsavedPrecision()
+    {
+        var page = CreateOnDrawingTab();
+        page.PrecisionText = "4";
+
+        page.Refresh();
+
+        Assert.Equal("4", page.PrecisionText);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+    }
+
     private static DrawingUnitOptionViewModel Units(SettingsPageViewModel page, string code) =>
         page.Units.Single(u => u.Code == code);
 }

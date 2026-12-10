@@ -17,6 +17,7 @@ public class MainViewModel : ObservableObject
     private readonly ILightningProtectorRepository _repository;
     private readonly IProtectionAreaRepository _areaRepository;
     private readonly IDialogService _dialogService;
+    private readonly IDrawingSettingsRepository _drawingSettings;
     private readonly ILanguageSwitcher _languageSwitcher;
 
     private PageViewModel _selectedPage;
@@ -28,10 +29,11 @@ public class MainViewModel : ObservableObject
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _areaRepository = areaRepository ?? throw new ArgumentNullException(nameof(areaRepository));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        _drawingSettings = drawingSettings ?? throw new ArgumentNullException(nameof(drawingSettings));
         _languageSwitcher = languageSwitcher ?? throw new ArgumentNullException(nameof(languageSwitcher));
         _sourceName = repository.SourceName;
 
-        SettingsPage = new SettingsPageViewModel(settingsStore, drawingSettings);
+        SettingsPage = new SettingsPageViewModel(settingsStore, _drawingSettings);
         SettingsPage.LanguageApplied += (_, _) => OnLanguageApplied();
         _languageSwitcher.SetLanguage(SettingsPage.Language);
 
@@ -100,7 +102,7 @@ public class MainViewModel : ObservableObject
     {
         PageViewModel[] pages =
         [
-            new LightningProtectorsPageViewModel(_repository, _dialogService),
+            new LightningProtectorsPageViewModel(_repository, _drawingSettings, _dialogService),
             new ProtectionAreasPageViewModel(_areaRepository, _dialogService),
             .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, _repository, _areaRepository, _dialogService)),
         ];

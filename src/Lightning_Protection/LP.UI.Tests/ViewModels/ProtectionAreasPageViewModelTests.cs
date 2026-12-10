@@ -54,7 +54,7 @@ public class ProtectionAreasPageViewModelTests
         Assert.Equal("SN 4.04.03-2020", item.MethodText);
         Assert.Equal("Combined rods", item.KindText);
         Assert.Equal("0.99", item.ReliabilityText);
-        Assert.Equal("2.3", item.HxText);
+        Assert.Equal("2.25", item.HxText);
         Assert.Equal("#3 (MP-3), #1", item.ProtectorsText);
     }
 

@@ -1631,7 +1631,7 @@ namespace LP.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to General.
+        ///   Looks up a localized string similar to General, drawing.
         /// </summary>
         public static string Settings_Subtitle {
             get {
@@ -1789,6 +1789,78 @@ namespace LP.UI.Resources {
         public static string Settings_UnsupportedUnitsWarning {
             get {
                 return ResourceManager.GetString("Settings_UnsupportedUnitsWarning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Precision.
+        /// </summary>
+        public static string Settings_PrecisionCard {
+            get {
+                return ResourceManager.GetString("Settings_PrecisionCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decimal places (0–6).
+        /// </summary>
+        public static string Settings_DrawingPrecision {
+            get {
+                return ResourceManager.GetString("Settings_DrawingPrecision", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fewer decimal places.
+        /// </summary>
+        public static string Settings_DecreasePrecision {
+            get {
+                return ResourceManager.GetString("Settings_DecreasePrecision", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to More decimal places.
+        /// </summary>
+        public static string Settings_IncreasePrecision {
+            get {
+                return ResourceManager.GetString("Settings_IncreasePrecision", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Preview: X = {0}.
+        /// </summary>
+        public static string Settings_PrecisionPreview {
+            get {
+                return ResourceManager.GetString("Settings_PrecisionPreview", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sets the precision of the drawing&apos;s linear units (LUPREC) and the decimal places of the coordinates in the application&apos;s tables and dialogs. Heights and hx are always shown with 2 decimal places..
+        /// </summary>
+        public static string Settings_DrawingPrecisionHint {
+            get {
+                return ResourceManager.GetString("Settings_DrawingPrecisionHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a whole number from {0} to {1}..
+        /// </summary>
+        public static string Settings_PrecisionInvalid {
+            get {
+                return ResourceManager.GetString("Settings_PrecisionInvalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing uses {0} decimal places, which the application does not support. Set a value from {1} to {2}..
+        /// </summary>
+        public static string Settings_UnsupportedPrecisionWarning {
+            get {
+                return ResourceManager.GetString("Settings_UnsupportedPrecisionWarning", resourceCulture);
             }
         }
 

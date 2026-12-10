@@ -14,8 +14,8 @@ namespace LP.UI.Tests.Views;
 // which the view model tests cannot see.
 public class CalculationMethodPageTests
 {
-    private const string Protector1 = "#1 • MP-1 • Rod • h = 20 m";
-    private const string Protector2 = "#2 • MP-2 • Rod • h = 20 m";
+    private const string Protector1 = "#1 • MP-1 • Rod • h = 20.00 m";
+    private const string Protector2 = "#2 • MP-2 • Rod • h = 20.00 m";
 
     private readonly FakeLightningProtectorRepository _protectors = new();
     private readonly FakeProtectionAreaRepository _areas = new();
@@ -57,7 +57,7 @@ public class CalculationMethodPageTests
 
             page.DoubleRod.PickSecondProtector();
 
-            Assert.Equal([Protector1, "#3 • MP-3 • Rod • h = 20 m"], Texts(selectors));
+            Assert.Equal([Protector1, "#3 • MP-3 • Rod • h = 20.00 m"], Texts(selectors));
         });
 
     [Fact]
@@ -113,7 +113,7 @@ public class CalculationMethodPageTests
             page.Refresh();
 
             Assert.Equal([Protector1, Protector2], Texts(selectors));
-            Assert.Equal("276.5", FindAll<TextBox>(Window.GetWindow(selectors[0])!)
+            Assert.Equal("276.50", FindAll<TextBox>(Window.GetWindow(selectors[0])!)
                 .Single(t => System.Windows.Automation.AutomationProperties.GetName(t) == "Span length").Text);
         });
     }

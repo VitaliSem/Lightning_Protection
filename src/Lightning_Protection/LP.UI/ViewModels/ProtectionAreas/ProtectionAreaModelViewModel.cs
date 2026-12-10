@@ -21,7 +21,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
 {
     private const LightningProtectionReliability DefaultReliability = LightningProtectionReliability.P0_900;
 
-    private string _hxText = "0";
+    private string _hxText = LightningProtectorItemViewModel.FormatMeters(0);
     private ReliabilityOptionViewModel _selectedReliability;
     private bool _replaceExisting;
     private bool _canReplaceExisting;

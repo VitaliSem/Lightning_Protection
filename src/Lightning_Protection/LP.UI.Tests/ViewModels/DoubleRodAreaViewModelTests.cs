@@ -49,7 +49,7 @@ public class DoubleRodAreaViewModelTests
 
         Assert.Same(ProtectorOptionViewModel.None, panel.SelectedFirst);
         Assert.Same(ProtectorOptionViewModel.None, panel.SelectedSecond);
-        Assert.Equal("0", panel.HxText);
+        Assert.Equal("0.00", panel.HxText);
         Assert.Equal(LightningProtectionReliability.P0_900, panel.SelectedReliability.Reliability);
         Assert.False(panel.CanReplaceExisting);
         Assert.False(panel.HasErrors);
@@ -191,7 +191,7 @@ public class DoubleRodAreaViewModelTests
     [InlineData("", "Enter the protected height hx.")]
     [InlineData("abc", "hx must be a number.")]
     [InlineData("-1", "hx must not be negative.")]
-    [InlineData("30", "hx must be less than the protector height (30 m).")]
+    [InlineData("30", "hx must be less than the protector height (30.00 m).")]
     public void Build_WithInvalidHx_ShowsErrorAndDoesNotBuild(string hx, string error)
     {
         _protectors.SetEntries(Entry(1, 20), Entry(2, 30));

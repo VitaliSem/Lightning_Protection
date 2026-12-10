@@ -37,7 +37,7 @@ public class SingleRodAreaViewModelTests
         var panel = Create();
 
         Assert.Same(ProtectorOptionViewModel.None, panel.SelectedProtector);
-        Assert.Equal("0", panel.HxText);
+        Assert.Equal("0.00", panel.HxText);
         Assert.Equal(LightningProtectionReliability.P0_900, panel.SelectedReliability.Reliability);
         Assert.False(panel.ReplaceExisting);
         Assert.False(panel.CanReplaceExisting);
@@ -71,8 +71,8 @@ public class SingleRodAreaViewModelTests
         Assert.Equal([null, 1, 3, 4], panel.Protectors.Select(o => o.Number));
         Assert.True(Option(panel, 1).IsAvailable);
         Assert.False(Option(panel, 3).IsAvailable);
-        Assert.Equal("#1 • MP-1 • Rod • h = 20 m", Option(panel, 1).Text);
-        Assert.Equal("#3 • MP-3 • Rod • h = 20 m • on a layout", Option(panel, 3).Text);
+        Assert.Equal("#1 • MP-1 • Rod • h = 20.00 m", Option(panel, 1).Text);
+        Assert.Equal("#3 • MP-3 • Rod • h = 20.00 m • on a layout", Option(panel, 3).Text);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public class SingleRodAreaViewModelTests
         var panel = Create();
 
         Assert.Equal(25, Option(panel, 5).ProtectorHeightM);
-        Assert.Equal("#5 • MP-5 • h = 25 m", Option(panel, 5).Text);
+        Assert.Equal("#5 • MP-5 • h = 25.00 m", Option(panel, 5).Text);
     }
 
     [Fact]
@@ -201,8 +201,8 @@ public class SingleRodAreaViewModelTests
     [InlineData("", "Enter the protected height hx.")]
     [InlineData("abc", "hx must be a number.")]
     [InlineData("-1", "hx must not be negative.")]
-    [InlineData("20", "hx must be less than the protector height (20 m).")]
-    [InlineData("25", "hx must be less than the protector height (20 m).")]
+    [InlineData("20", "hx must be less than the protector height (20.00 m).")]
+    [InlineData("25", "hx must be less than the protector height (20.00 m).")]
     public void Build_WithInvalidHx_ShowsErrorAndDoesNotBuild(string hx, string error)
     {
         var panel = Create();
