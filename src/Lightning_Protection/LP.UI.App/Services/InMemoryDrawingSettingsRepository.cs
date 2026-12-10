@@ -48,4 +48,7 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
         _precision = precision;
         return OperationResult<int>.Ok(precision);
     }
+
+    public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames) =>
+        OperationResult<IReadOnlyList<LayerRename>>.Ok([]);
 }

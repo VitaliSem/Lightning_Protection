@@ -1,12 +1,13 @@
 using System.Globalization;
 using Autodesk.AutoCAD.DatabaseServices;
-using LP.Core.Constants;
 using LP.Core.Models.Base;
+using LP.Core.Models.Settings;
 using LP.Plugin.Acad;
 using LP.Plugin.Constants;
 using LP.Plugin.Models;
 using LP.Plugin.Models.Blocks;
 using LP.Plugin.Models.ProtectionAreas;
+using LP.Plugin.Settings;
 
 namespace LP.Plugin.Drawing.ProtectionAreas.Helpers;
 
@@ -18,21 +19,38 @@ public static class ProtectionAreaBuildHelper
     public static string GetDisplayName(LightningProtectorDto protector) =>
         string.IsNullOrWhiteSpace(protector.Data.Name) ? "#" + protector.Data.Number : protector.Data.Name;
 
-    /// <summary>Creates the protection area layer when missing; fails when it is locked.</summary>
-    public static OperationResult<ObjectId> EnsureAreaLayer(Transaction tr, Database db)
+    /// <summary>
+    /// Creates the protection area layer and the area label layer named in the settings when missing; fails when
+    /// either is locked.
+    /// </summary>
+    public static OperationResult<ProtectionAreaLayersDto> EnsureAreaLayers(Transaction tr, Database db)
     {
-        ObjectId layerId = LayerHelper.EnsureLayer(tr, db, new LayerDto
+        ApplicationSettings settings = PluginSettings.Load();
+
+        var layers = new ProtectionAreaLayersDto
         {
-            Name = LayerConstants.ProtectionAreas,
-            ColorIndex = 1,
-            Description = "Lightning protection areas",
-        });
+            AreaLayerId = LayerHelper.EnsureLayer(tr, db, new LayerDto
+            {
+                Name = settings.ProtectionAreasLayer,
+                ColorIndex = 1,
+                Description = "Lightning protection areas",
+            }),
+            LabelLayerId = LayerHelper.EnsureLayer(tr, db, new LayerDto
+            {
+                Name = settings.ProtectionAreaLabelsLayer,
+                ColorIndex = 7,
+                Description = "Lightning protection area labels",
+            }),
+        };
 
-        if (LayerHelper.IsLocked(tr, layerId))
-            return OperationResult<ObjectId>.Fail(string.Format(CultureInfo.InvariantCulture,
-                "Layer {0} is locked; unlock it to build the protection area.", LayerConstants.ProtectionAreas));
+        foreach (var (layerId, name) in new[] { (layers.AreaLayerId, settings.ProtectionAreasLayer), (layers.LabelLayerId, settings.ProtectionAreaLabelsLayer) })
+        {
+            if (LayerHelper.IsLocked(tr, layerId))
+                return OperationResult<ProtectionAreaLayersDto>.Fail(string.Format(CultureInfo.InvariantCulture,
+                    "Layer {0} is locked; unlock it to build the protection area.", name));
+        }
 
-        return OperationResult<ObjectId>.Ok(layerId);
+        return OperationResult<ProtectionAreaLayersDto>.Ok(layers);
     }
 
     public static void Erase(Transaction tr, IEnumerable<ObjectId> ids)
@@ -52,12 +70,15 @@ public static class ProtectionAreaBuildHelper
         if (links.Count == 0)
             return OperationResult<int>.Ok(0);
 
-        ObjectId layerId = LayerHelper.GetLayerId(tr, db, LayerConstants.ProtectionAreas);
+        foreach (var link in links)
+        {
+            var entity = (Entity)tr.GetObject(link.Id, OpenMode.ForRead);
 
-        if (!layerId.IsNull && LayerHelper.IsLocked(tr, layerId))
-            return OperationResult<int>.Fail(string.Format(CultureInfo.InvariantCulture,
-                "Layer {0} is locked; unlock it to delete the protection areas of lightning protector #{1}.",
-                LayerConstants.ProtectionAreas, number));
+            if (LayerHelper.IsLocked(tr, entity.LayerId))
+                return OperationResult<int>.Fail(string.Format(CultureInfo.InvariantCulture,
+                    "Layer {0} is locked; unlock it to delete the protection areas of lightning protector #{1}.",
+                    entity.Layer, number));
+        }
 
         Erase(tr, links.Select(a => a.Id));
 
@@ -65,8 +86,8 @@ public static class ProtectionAreaBuildHelper
     }
 
     /// <summary>
-    /// Creates the area in the drawing: adds its entities and their label to model space on the area layer, links each
-    /// to its protectors through extended data and makes the label annotative.
+    /// Creates the area in the drawing: adds its entities to model space on the area layer and their label on the label
+    /// layer, links each to its protectors through extended data and makes the label annotative.
     /// </summary>
     public static void Create(Transaction tr, Database db, ProtectionAreaCreateDto dto)
     {
@@ -75,8 +96,8 @@ public static class ProtectionAreaBuildHelper
         foreach (Entity entity in dto.Entities.Append(dto.Label))
         {
             entity.SetDatabaseDefaults(db);
-            entity.LayerId = dto.LayerId;
-            entity.ColorIndex = 256;
+            entity.LayerId = entity == dto.Label ? dto.Layers.LabelLayerId : dto.Layers.AreaLayerId;
+            LayerHelper.SetByLayer(entity);
 
             modelSpace.AppendEntity(entity);
             tr.AddNewlyCreatedDBObject(entity, true);

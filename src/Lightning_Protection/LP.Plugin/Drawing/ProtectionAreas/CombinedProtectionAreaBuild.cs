@@ -39,7 +39,7 @@ public static class CombinedProtectionAreaBuild
     /// <summary>
     /// Calculates the double rod area of every pair of the listed protectors that work together by the chosen method,
     /// unites them into one area and draws its boundaries (outer outlines and holes) with one label in model space on
-    /// the protection area layer. The caller commits the transaction on success.
+    /// the protection area and label layers. The caller commits the transaction on success.
     /// </summary>
     public static OperationResult<CombinedProtectionAreaResultDto> Build(Transaction tr, Database db, CombinedProtectionAreaDto dto)
     {
@@ -105,7 +105,7 @@ public static class CombinedProtectionAreaBuild
         if (!outlines.IsSuccess)
             return Fail(outlines.Message, outlines.Exception);
 
-        var layer = ProtectionAreaBuildHelper.EnsureAreaLayer(tr, db);
+        var layer = ProtectionAreaBuildHelper.EnsureAreaLayers(tr, db);
 
         if (!layer.IsSuccess)
         {
@@ -134,7 +134,7 @@ public static class CombinedProtectionAreaBuild
 
         ProtectionAreaBuildHelper.Create(tr, db, new ProtectionAreaCreateDto
         {
-            LayerId = layer.Result,
+            Layers = layer.Result,
             Entities = outlines.Result.Cast<Entity>().ToList(),
             Label = ProtectionAreaLabel.ToMText(db, label),
             XData = ProtectionAreaXData.CreateForCombined(

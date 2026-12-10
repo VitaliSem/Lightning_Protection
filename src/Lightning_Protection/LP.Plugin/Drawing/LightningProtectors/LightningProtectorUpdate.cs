@@ -7,6 +7,7 @@ using LP.Plugin.Acad;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 using LP.Plugin.Models.Blocks;
+using LP.Plugin.Settings;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 
@@ -15,7 +16,8 @@ public static class LightningProtectorUpdate
 {
     /// <summary>
     /// Finds the protector block by its number, validates the new data against its current one and writes
-    /// the editable attributes; the placement of the block is untouched. On request also erases the protection areas
+    /// the editable attributes, moving the block to the layer of its active status; the placement of the block is
+    /// untouched. On request also erases the protection areas
     /// the protector takes part in. The caller commits the transaction on success.
     /// </summary>
     public static OperationResult<LightningProtectorUpdateResult> Update(Transaction tr, Database db, int number,
@@ -50,6 +52,11 @@ public static class LightningProtectorUpdate
 
         IDictionary<string, string> newValues = LightningProtectorBlockService.ToAttributeValues(result.Result);
         var br = (BlockReference)tr.GetObject(found.Result.Id, OpenMode.ForRead);
+
+        OperationResult<bool> moved = LightningProtectorLayer.Apply(tr, br, PluginSettings.Load(), result.Result.IsActive);
+
+        if (!moved.IsSuccess)
+            return OperationResult<LightningProtectorUpdateResult>.Fail(moved.Message, moved.Exception);
 
         BlockAttributeHelper.SetAttributeValues(tr, br, LightningProtectorAttributes.EditableTags
             .ToDictionary(tag => tag, tag => newValues[tag], StringComparer.OrdinalIgnoreCase));

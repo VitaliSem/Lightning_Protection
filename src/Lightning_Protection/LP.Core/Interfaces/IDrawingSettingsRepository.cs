@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 
@@ -23,5 +24,11 @@ namespace LP.Core.Interfaces
 
         /// <summary>Sets supported decimal places as the precision of the drawing's linear units; returns them.</summary>
         OperationResult<int> SetPrecision(int precision);
+
+        /// <summary>
+        /// Renames the drawing layers that hold lightning protectors or protection areas of the given kinds, all or none;
+        /// a layer without such objects is left as it is. Returns the renames made, so they can be undone.
+        /// </summary>
+        OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames);
     }
 }

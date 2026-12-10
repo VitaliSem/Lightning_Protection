@@ -1,12 +1,13 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
-using LP.Core.Constants;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
+using LP.Plugin.Settings;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 
@@ -36,11 +37,17 @@ public static class LightningProtectorInsert
         if (!result.IsSuccess)
             return result;
 
+        ApplicationSettings settings = PluginSettings.Load();
+        OperationResult<ObjectId> layer = LightningProtectorLayer.Ensure(tr, db, settings, isActive: true);
+
+        if (!layer.IsSuccess)
+            return OperationResult<LightningProtectorBlockData>.Fail(layer.Message, layer.Exception);
+
         BlockHelper.InsertAnnotativeBlock(tr, db, new BlockInsertDto
         {
             BlockId = btrId,
             Position = new Point3d(dto.Position.X, dto.Position.Y, dto.Position.Z),
-            Layer = LayerConstants.LightningProtectors,
+            Layer = settings.ActiveProtectorsLayer,
             AttributeValues = LightningProtectorBlockService.ToAttributeValues(result.Result),
             SpaceId = db.CurrentSpaceId,
             AnnotationScale = db.Cannoscale.Name,

@@ -29,7 +29,7 @@ public static class SingleRodProtectionAreaBuild
 
     /// <summary>
     /// Calculates the protection area of the protector with the given number by the chosen method and draws it with its label in
-    /// model space on the protection area layer. The caller commits the transaction on success.
+    /// model space on the protection area and label layers. The caller commits the transaction on success.
     /// </summary>
     public static OperationResult<double> Build(Transaction tr, Database db, SingleRodProtectionAreaDto dto)
     {
@@ -61,7 +61,7 @@ public static class SingleRodProtectionAreaBuild
         if (!entities.IsSuccess)
             return OperationResult<double>.Fail(entities.Message, entities.Exception);
 
-        var layer = ProtectionAreaBuildHelper.EnsureAreaLayer(tr, db);
+        var layer = ProtectionAreaBuildHelper.EnsureAreaLayers(tr, db);
 
         if (!layer.IsSuccess)
             return OperationResult<double>.Fail(layer.Message);
@@ -83,7 +83,7 @@ public static class SingleRodProtectionAreaBuild
 
         ProtectionAreaBuildHelper.Create(tr, db, new ProtectionAreaCreateDto
         {
-            LayerId = layer.Result,
+            Layers = layer.Result,
             Entities = entities.Result,
             Label = ProtectionAreaLabel.ToMText(db, label),
             XData = ProtectionAreaXData.CreateForSingleProtector(protector.Reference.Id.Handle.ToString(), dto),

@@ -194,4 +194,26 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
             return OperationResult<int>.Fail("Error while setting the drawing precision: " + ex.Message, ex);
         }
     }
+
+    public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null || renames.Count == 0)
+            return OperationResult<IReadOnlyList<LayerRename>>.Ok([]);
+
+        try
+        {
+            return DocumentHelper.ChangeDrawing(doc, tr => BuildingLayerRename.Rename(tr, doc.Database, renames));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<IReadOnlyList<LayerRename>>.Fail(
+                $"AutoCAD error while renaming the drawing layers: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<IReadOnlyList<LayerRename>>.Fail("Error while renaming the drawing layers: " + ex.Message, ex);
+        }
+    }
 }

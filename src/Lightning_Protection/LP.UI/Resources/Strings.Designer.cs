@@ -1683,6 +1683,141 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Settings_TabDrawing", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Building.
+        /// </summary>
+        public static string Settings_TabBuilding {
+            get {
+                return ResourceManager.GetString("Settings_TabBuilding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Building.
+        /// </summary>
+        public static string Settings_BuildingCard {
+            get {
+                return ResourceManager.GetString("Settings_BuildingCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protection areas layer.
+        /// </summary>
+        public static string Settings_ProtectionAreasLayer {
+            get {
+                return ResourceManager.GetString("Settings_ProtectionAreasLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protectors layer.
+        /// </summary>
+        public static string Settings_ActiveProtectorsLayer {
+            get {
+                return ResourceManager.GetString("Settings_ActiveProtectorsLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Area labels layer.
+        /// </summary>
+        public static string Settings_ProtectionAreaLabelsLayer {
+            get {
+                return ResourceManager.GetString("Settings_ProtectionAreaLabelsLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inactive lightning protectors layer.
+        /// </summary>
+        public static string Settings_InactiveProtectorsLayer {
+            get {
+                return ResourceManager.GetString("Settings_InactiveProtectorsLayer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New lightning protectors and protection areas are drawn on these layers. Apply renames a layer of the drawing when it holds lightning protectors or protection areas; otherwise only the setting changes..
+        /// </summary>
+        public static string Settings_BuildingHint {
+            get {
+                return ResourceManager.GetString("Settings_BuildingHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a layer name..
+        /// </summary>
+        public static string Settings_LayerNameEmpty {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The layer name must not start or end with a space..
+        /// </summary>
+        public static string Settings_LayerNameSpaces {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameSpaces", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The layer name must be at most {0} characters..
+        /// </summary>
+        public static string Settings_LayerNameTooLong {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The layer name must not contain any of {0}.
+        /// </summary>
+        public static string Settings_LayerNameInvalid {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Layer {0} belongs to AutoCAD; choose another name..
+        /// </summary>
+        public static string Settings_LayerNameReserved {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameReserved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This name is already used for another layer..
+        /// </summary>
+        public static string Settings_LayerNameDuplicate {
+            get {
+                return ResourceManager.GetString("Settings_LayerNameDuplicate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing layers were not renamed: {0}.
+        /// </summary>
+        public static string Settings_LayerRenameFailed {
+            get {
+                return ResourceManager.GetString("Settings_LayerRenameFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} The drawing layers could not be renamed back: {1}.
+        /// </summary>
+        public static string Settings_LayerRenameBackFailed {
+            get {
+                return ResourceManager.GetString("Settings_LayerRenameBackFailed", resourceCulture);
+            }
+        }
 
         /// <summary>
         ///   Looks up a localized string similar to Scale.

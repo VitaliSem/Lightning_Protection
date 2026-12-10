@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using LP.Core.Constants;
+using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
@@ -61,6 +62,11 @@ namespace LP.Core.Services
             if (language == null)
                 return OperationResult<ApplicationSettings>.Fail($"The language '{settings.Language}' is not supported.");
 
+            var layers = LayerNameHelper.Validate(settings);
+
+            if (!layers.IsSuccess)
+                return OperationResult<ApplicationSettings>.Fail(layers.Message);
+
             if (string.IsNullOrWhiteSpace(_userPath))
                 return OperationResult<ApplicationSettings>.Fail("The user settings file is not set.");
 
@@ -74,6 +80,13 @@ namespace LP.Core.Services
                 {
                     SchemaVersion = SettingsConstants.SchemaVersion,
                     General = new GeneralSettingsDto { Language = saved.Language },
+                    Building = new BuildingSettingsDto
+                    {
+                        ActiveProtectorsLayer = saved.ActiveProtectorsLayer,
+                        InactiveProtectorsLayer = saved.InactiveProtectorsLayer,
+                        ProtectionAreasLayer = saved.ProtectionAreasLayer,
+                        ProtectionAreaLabelsLayer = saved.ProtectionAreaLabelsLayer,
+                    },
                 };
 
                 FileHelper.WriteJson(_userPath, dto);
@@ -97,8 +110,12 @@ namespace LP.Core.Services
                 return;
             }
 
-            var language = dto.General?.Language;
+            OverlayLanguage(settings, dto.General?.Language, path, fileTitle, warnings);
+            OverlayLayers(settings, dto.Building, path, fileTitle, warnings);
+        }
 
+        private static void OverlayLanguage(ApplicationSettings settings, string language, string path, string fileTitle, List<string> warnings)
+        {
             if (language == null)
                 return;
 
@@ -111,6 +128,46 @@ namespace LP.Core.Services
             }
 
             settings.Language = option.Code;
+        }
+
+        private static void OverlayLayers(ApplicationSettings settings, BuildingSettingsDto building, string path, string fileTitle, List<string> warnings)
+        {
+            if (building == null)
+                return;
+
+            var names = new Dictionary<BuildingLayer, string>
+            {
+                [BuildingLayer.ActiveProtectors] = building.ActiveProtectorsLayer,
+                [BuildingLayer.InactiveProtectors] = building.InactiveProtectorsLayer,
+                [BuildingLayer.ProtectionAreas] = building.ProtectionAreasLayer,
+                [BuildingLayer.ProtectionAreaLabels] = building.ProtectionAreaLabelsLayer,
+            };
+
+            var previous = settings.GetLayers();
+
+            foreach (var name in names)
+            {
+                if (name.Value == null)
+                    continue;
+
+                var error = LayerNameHelper.Check(name.Value);
+
+                if (error != LayerNameError.None)
+                {
+                    warnings.Add($"The {fileTitle} file {path} has an invalid layer name '{name.Value}' ({LayerNameHelper.Describe(error)}); it is ignored.");
+                    continue;
+                }
+
+                settings.SetLayer(name.Key, name.Value);
+            }
+
+            if (LayerNameHelper.FindDuplicates(settings.GetLayers()).Count == 0)
+                return;
+
+            warnings.Add($"The {fileTitle} file {path} gives one layer name to several layers; its layer names are ignored.");
+
+            foreach (var layer in previous)
+                settings.SetLayer(layer.Key, layer.Value);
         }
 
         private static string JoinWarnings(List<string> warnings) => warnings.Count == 0 ? null : string.Join("\n", warnings);

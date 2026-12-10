@@ -26,7 +26,7 @@ Core rules from the specification:
 
 SemVer is defined against a public API. For this plugin, compatibility means everything a user or a saved drawing depends on:
 - **AutoCAD commands**: the names in `LP.Plugin/Constants/CommandNames`, their prompts' keywords and defaults, what they draw.
-- **Drawing data**: the protector block `B_LP_Lightning_Protector` and its attribute tags, the layers `L_LP_*`, the `LP_PROTECTION_AREA` extended data layout (keys, kinds, build id). Drawings made with an older version must keep working.
+- **Drawing data**: the protector block `B_LP_Lightning_Protector` and its attribute tags, the default layers `LP_RODS`, `LP_RODS_INACTIVE`, `LP_ZONES`, `LP_ZONE_LABELS` (the names are user settings; protectors and areas are found by block name and extended data, not by layer), the `LP_PROTECTION_AREA` extended data layout (keys, kinds, build id). Drawings made with an older version must keep working.
 - **Calculation results**: the SN 4.04.03 radii and outlines that LP.Core produces for the same inputs.
 - **Installation**: the bundle path `%ProgramData%\Autodesk\ApplicationPlugins\LightningProtection.bundle`, the supported AutoCAD versions, `defaults.json` and the per-user settings folder `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\` and their formats.
 
