@@ -1,0 +1,75 @@
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_bff060143da898::t_996ec35410be9f 7
+src/Lightning_Protection/LP.UI.Tests/ViewModels/DoubleRodAreaViewModelTests.cs
+  s_bff060143da898::t_87628fc501b04c 7
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_bff060143da898::t_9b9b226f8ff9d8 163,178,191
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_bff060143da898::t_1f5f314b892bb5 33,41,46,56-58,68-69,77,90-91,104,123,141,155,187-190,201-205,214,219,231,246,258-259,272,291,295,305,313-314,326,334,338,347,352-353,362,367-368,377-379,389-390,402-406,417-419,429-432,440,445,455,470,481-482,497,500,505,514-515,520,537,541,552,560,564,578-580,590-593,604-608,620-623,631,635,637,652,654,656-657,659,671,673-674,676,678-680,682,691,693,701,718,723,732,736,747,751,763,771,775,781,803-806,808,816,822,837,839-841,850,852-853,856,858,866-867,886,899,905,916,933,948,964,968-970
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_bff060143da898::t_4e330a510c0cf6 7
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleWireAreaViewModelTests.cs
+  s_bff060143da898::t_b5ae57de0f5b13 6
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_bff060143da898::t_65daacac9dc356 34,36,41,155,173
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/CalculationMethodPageViewModel.cs
+  s_bff060143da898::t_0a12ab084bebac 7
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/CombinedAreaViewModel.cs
+  s_bff060143da898::t_b74a6a2efbb609 13
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/DoubleRodAreaViewModel.cs
+  s_bff060143da898::t_e066556eb7e117 8
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/ProtectionAreaModelViewModel.cs
+  s_bff060143da898::t_34d07c0abc7d33 14
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/ProtectorPairAreaViewModel.cs
+  s_bff060143da898::t_d030e7068abc76 11
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/SingleRodAreaViewModel.cs
+  s_bff060143da898::t_3a9ab75c44e373 9
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/SingleWireAreaViewModel.cs
+  s_bff060143da898::t_9e9d0ec56f70e8 9
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_bff060143da898::t_c6d823ececa9c6 9,14-18,33-35,37-40,42,54,56,58,108,136-143,145,148-150,154-155,157-159,161-162,164-166,168,176,184-194,212,214,219,221,223-224,231,238-239,248,250-251,268,275,279
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/BuildingSettingsViewModel.cs
+  s_bff060143da898::t_2505c8ebfa89c9 1-133
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/DrawingSettingsViewModel.cs
+  s_bff060143da898::t_6fbfdb7801c47d 1-278
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/GeneralSettingsViewModel.cs
+  s_bff060143da898::t_cbaefad75152c6 1-59
+src/Lightning_Protection/LP.UI/Views/Settings/BuildingSettingsTab.xaml
+  s_bff060143da898::t_ad61d72fee8ec8 8,10
+src/Lightning_Protection/LP.UI/Views/Settings/DrawingSettingsTab.xaml
+  s_bff060143da898::t_d3ad235bd9b7b6 7,9
+src/Lightning_Protection/LP.UI/Views/Settings/GeneralSettingsTab.xaml
+  s_bff060143da898::t_35b58b5bb29827 7,9
+src/Lightning_Protection/LP.UI/Views/Templates/CombinedAreaTemplate.xaml
+  s_bff060143da898::t_e9e95ce7cf9991 4-5,14
+src/Lightning_Protection/LP.UI/Views/Templates/DoubleRodAreaTemplate.xaml
+  s_bff060143da898::t_13bf5906671f68 4,11
+src/Lightning_Protection/LP.UI/Views/Templates/SingleRodAreaTemplate.xaml
+  s_bff060143da898::t_fd277872cd29be 4,11
+src/Lightning_Protection/LP.UI/Views/Templates/SingleWireAreaTemplate.xaml
+  s_bff060143da898::t_fbe24630957941 4,11
+.claude/skills/semver/SKILL.md
+  s_bff060143da898::t_af9b7156d17e31 59-65
+CLAUDE.md
+  s_bff060143da898::t_4883a0d1e5c29c 100
+src/Lightning_Protection/LP.UI.Tests/Views/SettingsPageTests.cs
+  s_bff060143da898::t_d4c16f1e536ed4 1-113
+src/Lightning_Protection/LP.UI/Views/SettingsPage.xaml
+  s_bff060143da898::t_9338c1f00b2a93 75-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d89ab7b41fab41d44a8b9552dec8f0cf326afc84",
+  "prompts": {},
+  "sessions": {
+    "s_bff060143da898": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2f04768-ca21-4726-9938-9d66ce7f9537",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
