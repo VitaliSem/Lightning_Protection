@@ -1,12 +1,16 @@
 using System.Globalization;
+using LP.Core.Helpers;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.UI.Localization;
 using LP.UI.Resources;
 
 namespace LP.UI.ViewModels.LightningProtectors;
 
-public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
+public class LightningProtectorItemViewModel(LightningProtectorListEntry entry, int coordinateDecimals = DrawingPrecision.Max)
 {
+    public const int MetersDecimals = 2;
+
     public LightningProtectorListEntry Entry { get; } = entry ?? throw new ArgumentNullException(nameof(entry));
 
     private LightningProtectorBlockData Data => Entry.Data;
@@ -47,7 +51,7 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 
     public double Y => Entry.Position?.Y ?? 0;
 
-    public string PositionText => FormatCoordinate(X) + "; " + FormatCoordinate(Y);
+    public string PositionText => FormatCoordinate(X, coordinateDecimals) + "; " + FormatCoordinate(Y, coordinateDecimals);
 
     public bool IsInPaperSpace => !string.IsNullOrEmpty(Entry.LayoutName);
 
@@ -56,7 +60,7 @@ public class LightningProtectorItemViewModel(LightningProtectorListEntry entry)
 
     public string FocusToolTip => string.Format(CultureInfo.InvariantCulture, Strings.Protectors_FocusToolTip, NumberText);
 
-    public static string FormatMeters(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    public static string FormatMeters(double value) => NumberFormatHelper.FormatFixed(value, MetersDecimals);
 
-    public static string FormatCoordinate(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+    public static string FormatCoordinate(double value, int decimals) => NumberFormatHelper.FormatFixed(value, decimals);
 }

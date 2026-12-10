@@ -17,5 +17,11 @@ namespace LP.Core.Interfaces
 
         /// <summary>Sets a supported unit as the units of the drawing; returns its code.</summary>
         OperationResult<string> SetUnits(string code);
+
+        /// <summary>Returns the decimal places of the drawing's linear units, also when they are out of the supported range.</summary>
+        OperationResult<int> GetPrecision();
+
+        /// <summary>Sets supported decimal places as the precision of the drawing's linear units; returns them.</summary>
+        OperationResult<int> SetPrecision(int precision);
     }
 }

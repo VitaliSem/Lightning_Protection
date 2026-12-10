@@ -7,6 +7,7 @@ using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.UI.Infrastructure;
 using LP.UI.Resources;
+using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.ViewModels.Settings;
 
@@ -18,6 +19,8 @@ namespace LP.UI.ViewModels.Settings;
 /// </summary>
 public class SettingsPageViewModel : PageViewModel
 {
+    private const double PreviewValue = 1250.4;
+
     private readonly ISettingsStore _store;
     private readonly IDrawingSettingsRepository _drawingSettings;
 
@@ -32,6 +35,9 @@ public class SettingsPageViewModel : PageViewModel
     private string? _savedUnits;
     private DrawingUnitOptionViewModel? _selectedUnits;
     private string? _unsupportedUnitsName;
+    private int? _savedPrecision;
+    private string _precisionText = "";
+    private int? _unsupportedPrecision;
     private string? _drawingFailure;
 
     public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings)
@@ -45,8 +51,10 @@ public class SettingsPageViewModel : PageViewModel
 
         LoadDrawingSettings();
 
-        ApplyCommand = new RelayCommand(Apply, () => IsDirty);
+        ApplyCommand = new RelayCommand(Apply, () => IsDirty && !HasPrecisionError);
         DropToDefaultCommand = new RelayCommand(DropToDefault);
+        DecreasePrecisionCommand = new RelayCommand(() => StepPrecision(-1), () => HasDrawing);
+        IncreasePrecisionCommand = new RelayCommand(() => StepPrecision(1), () => HasDrawing);
     }
 
     public override string Title => Strings.Settings_Title;
@@ -147,6 +155,39 @@ public class SettingsPageViewModel : PageViewModel
         ? ""
         : string.Format(CultureInfo.InvariantCulture, Strings.Settings_UnsupportedUnitsWarning, _unsupportedUnitsName);
 
+    // The decimal places of the drawing's linear units as typed; empty while the drawing's own are not supported.
+    public string PrecisionText
+    {
+        get => _precisionText;
+        set
+        {
+            if (!SetProperty(ref _precisionText, value ?? ""))
+                return;
+
+            OnPrecisionChanged();
+            OnDraftChanged();
+        }
+    }
+
+    public bool HasPrecisionError =>
+        HasDrawing && !TryGetDraftPrecision(out _) && !(_unsupportedPrecision is not null && _precisionText.Trim().Length == 0);
+
+    public string PrecisionError => HasPrecisionError
+        ? string.Format(CultureInfo.InvariantCulture, Strings.Settings_PrecisionInvalid, DrawingPrecision.Min, DrawingPrecision.Max)
+        : "";
+
+    public bool HasUnsupportedPrecision => _unsupportedPrecision is not null;
+
+    public string UnsupportedPrecisionWarning => _unsupportedPrecision is null
+        ? ""
+        : string.Format(CultureInfo.InvariantCulture, Strings.Settings_UnsupportedPrecisionWarning,
+            _unsupportedPrecision, DrawingPrecision.Min, DrawingPrecision.Max);
+
+    // A sample coordinate with the typed precision, or the drawing's own while the typed one is not valid.
+    public string PrecisionPreview => string.Format(CultureInfo.InvariantCulture, Strings.Settings_PrecisionPreview,
+        LightningProtectorItemViewModel.FormatCoordinate(PreviewValue,
+            TryGetDraftPrecision(out var precision) ? precision : _savedPrecision ?? DrawingPrecision.Max));
+
     public bool HasDrawing => _savedScale is not null;
 
     // Why the drawing settings could not be read, e.g. no drawing is open.
@@ -194,6 +235,10 @@ public class SettingsPageViewModel : PageViewModel
 
     public ICommand DropToDefaultCommand { get; }
 
+    public ICommand DecreasePrecisionCommand { get; }
+
+    public ICommand IncreasePrecisionCommand { get; }
+
     // Raised after a saved change of the language.
     public event EventHandler? LanguageApplied;
 
@@ -213,12 +258,14 @@ public class SettingsPageViewModel : PageViewModel
 
     private bool IsGeneralDirty => !Draft.Equals(_saved);
 
-    private bool IsDrawingDirty => IsScaleDirty || IsUnitsDirty;
+    private bool IsDrawingDirty => IsScaleDirty || IsUnitsDirty || IsPrecisionDirty;
 
     private bool IsScaleDirty => HasDrawing && !string.Equals(SelectedScale, _savedScale, StringComparison.Ordinal);
 
     private bool IsUnitsDirty =>
         HasDrawing && SelectedUnits is not null && !string.Equals(SelectedUnits.Code, _savedUnits, StringComparison.Ordinal);
+
+    private bool IsPrecisionDirty => HasDrawing && TryGetDraftPrecision(out var precision) && precision != _savedPrecision;
 
     /// <summary>
     /// Saves the changed application settings and writes the changed drawing settings to the drawing; a failure keeps
@@ -226,6 +273,9 @@ public class SettingsPageViewModel : PageViewModel
     /// </summary>
     private void Apply()
     {
+        if (HasPrecisionError)
+            return;
+
         var languageChanged = false;
 
         if (IsGeneralDirty && !ApplyGeneral(out languageChanged))
@@ -305,21 +355,41 @@ public class SettingsPageViewModel : PageViewModel
             OnPropertyChanged(nameof(IsDirty));
         }
 
+        if (IsPrecisionDirty && TryGetDraftPrecision(out var precision))
+        {
+            OperationResult<int> set = _drawingSettings.SetPrecision(precision);
+
+            if (!set.IsSuccess)
+            {
+                Fail(set.Message ?? "");
+                return false;
+            }
+
+            _savedPrecision = set.Result;
+            _unsupportedPrecision = null;
+            OnPrecisionChanged();
+            OnPropertyChanged(nameof(IsDirty));
+        }
+
         return true;
     }
 
     /// <summary>
-    /// Reads the scales and units of the active drawing. An unsaved scale stays selected while the drawing still has it and
-    /// an unsaved unit stays selected, otherwise the drawing's own are selected; units that are not offered select none.
+    /// Reads the scales, units and precision of the active drawing. An unsaved scale stays selected while the drawing still
+    /// has it and an unsaved unit and precision stay, otherwise the drawing's own are selected; units that are not offered
+    /// select none and a precision out of the supported range leaves the field empty.
     /// </summary>
     private void LoadDrawingSettings()
     {
         var draftScale = IsScaleDirty ? _selectedScale : null;
         var draftUnits = IsUnitsDirty ? _selectedUnits : null;
+        var draftPrecision = IsPrecisionDirty ? _precisionText : null;
         var scales = _drawingSettings.GetScales();
         var units = scales.IsSuccess && scales.Result is not null ? _drawingSettings.GetUnits() : null;
+        var precision = units is not null && units.IsSuccess && units.Result is not null ? _drawingSettings.GetPrecision() : null;
 
-        if (!scales.IsSuccess || scales.Result is null || units is null || !units.IsSuccess || units.Result is null)
+        if (!scales.IsSuccess || scales.Result is null || units is null || !units.IsSuccess || units.Result is null
+            || precision is null || !precision.IsSuccess)
         {
             Scales.Clear();
             _savedScale = null;
@@ -327,7 +397,10 @@ public class SettingsPageViewModel : PageViewModel
             _savedUnits = null;
             _selectedUnits = null;
             _unsupportedUnitsName = null;
-            _drawingFailure = (units is null ? scales.Message : units.Message) ?? "";
+            _savedPrecision = null;
+            _precisionText = "";
+            _unsupportedPrecision = null;
+            _drawingFailure = (units is null ? scales.Message : precision is null ? units.Message : precision.Message) ?? "";
         }
         else
         {
@@ -346,6 +419,11 @@ public class SettingsPageViewModel : PageViewModel
             _savedUnits = savedUnits?.Code;
             _selectedUnits = draftUnits ?? savedUnits;
             _unsupportedUnitsName = savedUnits is null ? units.Result.Name ?? "" : null;
+
+            var isPrecisionSupported = DrawingPrecision.IsSupported(precision.Result);
+            _savedPrecision = isPrecisionSupported ? precision.Result : null;
+            _unsupportedPrecision = isPrecisionSupported ? null : precision.Result;
+            _precisionText = draftPrecision ?? _savedPrecision?.ToString(CultureInfo.InvariantCulture) ?? "";
             _drawingFailure = null;
         }
 
@@ -353,6 +431,8 @@ public class SettingsPageViewModel : PageViewModel
         OnPropertyChanged(nameof(SelectedUnits));
         OnPropertyChanged(nameof(HasUnsupportedUnits));
         OnPropertyChanged(nameof(UnsupportedUnitsWarning));
+        OnPropertyChanged(nameof(PrecisionText));
+        OnPrecisionChanged();
         OnPropertyChanged(nameof(HasDrawing));
         OnPropertyChanged(nameof(DrawingWarningMessage));
         OnPropertyChanged(nameof(HasDrawingWarning));
@@ -368,6 +448,30 @@ public class SettingsPageViewModel : PageViewModel
 
         SelectedLanguage = FindLanguage((defaults.Result ?? ApplicationSettings.CreateDefault()).Language);
         OnDraftChanged();
+    }
+
+    // Steps from the typed precision, or from the drawing's unsupported one, and keeps the result in the supported range.
+    private void StepPrecision(int step)
+    {
+        var current = int.TryParse(_precisionText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var typed)
+            ? typed
+            : _unsupportedPrecision ?? DrawingPrecision.Min;
+
+        var next = Math.Min(Math.Max(current + step, DrawingPrecision.Min), DrawingPrecision.Max);
+        PrecisionText = next.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private bool TryGetDraftPrecision(out int precision) =>
+        int.TryParse(_precisionText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out precision)
+        && DrawingPrecision.IsSupported(precision);
+
+    private void OnPrecisionChanged()
+    {
+        OnPropertyChanged(nameof(HasPrecisionError));
+        OnPropertyChanged(nameof(PrecisionError));
+        OnPropertyChanged(nameof(HasUnsupportedPrecision));
+        OnPropertyChanged(nameof(UnsupportedPrecisionWarning));
+        OnPropertyChanged(nameof(PrecisionPreview));
     }
 
     private void OnDraftChanged()

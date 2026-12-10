@@ -10,9 +10,9 @@ public class LightningProtectorDialogViewModelTests
     private readonly FakeLightningProtectorRepository _repository = new();
     private readonly List<bool> _closeResults = [];
 
-    private LightningProtectorDialogViewModel Create(int nextNumber = 1)
+    private LightningProtectorDialogViewModel Create(int nextNumber = 1, int coordinateDecimals = 3)
     {
-        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);
+        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber, coordinateDecimals);
         dialog.CloseRequested += (_, result) => _closeResults.Add(result);
         return dialog;
     }
@@ -375,8 +375,51 @@ public class LightningProtectorDialogViewModelTests
 
         Assert.False(dialog.IsPickRequested);
         Assert.Equal("1234.568", dialog.XText);
-        Assert.Equal("-20.5", dialog.YText);
+        Assert.Equal("-20.500", dialog.YText);
         Assert.False(dialog.HasErrorMessage);
+    }
+
+    [Fact]
+    public void PickPosition_ShowsTheCoordinatesWithTheDrawingPrecision()
+    {
+        _repository.PickResult = OperationResult<Point3D>.Ok(new Point3D(1234.56789, -20.4, 3));
+        var dialog = Create(coordinateDecimals: 0);
+
+        dialog.PickPosition();
+
+        Assert.Equal("1235", dialog.XText);
+        Assert.Equal("-20", dialog.YText);
+    }
+
+    [Fact]
+    public void Add_PickedAndNotEdited_InsertsThePickedPointUnrounded()
+    {
+        _repository.PickResult = OperationResult<Point3D>.Ok(new Point3D(1234.56789, -20.4, 3));
+        var dialog = Create(coordinateDecimals: 0);
+        dialog.HeightText = "25";
+        dialog.PickPosition();
+
+        dialog.ConfirmCommand.Execute(null);
+
+        LightningProtectorInsertDto dto = Assert.Single(_repository.Inserted);
+        Assert.Equal(1234.56789, dto.Position.X);
+        Assert.Equal(-20.4, dto.Position.Y);
+    }
+
+    [Fact]
+    public void Add_PickedThenEdited_InsertsTheEnteredCoordinates()
+    {
+        _repository.PickResult = OperationResult<Point3D>.Ok(new Point3D(1234.56789, -20.4, 3));
+        var dialog = Create(coordinateDecimals: 0);
+        dialog.HeightText = "25";
+        dialog.PickPosition();
+        dialog.XText = "1300";
+
+        dialog.ConfirmCommand.Execute(null);
+
+        LightningProtectorInsertDto dto = Assert.Single(_repository.Inserted);
+        Assert.Equal(1300, dto.Position.X);
+        Assert.Equal(-20, dto.Position.Y);
     }
 
     [Fact]
@@ -400,12 +443,12 @@ public class LightningProtectorDialogViewModelTests
         new(new LightningProtectorBlockData(4, "MP-4", type, 32.5, true, 1.25, "On the roof", "Mast MM-30"),
             new Point3D(1234.56789, -20.5), layoutName);
 
-    private LightningProtectorDialogViewModel CreateEdit(LightningProtectorListEntry? entry = null)
+    private LightningProtectorDialogViewModel CreateEdit(LightningProtectorListEntry? entry = null, int coordinateDecimals = 3)
     {
         entry ??= EditedEntry();
         _repository.SetEntries(entry);
 
-        var dialog = new LightningProtectorDialogViewModel(_repository, entry);
+        var dialog = new LightningProtectorDialogViewModel(_repository, entry, coordinateDecimals);
         dialog.CloseRequested += (_, result) => _closeResults.Add(result);
         return dialog;
     }
@@ -424,10 +467,10 @@ public class LightningProtectorDialogViewModelTests
         Assert.Equal("Mast MM-30", dialog.Title);
         Assert.Same(dialog.Types[2], dialog.SelectedType);
         Assert.Equal(LightningProtectorTypeOption.All[1].Name, dialog.SelectedType.Name);
-        Assert.Equal("32.5", dialog.HeightText);
+        Assert.Equal("32.50", dialog.HeightText);
         Assert.Equal("1.25", dialog.BaseHeightText);
         Assert.Equal("1234.568", dialog.XText);
-        Assert.Equal("-20.5", dialog.YText);
+        Assert.Equal("-20.500", dialog.YText);
         Assert.Equal("On the roof", dialog.Description);
         Assert.True(dialog.IsActive);
         Assert.False(dialog.HasErrors);

@@ -140,4 +140,58 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
             return OperationResult<string>.Fail("Error while setting the drawing units: " + ex.Message, ex);
         }
     }
+
+    public OperationResult<int> GetPrecision()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<int>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+                return OperationResult<int>.Ok(doc.Database.Luprec);
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<int>.Fail(
+                $"AutoCAD error while reading the drawing precision: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<int>.Fail("Error while reading the drawing precision: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<int> SetPrecision(int precision)
+    {
+        if (!DrawingPrecision.IsSupported(precision))
+            return OperationResult<int>.Fail(
+                $"The drawing precision {precision} is not supported, use {DrawingPrecision.Min} to {DrawingPrecision.Max}.");
+
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<int>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            {
+                doc.Database.Luprec = precision;
+
+                return OperationResult<int>.Ok(doc.Database.Luprec);
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<int>.Fail(
+                $"AutoCAD error while setting the drawing precision: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<int>.Fail("Error while setting the drawing precision: " + ex.Message, ex);
+        }
+    }
 }

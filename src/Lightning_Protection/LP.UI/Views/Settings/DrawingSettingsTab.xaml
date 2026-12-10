@@ -18,7 +18,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales, and its units (mm, cm or m) -->
+    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales, its units (mm, cm or m) and precision (0–6) -->
     <StackPanel>
         <Border Style="{StaticResource Card}">
             <StackPanel>
@@ -78,6 +78,49 @@
                     </Border>
 
                     <TextBlock Text="{loc:Loc Settings_DrawingUnitsHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <TextBlock Text="{loc:Loc Settings_PrecisionCard}" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Margin="10">
+                    <TextBlock Text="{loc:Loc Settings_DrawingPrecision}" Style="{StaticResource FieldLabel}" />
+                    <!-- A stepper as in the mockup: typed values are checked, the buttons keep to 0–6 -->
+                    <Grid Width="150" HorizontalAlignment="Left" IsEnabled="{Binding HasDrawing}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource Btn}" Content="−" MinWidth="30"
+                                Command="{Binding DecreasePrecisionCommand}" ToolTip="{loc:Loc Settings_DecreasePrecision}"
+                                AutomationProperties.Name="Decrease decimal places" />
+                        <TextBox Grid.Column="1" Style="{StaticResource Input}" Margin="4,0" HorizontalContentAlignment="Center"
+                                 Text="{Binding PrecisionText, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Decimal places" />
+                        <Button Grid.Column="2" Style="{StaticResource Btn}" Content="+" MinWidth="30"
+                                Command="{Binding IncreasePrecisionCommand}" ToolTip="{loc:Loc Settings_IncreasePrecision}"
+                                AutomationProperties.Name="Increase decimal places" />
+                    </Grid>
+
+                    <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
+                            Visibility="{Binding HasPrecisionError, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding PrecisionError}" FontSize="11.5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
+                            Visibility="{Binding HasUnsupportedPrecision, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding UnsupportedPrecisionWarning}" FontSize="11.5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{Binding PrecisionPreview}" Margin="0,8,0,0" FontFamily="Consolas"
+                               Visibility="{Binding HasDrawing, Converter={StaticResource BoolToVisibility}}" />
+
+                    <TextBlock Text="{loc:Loc Settings_DrawingPrecisionHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
                 </StackPanel>
             </StackPanel>
         </Border>

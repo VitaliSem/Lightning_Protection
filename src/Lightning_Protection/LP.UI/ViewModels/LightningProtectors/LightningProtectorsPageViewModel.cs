@@ -5,6 +5,7 @@ using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.UI.Infrastructure;
 using LP.UI.Resources;
 using LP.UI.Services;
@@ -14,15 +15,19 @@ namespace LP.UI.ViewModels.LightningProtectors;
 public class LightningProtectorsPageViewModel : PageViewModel
 {
     private readonly ILightningProtectorRepository _repository;
+    private readonly IDrawingSettingsRepository _drawingSettings;
     private readonly IDialogService _dialogService;
 
     private LightningProtectorItemViewModel? _selectedItem;
     private string _statusMessage = "";
     private bool _isStatusLoadError;
+    private int _coordinateDecimals = DrawingPrecision.Max;
 
-    public LightningProtectorsPageViewModel(ILightningProtectorRepository repository, IDialogService dialogService)
+    public LightningProtectorsPageViewModel(
+        ILightningProtectorRepository repository, IDrawingSettingsRepository drawingSettings, IDialogService dialogService)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _drawingSettings = drawingSettings ?? throw new ArgumentNullException(nameof(drawingSettings));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
 
         AddCommand = new RelayCommand(Add);
@@ -46,6 +51,8 @@ public class LightningProtectorsPageViewModel : PageViewModel
     {
         int? selectedNumber = SelectedItem?.Number;
 
+        _coordinateDecimals = LoadCoordinateDecimals();
+
         OperationResult<IReadOnlyList<LightningProtectorListEntry>> loaded = _repository.GetAll();
 
         Items.Clear();
@@ -53,7 +60,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         if (loaded.IsSuccess)
         {
             foreach (LightningProtectorListEntry entry in loaded.Result ?? [])
-                Items.Add(new LightningProtectorItemViewModel(entry));
+                Items.Add(new LightningProtectorItemViewModel(entry, _coordinateDecimals));
 
             if (_isStatusLoadError)
                 SetStatus("", isLoadError: false);
@@ -124,7 +131,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var nextNumber = ProtectorNumberHelper.GetNextNumber(
             Items.Select(i => i.Number.ToString(CultureInfo.InvariantCulture)));
 
-        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber);
+        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber, _coordinateDecimals);
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
             ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Inserted);
@@ -135,7 +142,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         if (SelectedItem is null)
             return;
 
-        var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry);
+        var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry, _coordinateDecimals);
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
             ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Updated + FormatAreasDeleted(dialog.DeletedAreaCount));
@@ -159,6 +166,15 @@ public class LightningProtectorsPageViewModel : PageViewModel
             SetStatus(deleted.IsSuccess
                 ? string.Format(CultureInfo.InvariantCulture, Strings.Protectors_Deleted, confirmation.Number) + FormatAreasDeleted(deleted.Result)
                 : deleted.Message ?? "", isLoadError: false);
+    }
+
+    private int LoadCoordinateDecimals()
+    {
+        OperationResult<int> precision = _drawingSettings.GetPrecision();
+
+        return precision.IsSuccess
+            ? Math.Min(Math.Max(precision.Result, DrawingPrecision.Min), DrawingPrecision.Max)
+            : DrawingPrecision.Max;
     }
 
     private static string FormatAreasDeleted(int count) =>

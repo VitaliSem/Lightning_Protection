@@ -3,6 +3,7 @@ using LP.Core.Models.Calculation;
 using LP.Core.Models.ProtectionAreas;
 using LP.UI.Infrastructure;
 using LP.UI.Localization;
+using LP.UI.ViewModels.LightningProtectors;
 
 namespace LP.UI.ViewModels.ProtectionAreas;
 
@@ -23,7 +24,7 @@ public class ProtectionAreaItemViewModel : ObservableObject
         MethodText = method is null ? entry.Method.ToString() : DisplayTexts.MethodName(method);
         KindText = DisplayTexts.AreaKind(entry.Kind);
         ReliabilityText = new ReliabilityOptionViewModel(entry.Reliability).Text;
-        HxText = entry.HxM.ToString("0.0", CultureInfo.InvariantCulture);
+        HxText = LightningProtectorItemViewModel.FormatMeters(entry.HxM);
         ProtectorsText = string.Join(", ", entry.Protectors.Select(FormatProtector));
     }
 

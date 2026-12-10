@@ -47,7 +47,7 @@ public class CombinedAreaViewModelTests
 
         Assert.Empty(Checked(panel));
         Assert.Equal("Selected lightning protectors (0)", panel.SelectedCountText);
-        Assert.Equal("0", panel.HxText);
+        Assert.Equal("0.00", panel.HxText);
         Assert.Equal(LightningProtectionReliability.P0_900, panel.SelectedReliability.Reliability);
         Assert.False(panel.CanReplaceExisting);
         Assert.False(panel.HasErrors);
@@ -64,7 +64,7 @@ public class CombinedAreaViewModelTests
         Assert.Equal("#1", Item(panel, 1).NumberText);
         Assert.Equal("MP-1 • Rod", Item(panel, 1).Text);
         Assert.Equal("MP-3 • Rod — on a layout", Item(panel, 3).Text);
-        Assert.Equal("h = 20 m", Item(panel, 1).HeightText);
+        Assert.Equal("h = 20.00 m", Item(panel, 1).HeightText);
         Assert.False(panel.IsEmpty);
     }
 
@@ -288,7 +288,7 @@ public class CombinedAreaViewModelTests
 
         panel.BuildCommand.Execute(null);
 
-        Assert.Equal("hx must be less than the protector height (12 m).", panel.GetError(nameof(panel.HxText)));
+        Assert.Equal("hx must be less than the protector height (12.00 m).", panel.GetError(nameof(panel.HxText)));
         Assert.Empty(_areas.BuiltCombined);
     }
 

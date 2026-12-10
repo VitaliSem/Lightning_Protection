@@ -31,6 +31,17 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
     public List<string> SetUnitsCalls { get; } = [];
 
+    // The drawing's LUPREC, also out of the supported range.
+    public int Precision { get; set; } = 2;
+
+    // Set to read no precision while the scales and units are read.
+    public string? GetPrecisionFailure { get; set; }
+
+    // Null sets the precision.
+    public OperationResult<int>? SetPrecisionResult { get; set; }
+
+    public List<int> SetPrecisionCalls { get; } = [];
+
     public OperationResult<DrawingScaleList> GetScales() =>
         GetFailure is not null
             ? OperationResult<DrawingScaleList>.Fail(GetFailure)
@@ -66,5 +77,23 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
         CurrentUnits = code;
         UnitsName = DrawingUnitOption.Find(code)?.Name ?? code;
         return OperationResult<string>.Ok(code);
+    }
+
+    public OperationResult<int> GetPrecision()
+    {
+        var failure = GetFailure ?? GetPrecisionFailure;
+
+        return failure is not null ? OperationResult<int>.Fail(failure) : OperationResult<int>.Ok(Precision);
+    }
+
+    public OperationResult<int> SetPrecision(int precision)
+    {
+        SetPrecisionCalls.Add(precision);
+
+        if (SetPrecisionResult is not null)
+            return SetPrecisionResult;
+
+        Precision = precision;
+        return OperationResult<int>.Ok(precision);
     }
 }
