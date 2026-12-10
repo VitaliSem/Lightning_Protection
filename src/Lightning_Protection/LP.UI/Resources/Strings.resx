@@ -513,6 +513,12 @@
   <data name="Combined_SelectOnDrawing" xml:space="preserve">
     <value>Select on the drawing</value>
   </data>
+  <data name="Combined_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Combined_SelectAllToolTip" xml:space="preserve">
+    <value>Check every lightning protector of the list (those on a layout are left out)</value>
+  </data>
   <data name="Combined_Empty" xml:space="preserve">
     <value>There are no active lightning protectors on the drawing.</value>
   </data>

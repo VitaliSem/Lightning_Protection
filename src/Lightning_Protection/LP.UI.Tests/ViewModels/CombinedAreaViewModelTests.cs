@@ -78,6 +78,7 @@ public class CombinedAreaViewModelTests
         Assert.Empty(panel.Items);
         Assert.True(panel.IsEmpty);
         Assert.False(panel.PickCommand.CanExecute(null));
+        Assert.False(panel.SelectAllCommand.CanExecute(null));
         Assert.False(panel.ClearCommand.CanExecute(null));
     }
 
@@ -87,6 +88,7 @@ public class CombinedAreaViewModelTests
         var panel = Create();
 
         Assert.True(panel.PickCommand.CanExecute(null));
+        Assert.True(panel.SelectAllCommand.CanExecute(null));
         Assert.True(panel.ClearCommand.CanExecute(null));
     }
 
@@ -111,6 +113,29 @@ public class CombinedAreaViewModelTests
 
         Assert.Equal("Selected lightning protectors (2)", panel.SelectedCountText);
         Assert.Contains(nameof(panel.SelectedCountText), changed);
+    }
+
+    [Fact]
+    public void SelectAll_ChecksEveryAvailableProtector()
+    {
+        var panel = Create();
+        Check(panel, 4);
+
+        panel.SelectAllCommand.Execute(null);
+
+        Assert.Equal([1, 4, 5], Checked(panel));
+        Assert.Equal("Selected lightning protectors (3)", panel.SelectedCountText);
+    }
+
+    [Fact]
+    public void SelectAll_EnablesReplaceWhenTheSetHasAnArea()
+    {
+        _areas.CombinedAreas.Add([1, 4, 5]);
+        var panel = Create();
+
+        panel.SelectAllCommand.Execute(null);
+
+        Assert.True(panel.CanReplaceExisting);
     }
 
     [Fact]

@@ -69,9 +69,12 @@
                     <!-- List summary -->
                     <Border DockPanel.Dock="Top" Padding="10,6">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Width="28" Padding="0" Margin="8,0,0,0"
-                                    Command="{Binding ClearSelectionCommand}" AutomationProperties.Name="Clear selection" ToolTip="{loc:Loc Common_ClearSelection}">
-                                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="8,0,0,0"
+                                    Command="{Binding ClearSelectionCommand}" AutomationProperties.Name="Clear selection">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconClear}" Margin="0,0,5,0" />
+                                    <TextBlock Text="{loc:Loc Common_ClearSelection}" />
+                                </StackPanel>
                             </Button>
                             <TextBlock DockPanel.Dock="Right" FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
                                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">

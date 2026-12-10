@@ -1494,7 +1494,25 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Combined_SelectOnDrawing", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select all.
+        /// </summary>
+        public static string Combined_SelectAll {
+            get {
+                return ResourceManager.GetString("Combined_SelectAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check every lightning protector of the list (those on a layout are left out).
+        /// </summary>
+        public static string Combined_SelectAllToolTip {
+            get {
+                return ResourceManager.GetString("Combined_SelectAllToolTip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to There are no active lightning protectors on the drawing..
         /// </summary>
