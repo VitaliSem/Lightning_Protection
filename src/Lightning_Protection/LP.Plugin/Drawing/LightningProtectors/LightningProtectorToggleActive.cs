@@ -5,6 +5,7 @@ using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
+using LP.Plugin.Settings;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 
@@ -12,8 +13,8 @@ namespace LP.Plugin.Drawing.LightningProtectors;
 public static class LightningProtectorToggleActive
 {
     /// <summary>
-    /// Finds the protector block by its number and writes the opposite of its stored active status;
-    /// only the status attribute changes. The caller commits the transaction on success.
+    /// Finds the protector block by its number, writes the opposite of its stored active status and moves the block
+    /// to the layer of that status; nothing else changes. The caller commits the transaction on success.
     /// </summary>
     public static OperationResult<bool> Toggle(Transaction tr, Database db, int number)
     {
@@ -28,6 +29,11 @@ public static class LightningProtectorToggleActive
             return toggled;
 
         var br = (BlockReference)tr.GetObject(found.Result.Id, OpenMode.ForRead);
+
+        OperationResult<bool> moved = LightningProtectorLayer.Apply(tr, br, PluginSettings.Load(), toggled.Result);
+
+        if (!moved.IsSuccess)
+            return moved;
 
         BlockAttributeHelper.SetAttributeValues(tr, br, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

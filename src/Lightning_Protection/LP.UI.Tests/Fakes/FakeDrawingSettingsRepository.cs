@@ -42,6 +42,11 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
     public List<int> SetPrecisionCalls { get; } = [];
 
+    // Results of the next renames in order; when empty every requested rename is made.
+    public Queue<OperationResult<IReadOnlyList<LayerRename>>> RenameResults { get; } = new();
+
+    public List<List<LayerRename>> RenameCalls { get; } = [];
+
     public OperationResult<DrawingScaleList> GetScales() =>
         GetFailure is not null
             ? OperationResult<DrawingScaleList>.Fail(GetFailure)
@@ -95,5 +100,15 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
         Precision = precision;
         return OperationResult<int>.Ok(precision);
+    }
+
+    public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames)
+    {
+        RenameCalls.Add([.. renames]);
+
+        if (RenameResults.Count > 0)
+            return RenameResults.Dequeue();
+
+        return OperationResult<IReadOnlyList<LayerRename>>.Ok([.. renames]);
     }
 }

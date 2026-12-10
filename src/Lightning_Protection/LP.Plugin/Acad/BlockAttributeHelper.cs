@@ -1,4 +1,5 @@
 using Autodesk.AutoCAD.DatabaseServices;
+using LP.Core.Constants;
 using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Acad;
@@ -55,6 +56,9 @@ public static class BlockAttributeHelper
 
             ar.SetAttributeFromBlock(ad, br.BlockTransform);
 
+            if (string.Equals(ad.Layer, LayerConstants.DefaultLayerName, StringComparison.OrdinalIgnoreCase))
+                ar.LayerId = br.LayerId;
+
             ar.Position = ad.Position.TransformBy(br.BlockTransform);
             ar.TextString = TryGetIgnoreCase(values, ad.Tag, out var value) ? value ?? "" : ad.TextString;
 
@@ -104,6 +108,16 @@ public static class BlockAttributeHelper
                 ar.UpdateMTextAttribute();
             else if (ar.Justify != AttachmentPoint.BaseLeft)
                 ar.AdjustAlignment(db);
+        }
+    }
+
+    /// <summary>Moves the attribute references of a block reference to a layer, all with ByLayer properties.</summary>
+    public static void MoveAttributesToLayer(Transaction tr, BlockReference br, ObjectId layerId)
+    {
+        foreach (ObjectId attId in br.AttributeCollection)
+        {
+            if (!attId.IsErased && tr.GetObject(attId, OpenMode.ForRead) is AttributeReference ar)
+                LayerHelper.MoveToLayer(ar, layerId);
         }
     }
 

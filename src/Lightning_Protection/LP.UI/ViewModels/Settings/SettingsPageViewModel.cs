@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
+using LP.Core.Constants;
 using LP.Core.Enums;
+using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
@@ -13,7 +15,8 @@ namespace LP.UI.ViewModels.Settings;
 
 /// <summary>
 /// The settings page: edits a draft of the settings, saves it as the user's settings on Apply and puts back the defaults
-/// on Drop to default (saved on the next Apply). The Drawing tab edits settings of the active drawing instead: Apply
+/// on Drop to default (saved on the next Apply). Changed layer names of the Building tab also rename the drawing layers
+/// that hold lightning protectors or protection areas. The Drawing tab edits settings of the active drawing instead: Apply
 /// writes them to the drawing, never to the settings files, and they have no defaults (Drop to default leaves them).
 /// Apply, Drop to default and the status concern every tab, whichever is selected.
 /// </summary>
@@ -49,9 +52,16 @@ public class SettingsPageViewModel : PageViewModel
         _saved = loaded.Result ?? ApplicationSettings.CreateDefault();
         _selectedLanguage = FindLanguage(_saved.Language);
 
+        ActiveProtectorsLayer = new LayerNameFieldViewModel(BuildingLayer.ActiveProtectors, OnLayerNameChanged);
+        InactiveProtectorsLayer = new LayerNameFieldViewModel(BuildingLayer.InactiveProtectors, OnLayerNameChanged);
+        ProtectionAreasLayer = new LayerNameFieldViewModel(BuildingLayer.ProtectionAreas, OnLayerNameChanged);
+        ProtectionAreaLabelsLayer = new LayerNameFieldViewModel(BuildingLayer.ProtectionAreaLabels, OnLayerNameChanged);
+        LayerFields = [ActiveProtectorsLayer, InactiveProtectorsLayer, ProtectionAreasLayer, ProtectionAreaLabelsLayer];
+        ShowLayerNames(_saved);
+
         LoadDrawingSettings();
 
-        ApplyCommand = new RelayCommand(Apply, () => IsDirty && !HasPrecisionError);
+        ApplyCommand = new RelayCommand(Apply, () => IsDirty && !HasPrecisionError && !HasLayerError);
         DropToDefaultCommand = new RelayCommand(DropToDefault);
         DecreasePrecisionCommand = new RelayCommand(() => StepPrecision(-1), () => HasDrawing);
         IncreasePrecisionCommand = new RelayCommand(() => StepPrecision(1), () => HasDrawing);
@@ -92,6 +102,7 @@ public class SettingsPageViewModel : PageViewModel
 
             OnPropertyChanged(nameof(IsGeneralTabSelected));
             OnPropertyChanged(nameof(IsDrawingTabSelected));
+            OnPropertyChanged(nameof(IsBuildingTabSelected));
         }
     }
 
@@ -114,6 +125,29 @@ public class SettingsPageViewModel : PageViewModel
                 SelectedTab = SettingsTab.Drawing;
         }
     }
+
+    public bool IsBuildingTabSelected
+    {
+        get => SelectedTab == SettingsTab.Building;
+        set
+        {
+            if (value)
+                SelectedTab = SettingsTab.Building;
+        }
+    }
+
+    // The layer names of the Building tab, in the order of the tab's grid.
+    public LayerNameFieldViewModel ActiveProtectorsLayer { get; }
+
+    public LayerNameFieldViewModel InactiveProtectorsLayer { get; }
+
+    public LayerNameFieldViewModel ProtectionAreasLayer { get; }
+
+    public LayerNameFieldViewModel ProtectionAreaLabelsLayer { get; }
+
+    public IReadOnlyList<LayerNameFieldViewModel> LayerFields { get; }
+
+    public bool HasLayerError => LayerFields.Any(f => f.HasError);
 
     // The annotation scales of the active drawing, in the drawing's order.
     public ObservableCollection<string> Scales { get; } = [];
@@ -198,7 +232,7 @@ public class SettingsPageViewModel : PageViewModel
     public bool HasDrawingWarning => _drawingFailure is not null;
 
     // Unsaved changes on any tab, not only the selected one.
-    public bool IsDirty => IsGeneralDirty || IsDrawingDirty;
+    public bool IsDirty => IsApplicationDirty || IsDrawingDirty;
 
     public SettingsStatus Status
     {
@@ -251,12 +285,21 @@ public class SettingsPageViewModel : PageViewModel
         foreach (var units in Units)
             units.OnLanguageChanged();
 
+        ValidateLayerNames();
         OnPropertyChanged(string.Empty);
     }
 
-    private ApplicationSettings Draft => new() { Language = SelectedLanguage.Code };
+    private ApplicationSettings Draft => new()
+    {
+        Language = SelectedLanguage.Code,
+        ActiveProtectorsLayer = ActiveProtectorsLayer.Name,
+        InactiveProtectorsLayer = InactiveProtectorsLayer.Name,
+        ProtectionAreasLayer = ProtectionAreasLayer.Name,
+        ProtectionAreaLabelsLayer = ProtectionAreaLabelsLayer.Name,
+    };
 
-    private bool IsGeneralDirty => !Draft.Equals(_saved);
+    // The settings saved in the user's settings file: the General and Building tabs.
+    private bool IsApplicationDirty => !Draft.Equals(_saved);
 
     private bool IsDrawingDirty => IsScaleDirty || IsUnitsDirty || IsPrecisionDirty;
 
@@ -273,12 +316,12 @@ public class SettingsPageViewModel : PageViewModel
     /// </summary>
     private void Apply()
     {
-        if (HasPrecisionError)
+        if (HasPrecisionError || HasLayerError)
             return;
 
         var languageChanged = false;
 
-        if (IsGeneralDirty && !ApplyGeneral(out languageChanged))
+        if (IsApplicationDirty && !ApplyApplication(out languageChanged))
             return;
 
         if (IsDrawingDirty && !ApplyDrawing())
@@ -291,8 +334,12 @@ public class SettingsPageViewModel : PageViewModel
             LanguageApplied?.Invoke(this, EventArgs.Empty);
     }
 
-    // A failed save keeps the saved settings and the active language.
-    private bool ApplyGeneral(out bool languageChanged)
+    /// <summary>
+    /// Renames the drawing layers of the changed layer names, then saves the settings; when the save fails the layers
+    /// are renamed back, so the drawing and the settings stay in step. A failure keeps the saved settings and the
+    /// active language.
+    /// </summary>
+    private bool ApplyApplication(out bool languageChanged)
     {
         languageChanged = false;
 
@@ -302,11 +349,31 @@ public class SettingsPageViewModel : PageViewModel
             return false;
         }
 
-        OperationResult<ApplicationSettings> saved = _store.Save(Draft);
+        ApplicationSettings draft = Draft;
+
+        var renames = LayerFields
+            .Select(f => new LayerRename { Layer = f.Layer, OldName = _saved.GetLayer(f.Layer), NewName = f.Name })
+            .Where(r => !string.Equals(r.OldName, r.NewName, StringComparison.Ordinal))
+            .ToList();
+
+        OperationResult<IReadOnlyList<LayerRename>>? renamed = null;
+
+        if (renames.Count > 0)
+        {
+            renamed = _drawingSettings.RenameLayers(renames);
+
+            if (!renamed.IsSuccess)
+            {
+                Fail(string.Format(CultureInfo.InvariantCulture, Strings.Settings_LayerRenameFailed, renamed.Message ?? ""));
+                return false;
+            }
+        }
+
+        OperationResult<ApplicationSettings> saved = _store.Save(draft);
 
         if (!saved.IsSuccess || saved.Result is null)
         {
-            Fail(saved.Message ?? "");
+            Fail(RenameBack(renamed?.Result, saved.Message ?? ""));
             return false;
         }
 
@@ -314,11 +381,25 @@ public class SettingsPageViewModel : PageViewModel
 
         _saved = saved.Result;
         _selectedLanguage = FindLanguage(_saved.Language);
+        ShowLayerNames(_saved);
         OnPropertyChanged(nameof(SelectedLanguage));
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(IsDirty));
 
         return true;
+    }
+
+    // Undoes the renames of a failed apply; returns the failure message, extended when the layers stay renamed.
+    private string RenameBack(IReadOnlyList<LayerRename>? renamed, string message)
+    {
+        if (renamed is null || renamed.Count == 0)
+            return message;
+
+        OperationResult<IReadOnlyList<LayerRename>> back = _drawingSettings.RenameLayers(renamed.Select(r => r.Reverse()).ToList());
+
+        return back.IsSuccess
+            ? message
+            : string.Format(CultureInfo.InvariantCulture, Strings.Settings_LayerRenameBackFailed, message, back.Message ?? "");
     }
 
     // A change that is set stays set when the next one fails.
@@ -445,10 +526,54 @@ public class SettingsPageViewModel : PageViewModel
     private void DropToDefault()
     {
         OperationResult<ApplicationSettings> defaults = Load(_store.LoadDefaults);
+        ApplicationSettings settings = defaults.Result ?? ApplicationSettings.CreateDefault();
 
-        SelectedLanguage = FindLanguage((defaults.Result ?? ApplicationSettings.CreateDefault()).Language);
+        SelectedLanguage = FindLanguage(settings.Language);
+        ShowLayerNames(settings);
         OnDraftChanged();
     }
+
+    private void ShowLayerNames(ApplicationSettings settings)
+    {
+        foreach (var field in LayerFields)
+            field.Reset(settings.GetLayer(field.Layer));
+
+        ValidateLayerNames();
+    }
+
+    private void OnLayerNameChanged()
+    {
+        ValidateLayerNames();
+        OnDraftChanged();
+    }
+
+    // Each name must be a valid layer name of its own, not used by another layer.
+    private void ValidateLayerNames()
+    {
+        var duplicates = LayerNameHelper.FindDuplicates(LayerFields.ToDictionary(f => f.Layer, f => f.Name));
+
+        foreach (var field in LayerFields)
+        {
+            var error = LayerNameHelper.Check(field.Name);
+
+            field.Error = error != LayerNameError.None
+                ? DescribeLayerNameError(error, field.Name)
+                : duplicates.Contains(field.Layer) ? Strings.Settings_LayerNameDuplicate : "";
+        }
+
+        OnPropertyChanged(nameof(HasLayerError));
+    }
+
+    private static string DescribeLayerNameError(LayerNameError error, string name) => error switch
+    {
+        LayerNameError.Empty => Strings.Settings_LayerNameEmpty,
+        LayerNameError.EdgeSpaces => Strings.Settings_LayerNameSpaces,
+        LayerNameError.TooLong => string.Format(CultureInfo.InvariantCulture, Strings.Settings_LayerNameTooLong, LayerConstants.MaxNameLength),
+        LayerNameError.InvalidCharacters => string.Format(CultureInfo.InvariantCulture, Strings.Settings_LayerNameInvalid,
+            LayerConstants.InvalidNameCharacters),
+        LayerNameError.Reserved => string.Format(CultureInfo.InvariantCulture, Strings.Settings_LayerNameReserved, name),
+        _ => "",
+    };
 
     // Steps from the typed precision, or from the drawing's unsupported one, and keeps the result in the supported range.
     private void StepPrecision(int step)

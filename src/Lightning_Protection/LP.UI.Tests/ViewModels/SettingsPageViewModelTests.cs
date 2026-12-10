@@ -779,4 +779,196 @@ public class SettingsPageViewModelTests
 
     private static DrawingUnitOptionViewModel Units(SettingsPageViewModel page, string code) =>
         page.Units.Single(u => u.Code == code);
+
+    // -------------------------------------------------------------------------
+    // Building
+    // -------------------------------------------------------------------------
+
+    private SettingsPageViewModel CreateOnBuildingTab()
+    {
+        var page = Create();
+        page.IsBuildingTabSelected = true;
+
+        return page;
+    }
+
+    [Fact]
+    public void Load_ShowsTheSavedLayerNames()
+    {
+        var settings = new ApplicationSettings { Language = LanguageOption.EnglishCode, ProtectionAreasLayer = "MY_ZONES" };
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(settings);
+
+        var page = CreateOnBuildingTab();
+
+        Assert.Equal("MY_ZONES", page.ProtectionAreasLayer.Name);
+        Assert.Equal("LP_RODS", page.ActiveProtectorsLayer.Name);
+        Assert.Equal("LP_ZONE_LABELS", page.ProtectionAreaLabelsLayer.Name);
+        Assert.Equal("LP_RODS_INACTIVE", page.InactiveProtectorsLayer.Name);
+        Assert.False(page.IsDirty);
+        Assert.False(page.HasLayerError);
+    }
+
+    [Fact]
+    public void ChangingALayerName_MarksUnsavedChanges_AndChangingItBackClearsThem()
+    {
+        var page = CreateOnBuildingTab();
+
+        page.ActiveProtectorsLayer.Name = "RODS";
+
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+
+        page.ActiveProtectorsLayer.Name = "LP_RODS";
+
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Theory]
+    [InlineData("", "Enter a layer name.")]
+    [InlineData(" RODS", "The layer name must not start or end with a space.")]
+    [InlineData("A*B", "The layer name must not contain any of <>/\\\":;?*|,=`")]
+    [InlineData("0", "Layer 0 belongs to AutoCAD; choose another name.")]
+    public void InvalidLayerName_ShowsTheErrorAndBlocksApply(string name, string error)
+    {
+        var page = CreateOnBuildingTab();
+
+        page.InactiveProtectorsLayer.Name = name;
+
+        Assert.True(page.HasLayerError);
+        Assert.Equal(error, page.InactiveProtectorsLayer.Error);
+        Assert.False(page.ActiveProtectorsLayer.HasError);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void RepeatedLayerName_MarksBothFieldsAndBlocksApply()
+    {
+        var page = CreateOnBuildingTab();
+
+        page.ProtectionAreaLabelsLayer.Name = "lp_zones";
+
+        Assert.Equal("This name is already used for another layer.", page.ProtectionAreasLayer.Error);
+        Assert.Equal("This name is already used for another layer.", page.ProtectionAreaLabelsLayer.Error);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+
+        page.ProtectionAreaLabelsLayer.Name = "LABELS";
+
+        Assert.False(page.HasLayerError);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Apply_RenamesTheChangedLayersThenSavesTheNames()
+    {
+        var page = CreateOnBuildingTab();
+        page.ActiveProtectorsLayer.Name = "RODS";
+        page.ProtectionAreasLayer.Name = "ZONES";
+
+        page.ApplyCommand.Execute(null);
+
+        var renames = Assert.Single(_drawing.RenameCalls);
+        Assert.Equal(
+            [(BuildingLayer.ActiveProtectors, "LP_RODS", "RODS"), (BuildingLayer.ProtectionAreas, "LP_ZONES", "ZONES")],
+            renames.Select(r => (r.Layer, r.OldName, r.NewName)));
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal("RODS", saved.ActiveProtectorsLayer);
+        Assert.Equal("ZONES", saved.ProtectionAreasLayer);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void ApplyOfTheLanguageOnly_DoesNotRenameLayers()
+    {
+        var page = Create();
+        page.SelectedLanguage = Russian;
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_drawing.RenameCalls);
+        Assert.Single(_store.Saved);
+    }
+
+    [Fact]
+    public void FailedRename_SavesNothingAndShowsTheMessage()
+    {
+        var page = CreateOnBuildingTab();
+        _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Fail("The layer \"RODS\" already exists in the drawing."));
+        page.ActiveProtectorsLayer.Name = "RODS";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_store.Saved);
+        Assert.True(page.IsDirty);
+        Assert.Equal("RODS", page.ActiveProtectorsLayer.Name);
+        Assert.Equal(SettingsStatus.Failed, page.Status);
+        Assert.Equal("✕ The settings were not saved. The drawing layers were not renamed: The layer \"RODS\" already exists in the drawing.",
+            page.StatusText);
+    }
+
+    [Fact]
+    public void FailedSave_RenamesTheLayersBack()
+    {
+        var page = CreateOnBuildingTab();
+        _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
+        page.ActiveProtectorsLayer.Name = "RODS";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(2, _drawing.RenameCalls.Count);
+        var back = Assert.Single(_drawing.RenameCalls[1]);
+        Assert.Equal(("RODS", "LP_RODS"), (back.OldName, back.NewName));
+        Assert.Equal("✕ The settings were not saved. The folder is read-only.", page.StatusText);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void FailedSave_WithoutRenamedLayers_DoesNotRenameBack()
+    {
+        var page = CreateOnBuildingTab();
+        _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Ok([]));
+        _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
+        page.ActiveProtectorsLayer.Name = "RODS";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Single(_drawing.RenameCalls);
+    }
+
+    [Fact]
+    public void FailedSaveAndRenameBack_ShowsBothMessages()
+    {
+        var page = CreateOnBuildingTab();
+        _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Ok(
+            [new LayerRename { Layer = BuildingLayer.ActiveProtectors, OldName = "LP_RODS", NewName = "RODS" }]));
+        _drawing.RenameResults.Enqueue(OperationResult<IReadOnlyList<LayerRename>>.Fail("Layer RODS is in use."));
+        _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
+        page.ActiveProtectorsLayer.Name = "RODS";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(
+            "✕ The settings were not saved. The folder is read-only. The drawing layers could not be renamed back: Layer RODS is in use.",
+            page.StatusText);
+    }
+
+    [Fact]
+    public void DropToDefault_ResetsTheLayerNamesWithoutSaving()
+    {
+        var settings = new ApplicationSettings { Language = LanguageOption.EnglishCode, ActiveProtectorsLayer = "MY_RODS" };
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(settings);
+        _store.DefaultsResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
+        var page = CreateOnBuildingTab();
+        page.InactiveProtectorsLayer.Name = "";
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("LP_RODS", page.ActiveProtectorsLayer.Name);
+        Assert.Equal("LP_RODS_INACTIVE", page.InactiveProtectorsLayer.Name);
+        Assert.False(page.HasLayerError);
+        Assert.True(page.IsDirty);
+        Assert.Empty(_store.Saved);
+    }
 }

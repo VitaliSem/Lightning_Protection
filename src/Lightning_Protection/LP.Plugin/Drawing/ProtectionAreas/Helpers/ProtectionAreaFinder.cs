@@ -1,6 +1,7 @@
 using Autodesk.AutoCAD.DatabaseServices;
-using LP.Core.Constants;
 using LP.Core.Enums;
+using LP.Plugin.Acad;
+using LP.Plugin.Constants;
 using LP.Plugin.Models.ProtectionAreas;
 
 namespace LP.Plugin.Drawing.ProtectionAreas.Helpers;
@@ -48,7 +49,7 @@ public static class ProtectionAreaFinder
     {
         var handle = protectorId.Handle.ToString();
 
-        return GetAreaLayerEntities(tr, db)
+        return GetAreaEntities(tr, db)
             .Select(entity => ProtectionAreaXData.Read(entity))
             .OfType<ProtectionAreaReferenceDto>()
             .Where(a => a.ProtectorHandles.Contains(handle))
@@ -57,20 +58,29 @@ public static class ProtectionAreaFinder
 
     /// <summary>Returns every protection area entity of any kind that carries the identifier of its build.</summary>
     public static List<ProtectionAreaEntryDto> FindAll(Transaction tr, Database db) =>
-        GetAreaLayerEntities(tr, db)
+        GetAreaEntities(tr, db)
             .Select(ProtectionAreaXData.ReadEntry)
             .OfType<ProtectionAreaEntryDto>()
             .ToList();
 
     private static List<ProtectionAreaReferenceDto> Find(Transaction tr, Database db, ProtectionAreaKind kind,
         Func<ProtectionAreaReferenceDto, bool> match) =>
-        GetAreaLayerEntities(tr, db)
+        GetAreaEntities(tr, db)
             .Select(entity => ProtectionAreaXData.Read(entity, kind))
             .OfType<ProtectionAreaReferenceDto>()
             .Where(match)
             .ToList();
 
-    private static IEnumerable<Entity> GetAreaLayerEntities(Transaction tr, Database db)
+    /// <summary>Returns the layers that hold protection area outlines, or their labels.</summary>
+    public static HashSet<ObjectId> GetLayerIds(Transaction tr, Database db, bool labels) =>
+    [
+        ..GetAreaEntities(tr, db)
+           .Where(entity => entity is MText == labels && ProtectionAreaXData.Read(entity) is not null)
+           .Select(entity => entity.LayerId)
+    ];
+
+    // Areas are recognised by their extended data only, on whatever layer they are, so renaming the layers keeps them.
+    private static IEnumerable<Entity> GetAreaEntities(Transaction tr, Database db)
     {
         var modelSpace = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
 
@@ -78,7 +88,7 @@ public static class ProtectionAreaFinder
         {
             var entity = (Entity)tr.GetObject(id, OpenMode.ForRead);
 
-            if (string.Equals(entity.Layer, LayerConstants.ProtectionAreas, StringComparison.OrdinalIgnoreCase))
+            if (XDataHelper.GetValues(entity, AcadConstants.ProtectionAreaAppName) is not null)
                 yield return entity;
         }
     }

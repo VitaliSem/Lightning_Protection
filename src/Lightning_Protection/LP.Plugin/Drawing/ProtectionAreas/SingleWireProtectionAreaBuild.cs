@@ -59,7 +59,7 @@ public static class SingleWireProtectionAreaBuild
 
     /// <summary>
     /// Calculates the protection area of the wire between the protectors with the given numbers by the chosen method and draws
-    /// its outline with a label in model space on the protection area layer. The caller commits the transaction on success.
+    /// its outline with a label in model space on the protection area and label layers. The caller commits the transaction on success.
     /// </summary>
     public static OperationResult<(double Rx1M, double Rx2M)> Build(Transaction tr, Database db, ProtectionAreaSpanDto dto)
     {
@@ -109,7 +109,7 @@ public static class SingleWireProtectionAreaBuild
         if (!entities.IsSuccess)
             return Fail(entities.Message, entities.Exception);
 
-        var layer = ProtectionAreaBuildHelper.EnsureAreaLayer(tr, db);
+        var layer = ProtectionAreaBuildHelper.EnsureAreaLayers(tr, db);
 
         if (!layer.IsSuccess)
             return Fail(layer.Message);
@@ -130,7 +130,7 @@ public static class SingleWireProtectionAreaBuild
 
         ProtectionAreaBuildHelper.Create(tr, db, new ProtectionAreaCreateDto
         {
-            LayerId = layer.Result,
+            Layers = layer.Result,
             Entities = entities.Result,
             Label = ProtectionAreaLabel.ToMText(db, label),
             XData = ProtectionAreaXData.CreateForDoubleProtectors(protector1.Reference.Id.Handle.ToString(), protector2.Reference.Id.Handle.ToString(), dto),

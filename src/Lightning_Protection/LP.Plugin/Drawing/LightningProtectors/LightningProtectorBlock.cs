@@ -3,14 +3,14 @@ using Autodesk.AutoCAD.Geometry;
 using LP.Core.Constants;
 using LP.Core.Services;
 using LP.Plugin.Acad;
-using LP.Plugin.Models;
 using LP.Plugin.Models.Blocks;
 
 namespace LP.Plugin.Drawing.LightningProtectors;
 
 /// <summary>
 /// Annotative lightning protector block: a Ø10 circle crossed by two 15-unit lines (X shape) at 1:1,
-/// all on the protector layer. Annotative, left-aligned attributes are stacked to the right of the center.
+/// all on layer 0 with ByLayer properties, so the block takes the look of the layer its reference is on.
+/// Annotative, left-aligned attributes are stacked to the right of the center.
 /// </summary>
 public static class LightningProtectorBlock
 {
@@ -20,16 +20,9 @@ public static class LightningProtectorBlock
     private const double TextOffsetX = 10.0;
     private const double LineSpacing = 4.0;
 
-    /// <summary>Returns the lightning protector block definition, creating it and its layer when missing.</summary>
+    /// <summary>Returns the lightning protector block definition, creating it when missing.</summary>
     public static ObjectId EnsureDefinition(Transaction tr, Database db)
     {
-        LayerHelper.EnsureLayer(tr, db, new LayerDto
-        {
-            Name = LayerConstants.LightningProtectors,
-            ColorIndex = 5,
-            Description = "Lightning protectors",
-        });
-
         ObjectId id = BlockHelper.GetBlockId(tr, db, LightningProtectorBlockService.BlockName);
 
         if (!id.IsNull)
@@ -67,8 +60,8 @@ public static class LightningProtectorBlock
             if (e is not AttributeDefinition)
                 e.SetDatabaseDefaults(db);
 
-            e.Layer = LayerConstants.LightningProtectors;
-            e.ColorIndex = 256;
+            e.Layer = LayerConstants.DefaultLayerName;
+            LayerHelper.SetByLayer(e);
         }
 
         return BlockHelper.EnsureBlock(tr, db, new BlockDefinitionDto

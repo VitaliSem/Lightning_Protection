@@ -2,5 +2,11 @@
   "schemaVersion": 1,
   "general": {
     "language": "ru-RU"
+  },
+  "building": {
+    "activeProtectorsLayer": "LP_RODS",
+    "inactiveProtectorsLayer": "LP_RODS_INACTIVE",
+    "protectionAreasLayer": "LP_ZONES",
+    "protectionAreaLabelsLayer": "LP_ZONE_LABELS"
   }
 }

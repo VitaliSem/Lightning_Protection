@@ -217,6 +217,97 @@ public class JsonSettingsStoreTests : IDisposable
         Assert.Contains("\"language\": \"en-US\"", text);
     }
 
+    // -------------------------------------------------------------------------
+    // Building layers
+    // -------------------------------------------------------------------------
+
+    private static string LayersJson(string active, string inactive, string areas, string labels) =>
+        "{ \"schemaVersion\": 1, \"building\": { \"activeProtectorsLayer\": \"" + active + "\", \"inactiveProtectorsLayer\": \"" + inactive
+        + "\", \"protectionAreasLayer\": \"" + areas + "\", \"protectionAreaLabelsLayer\": \"" + labels + "\" } }";
+
+    [Fact]
+    public void Load_NoFiles_ReturnsTheDefaultLayers()
+    {
+        var result = CreateStore().Load().Result;
+
+        Assert.Equal("LP_RODS", result.ActiveProtectorsLayer);
+        Assert.Equal("LP_RODS_INACTIVE", result.InactiveProtectorsLayer);
+        Assert.Equal("LP_ZONES", result.ProtectionAreasLayer);
+        Assert.Equal("LP_ZONE_LABELS", result.ProtectionAreaLabelsLayer);
+    }
+
+    [Fact]
+    public void Load_UserLayers_OverrideTheDefaultsFile()
+    {
+        WriteFile(_defaultsPath, LayersJson("D_RODS", "D_OFF", "D_ZONES", "D_LABELS"));
+        WriteFile(_userPath, "{ \"building\": { \"protectionAreasLayer\": \"U_ZONES\" } }");
+
+        var result = CreateStore().Load();
+
+        Assert.Null(result.Message);
+        Assert.Equal("D_RODS", result.Result.ActiveProtectorsLayer);
+        Assert.Equal("D_OFF", result.Result.InactiveProtectorsLayer);
+        Assert.Equal("U_ZONES", result.Result.ProtectionAreasLayer);
+        Assert.Equal("D_LABELS", result.Result.ProtectionAreaLabelsLayer);
+    }
+
+    [Fact]
+    public void Load_InvalidLayerName_KeepsThePreviousNameWithWarning()
+    {
+        WriteFile(_userPath, LayersJson("U_RODS", "U*OFF", "U_ZONES", "U_LABELS"));
+
+        var result = CreateStore().Load();
+
+        Assert.True(result.IsSuccess);
+        Assert.Contains("U*OFF", result.Message);
+        Assert.Equal("U_RODS", result.Result.ActiveProtectorsLayer);
+        Assert.Equal("LP_RODS_INACTIVE", result.Result.InactiveProtectorsLayer);
+    }
+
+    [Fact]
+    public void Load_RepeatedLayerName_IgnoresTheLayersOfThatFileWithWarning()
+    {
+        WriteFile(_userPath, LayersJson("SAME", "same", "U_ZONES", "U_LABELS"));
+
+        var result = CreateStore().Load();
+
+        Assert.NotNull(result.Message);
+        Assert.Equal("LP_RODS", result.Result.ActiveProtectorsLayer);
+        Assert.Equal("LP_ZONES", result.Result.ProtectionAreasLayer);
+    }
+
+    [Fact]
+    public void Save_WritesTheBuildingSectionAndRoundTrips()
+    {
+        var store = CreateStore();
+        var settings = ApplicationSettings.CreateDefault();
+        settings.ActiveProtectorsLayer = "MY_RODS";
+        settings.ProtectionAreaLabelsLayer = "MY LABELS";
+
+        var saved = store.Save(settings);
+        var loaded = store.Load().Result;
+
+        Assert.True(saved.IsSuccess);
+        Assert.Contains("\"building\"", File.ReadAllText(_userPath));
+        Assert.Equal(settings, loaded);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("A/B")]
+    [InlineData("0")]
+    [InlineData("LP_ZONES")]
+    public void Save_InvalidOrRepeatedLayerName_FailsAndWritesNothing(string name)
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.ActiveProtectorsLayer = name;
+
+        var result = CreateStore().Save(settings);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(File.Exists(_userPath));
+    }
+
     [Fact]
     public void GetDefaultsPath_IsResourcesFolderNextToAssemblyFolder()
     {

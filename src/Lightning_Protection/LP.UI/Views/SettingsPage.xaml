@@ -57,7 +57,7 @@
             <StackPanel Margin="10">
                 <TextBlock Text="{loc:Loc Settings_Header}" Style="{StaticResource PageHeader}" />
 
-                <!-- Sections of the settings: General (application settings) and Drawing (settings of the active drawing) -->
+                <!-- Sections of the settings: General and Building (application settings) and Drawing (settings of the active drawing) -->
                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource PageTab}" GroupName="SettingsSection"
@@ -66,6 +66,9 @@
                         <RadioButton Style="{StaticResource PageTab}" GroupName="SettingsSection"
                                      IsChecked="{Binding IsDrawingTabSelected}" AutomationProperties.Name="Drawing"
                                      Content="{loc:Loc Settings_TabDrawing}" />
+                        <RadioButton Style="{StaticResource PageTab}" GroupName="SettingsSection"
+                                     IsChecked="{Binding IsBuildingTabSelected}" AutomationProperties.Name="Building"
+                                     Content="{loc:Loc Settings_TabBuilding}" />
                     </StackPanel>
                 </Border>
 
@@ -74,6 +77,8 @@
                     Visibility="{Binding IsGeneralTabSelected, Converter={StaticResource BoolToVisibility}}" />
                 <settings:DrawingSettingsTab
                     Visibility="{Binding IsDrawingTabSelected, Converter={StaticResource BoolToVisibility}}" />
+                <settings:BuildingSettingsTab
+                    Visibility="{Binding IsBuildingTabSelected, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>
