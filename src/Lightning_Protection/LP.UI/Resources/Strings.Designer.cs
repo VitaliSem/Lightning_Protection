@@ -1703,6 +1703,96 @@ namespace LP.UI.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Units.
+        /// </summary>
+        public static string Settings_UnitsCard {
+            get {
+                return ResourceManager.GetString("Settings_UnitsCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drawing units.
+        /// </summary>
+        public static string Settings_DrawingUnits {
+            get {
+                return ResourceManager.GetString("Settings_DrawingUnits", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Millimeters.
+        /// </summary>
+        public static string Settings_Unit_mm {
+            get {
+                return ResourceManager.GetString("Settings_Unit_mm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 unit = 1 mm.
+        /// </summary>
+        public static string Settings_Unit_mm_Description {
+            get {
+                return ResourceManager.GetString("Settings_Unit_mm_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Centimeters.
+        /// </summary>
+        public static string Settings_Unit_cm {
+            get {
+                return ResourceManager.GetString("Settings_Unit_cm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 unit = 1 cm.
+        /// </summary>
+        public static string Settings_Unit_cm_Description {
+            get {
+                return ResourceManager.GetString("Settings_Unit_cm_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Meters.
+        /// </summary>
+        public static string Settings_Unit_m {
+            get {
+                return ResourceManager.GetString("Settings_Unit_m", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 1 unit = 1 m.
+        /// </summary>
+        public static string Settings_Unit_m_Description {
+            get {
+                return ResourceManager.GetString("Settings_Unit_m_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Coordinates and radii on the drawing are in drawing units; protector heights and hx are always entered in meters. Changing the units does not scale the objects already on the drawing: rebuild their protection areas..
+        /// </summary>
+        public static string Settings_DrawingUnitsHint {
+            get {
+                return ResourceManager.GetString("Settings_DrawingUnitsHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing units ({0}) are not supported by the application: calculations and protection area building are not guaranteed to be correct. Select millimeters, centimeters or meters..
+        /// </summary>
+        public static string Settings_UnsupportedUnitsWarning {
+            get {
+                return ResourceManager.GetString("Settings_UnsupportedUnitsWarning", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Interface.
         /// </summary>
         public static string Settings_InterfaceCard {

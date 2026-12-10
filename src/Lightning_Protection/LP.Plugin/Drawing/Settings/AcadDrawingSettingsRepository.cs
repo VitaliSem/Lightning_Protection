@@ -16,6 +16,7 @@ namespace LP.Plugin.Drawing.Settings;
 public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
 {
     private const string NoDrawingMessage = "No drawing is open.";
+    private const string UnitlessName = "Unitless";
 
     public OperationResult<DrawingScaleList> GetScales()
     {
@@ -76,6 +77,67 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
         catch (Exception ex)
         {
             return OperationResult<string>.Fail("Error while setting the drawing scale: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<DrawingUnits> GetUnits()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<DrawingUnits>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            {
+                UnitsValue units = doc.Database.Insunits;
+
+                return OperationResult<DrawingUnits>.Ok(new DrawingUnits
+                {
+                    Current = UnitsHelper.GetUnitCode(units),
+                    Name = units == UnitsValue.Undefined ? UnitlessName : units.ToString(),
+                });
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<DrawingUnits>.Fail(
+                $"AutoCAD error while reading the drawing units: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<DrawingUnits>.Fail("Error while reading the drawing units: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<string> SetUnits(string code)
+    {
+        if (!UnitsHelper.TryGetUnitsValue(code, out var units))
+            return OperationResult<string>.Fail($"The drawing units \"{code}\" are not supported.");
+
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<string>.Fail(NoDrawingMessage);
+
+        try
+        {
+            using (doc.LockDocument())
+            {
+                doc.Database.Insunits = units;
+
+                return OperationResult<string>.Ok(UnitsHelper.GetUnitCode(doc.Database.Insunits) ?? code);
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<string>.Fail(
+                $"AutoCAD error while setting the drawing units: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<string>.Fail("Error while setting the drawing units: " + ex.Message, ex);
         }
     }
 }

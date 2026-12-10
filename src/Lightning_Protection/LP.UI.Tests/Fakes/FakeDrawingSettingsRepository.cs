@@ -18,6 +18,19 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
     public List<string> SetCalls { get; } = [];
 
+    // Null is a unit the application does not support, named by UnitsName.
+    public string? CurrentUnits { get; set; } = DrawingUnitOption.MillimetersCode;
+
+    public string UnitsName { get; set; } = "Millimeters";
+
+    // Set to read no units while the scales are read.
+    public string? GetUnitsFailure { get; set; }
+
+    // Null sets the units.
+    public OperationResult<string>? SetUnitsResult { get; set; }
+
+    public List<string> SetUnitsCalls { get; } = [];
+
     public OperationResult<DrawingScaleList> GetScales() =>
         GetFailure is not null
             ? OperationResult<DrawingScaleList>.Fail(GetFailure)
@@ -32,5 +45,26 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
         Current = name;
         return OperationResult<string>.Ok(name);
+    }
+
+    public OperationResult<DrawingUnits> GetUnits()
+    {
+        var failure = GetFailure ?? GetUnitsFailure;
+
+        return failure is not null
+            ? OperationResult<DrawingUnits>.Fail(failure)
+            : OperationResult<DrawingUnits>.Ok(new DrawingUnits { Current = CurrentUnits, Name = UnitsName });
+    }
+
+    public OperationResult<string> SetUnits(string code)
+    {
+        SetUnitsCalls.Add(code);
+
+        if (SetUnitsResult is not null)
+            return SetUnitsResult;
+
+        CurrentUnits = code;
+        UnitsName = DrawingUnitOption.Find(code)?.Name ?? code;
+        return OperationResult<string>.Ok(code);
     }
 }

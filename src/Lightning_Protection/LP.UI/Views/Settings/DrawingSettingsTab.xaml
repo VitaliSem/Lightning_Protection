@@ -18,7 +18,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales -->
+    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales, and its units (mm, cm or m) -->
     <StackPanel>
         <Border Style="{StaticResource Card}">
             <StackPanel>
@@ -31,6 +31,53 @@
                               ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"
                               IsEnabled="{Binding HasDrawing}" AutomationProperties.Name="Drawing scale" />
                     <TextBlock Text="{loc:Loc Settings_DrawingScaleHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <TextBlock Text="{loc:Loc Settings_UnitsCard}" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Margin="10">
+                    <TextBlock Text="{loc:Loc Settings_DrawingUnits}" Style="{StaticResource FieldLabel}" />
+                    <!-- Boxed options as the reliability; none is checked while the drawing's units are not offered -->
+                    <ListBox ItemsSource="{Binding Units}" SelectedItem="{Binding SelectedUnits}" IsEnabled="{Binding HasDrawing}"
+                             Width="420" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Padding="0"
+                             AutomationProperties.Name="Drawing units" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <RadioButton Style="{StaticResource ChoiceOption}" Margin="0,0,6,0"
+                                                         IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Description}" HorizontalAlignment="Center" FontSize="10.5"
+                                                               Foreground="{StaticResource MutedBrush}" />
+                                                </StackPanel>
+                                            </RadioButton>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
+                            Visibility="{Binding HasUnsupportedUnits, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding UnsupportedUnitsWarning}" FontSize="11.5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{loc:Loc Settings_DrawingUnitsHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
                 </StackPanel>
             </StackPanel>
         </Border>
