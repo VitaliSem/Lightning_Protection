@@ -63,7 +63,7 @@ AutoCAD extension for calculating and visualizing lightning protection areas acc
 
 - **LP.Core** (`netstandard2.0`) — Core domain logic with zero external dependencies. Contains models, calculation services, and abstraction interfaces for AutoCAD integration. Never references AutoCAD.
 - **LP.Core.Tests** (`net8.0`, xUnit, `Xunit` as a global using) — Unit tests for LP.Core calculation services.
-- **LP.Data** (multi-target `netstandard2.0;net8.0`) — the Entity Framework Core boundary of the application database: provider registry (SQLite so far), context options factory, connection check; EF Core 3.1 on `netstandard2.0` (for net48), EF Core 8 on `net8.0`; references LP.Core only. No entities yet.
+- **LP.Data** (multi-target `netstandard2.0;net8.0`) — the Entity Framework Core boundary of the application database: provider registry (SQLite so far), context options factory, connection check; EF Core 3.1 on `netstandard2.0` (for net48), EF Core 8 on `net8.0`; references LP.Core only. One entity so far: the lightning protector records (`LightningProtectionDbContext`, `LightningProtectorRecordRepository`).
 - **LP.Data.Tests** (`net8.0`, xUnit, `Xunit` as a global using) — Unit tests for LP.Data against temporary SQLite files.
 - **LP.Plugin** (SDK-style with `UseWPF`, multi-target `net8.0-windows;net48`) — the single AutoCAD plugin project: `net48` for AutoCAD 2024, `net8.0-windows` for AutoCAD 2025+; references LP.Core, LP.Data and LP.UI (packages and compatibility rules in `LP.Plugin/AGENTS.md`).
 - **LP.UI** (SDK-style WPF library, multi-target `net8.0-windows;net48`) — the main window with its sidebar and the Lightning protectors page; references LP.Core only. Opened in AutoCAD by the `lightning_protection_ui` command of LP.Plugin.
@@ -107,7 +107,7 @@ The project follows Semantic Versioning (`MAJOR.MINOR.PATCH`, currently in `0.y.
 
 - Release MSI installer (`LightningProtection.Installer`) — **complete**: per-machine Autodesk bundle (`net48` for AutoCAD 2024, `net8` for 2025–2026, each with the `ru-RU` satellite of the UI texts), shared default settings in `Contents\Resources\defaults.json`; the per-user settings `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\settings.json` are written by the plugin, never by the MSI (`docs/release-build.md`)
 
-- Database infrastructure (`LP.Data`) — **complete** (infrastructure only): Entity Framework Core per target (3.1 for net48, 8 for net8), provider registry with SQLite, per-user database `%LOCALAPPDATA%\Autodesk\ApplicationPlugins\LightningProtection\Data\lightning-protection.sqlite` (`docs/database.md`); no entities, migrations or repositories yet, and the plugin does not open the database yet
+- Database infrastructure (`LP.Data`) — **complete** (infrastructure only): Entity Framework Core per target (3.1 for net48, 8 for net8), provider registry with SQLite, per-user database `%LOCALAPPDATA%\Autodesk\ApplicationPlugins\LightningProtection\Data\lightning-protection.sqlite` (`docs/database.md`); the `lightning_protectors` table (id GUID, name, type, height, description, created_at) with validated create, edit, delete, get-all and count through `LightningProtectorRecordRepository` (LP.Core `ILightningProtectorRecordRepository`, rules in `LightningProtectorRecordService`), schema from `EnsureCreated`; no migrations yet, and the plugin does not open the database yet
 
 - Single rod protection area — **complete** (Table 10.1)
 - Single wire protection area — **complete** (Table 10.2, including tangent-line geometry)

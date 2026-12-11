@@ -2,7 +2,7 @@
 
 Lightning Protection is gaining a database for its application data, through Entity Framework Core. This document records where the database lives, why, and how other database engines can be added. The code rules are in `src/Lightning_Protection/LP.Data/AGENTS.md`.
 
-So far only the infrastructure exists: the database can be configured and opened, but it holds no data yet, and the plugin does not open it.
+So far the database can be configured and opened and holds one table, `lightning_protectors` (the lightning protector records: `id` GUID, `name`, `type`, `height` in metres, `description`, `created_at` in UTC), with create, edit, delete, get-all and count but no business logic on top yet; the plugin does not open it yet. The table is created by EF Core's `EnsureCreated` the first time records are read or written; there are no migrations yet.
 
 ## Location
 
