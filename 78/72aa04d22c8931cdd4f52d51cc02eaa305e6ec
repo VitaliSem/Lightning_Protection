@@ -1,0 +1,20 @@
+docs/SN_4.04.03-2020_section_10.1/SN_4.04.03-2020_calculation_test_cases.md
+  s_bff060143da898::t_a733de5fb1edb5 1-1080
+  s_bff060143da898::t_1f023d191e44bd 1081-1082
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7872aa04d22c8931cdd4f52d51cc02eaa305e6ec",
+  "prompts": {},
+  "sessions": {
+    "s_bff060143da898": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c2f04768-ca21-4726-9938-9d66ce7f9537",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
