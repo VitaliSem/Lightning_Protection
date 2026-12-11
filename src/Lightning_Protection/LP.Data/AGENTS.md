@@ -17,7 +17,9 @@ Project-specific guidance for `LP.Data`, the Entity Framework Core boundary of t
 - `DatabaseProviderRegistry` — the providers by name; `CreateDefault()` registers SQLite; `Find` fails for an empty or unknown name.
 - `DbContextOptionsFactory` — `Create<TContext>(DatabaseOptions)`: the `DbContextOptions<TContext>` of the selected provider, after its `Prepare`. Every context takes its options in its constructor; none configures a provider in `OnConfiguring`.
 - `DatabaseConnectionCheck` — `Check(DatabaseOptions)`: opens and closes the database through an empty private context (a new SQLite file is created empty).
-- LP.Core holds what is not EF: `DatabaseOptions` (`Models/Database/`), `DatabaseConstants` (file name, folder, provider names) and `DatabasePathHelper.GetUserDatabasePath()`.
+- `LightningProtectionDbContext` — the application context. `LightningProtectors` (`Entities/LightningProtectorEntity`) maps to the table `lightning_protectors` with the snake_case columns `id` (GUID, set by the code), `name` and `type` (required), `height` (metres, required), `description` (optional) and `created_at` (UTC, read back as `DateTimeKind.Utc` because SQLite keeps no kind). The column lengths come from LP.Core `LightningProtectorRecordService`.
+- `Repositories/LightningProtectorRecordRepository` — implements LP.Core `ILightningProtectorRecordRepository`: `Create` (new id, UTC creation time), `Update` (keeps id and creation time), `Delete`, `GetAll` (sorted by the database: creation order, then name in the provider's default collation, case-sensitive in SQLite) and `Count`. `LightningProtectorRecordService.Validate` checks the values before the database is touched; an unknown id fails. Each operation opens its own context and calls `EnsureCreated` first.
+- LP.Core holds what is not EF: `DatabaseOptions`, `LightningProtectorRecord` / `LightningProtectorRecordDto` (`Models/Database/`), `ILightningProtectorRecordRepository`, `LightningProtectorRecordService` (validation), `DatabaseConstants` (file name, folder, provider names) and `DatabasePathHelper.GetUserDatabasePath()`.
 
 All methods return `OperationResult` and never throw across the project boundary.
 
@@ -32,7 +34,9 @@ Nothing else in the common code changes.
 
 ## Scope so far
 
-Infrastructure only: no entities, contexts, migrations or repositories yet; nothing in LP.Plugin opens the database yet (`LP.Plugin/Settings/PluginDatabase` gives the options and factory for the follow-up tasks). Migrations will need a schema strategy that works with both EF Core versions.
+One entity, the lightning protector records, with its persistence methods and no business logic on top yet; nothing in LP.Plugin opens the database yet (`LP.Plugin/Settings/PluginDatabase` gives the options and factory for the follow-up tasks).
+
+The schema comes from `EnsureCreated`, which creates the tables only in a database that has none. The next entity therefore needs migrations (or another schema strategy) that work with both EF Core versions, otherwise existing database files will lack its table.
 
 ## Running inside AutoCAD (not verified yet)
 
