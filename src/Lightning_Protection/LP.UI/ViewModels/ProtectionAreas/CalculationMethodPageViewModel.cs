@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Windows.Input;
 using LP.Core.Interfaces;
 using LP.Core.Models.Calculation;
+using LP.UI.Infrastructure;
 using LP.UI.Localization;
 using LP.UI.Resources;
 using LP.UI.Services;
@@ -11,12 +13,18 @@ namespace LP.UI.ViewModels.ProtectionAreas;
 /// <summary>The page of a calculation method: the calculation model selector and the inputs of the selected model.</summary>
 public class CalculationMethodPageViewModel : PageViewModel
 {
+    private readonly IDialogService _dialogService;
     private ProtectionAreaModelViewModel _selectedModel;
+    private string _documentationMessage = "";
+    private string _documentationError = "";
 
     public CalculationMethodPageViewModel(CalculationMethodOption method, ILightningProtectorRepository protectorRepository,
         IProtectionAreaRepository areaRepository, IDialogService dialogService)
     {
         Method = method ?? throw new ArgumentNullException(nameof(method));
+        _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        DownloadDocumentationCommand = new RelayCommand(DownloadDocumentation,
+            () => MethodologyDocumentation.IsAvailable(Method.Method));
         SingleRod = new SingleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         DoubleRod = new DoubleRodAreaViewModel(method, protectorRepository, areaRepository, dialogService);
         SingleWire = new SingleWireAreaViewModel(method, protectorRepository, areaRepository, dialogService);
@@ -107,5 +115,52 @@ public class CalculationMethodPageViewModel : PageViewModel
         }
     }
 
+    public ICommand DownloadDocumentationCommand { get; }
+
+    public string DocumentationMessage => _documentationMessage;
+
+    public bool HasDocumentationMessage => DocumentationMessage.Length > 0;
+
+    public string DocumentationError => _documentationError;
+
+    public bool HasDocumentationError => DocumentationError.Length > 0;
+
     public override void Refresh() => SelectedModel.Refresh();
+
+    /// <summary>
+    /// Asks where to save the documents of the method and writes them there as a zip archive, reporting the saved path or the
+    /// reason it failed; a cancelled choice reports nothing.
+    /// </summary>
+    private void DownloadDocumentation()
+    {
+        SetDocumentationResult("", "");
+
+        var path = _dialogService.AskArchiveSavePath(MethodologyDocumentation.ArchiveFileName(Method.Method));
+
+        if (string.IsNullOrEmpty(path))
+            return;
+
+        var saved = MethodologyDocumentation.Save(Method.Method, path!);
+
+        if (saved.IsSuccess)
+            SetDocumentationResult(string.Format(CultureInfo.InvariantCulture, Strings.Method_DocumentationSaved, saved.Result), "");
+        else
+            SetDocumentationResult("", string.Format(CultureInfo.InvariantCulture, Strings.Method_DocumentationFailed, saved.Message));
+    }
+
+    private void SetDocumentationResult(string message, string error)
+    {
+        if (_documentationMessage != message)
+        {
+            _documentationMessage = message;
+            OnPropertyChanged(nameof(DocumentationMessage));
+            OnPropertyChanged(nameof(HasDocumentationMessage));
+        }
+
+        if (_documentationError == error) return;
+
+        _documentationError = error;
+        OnPropertyChanged(nameof(DocumentationError));
+        OnPropertyChanged(nameof(HasDocumentationError));
+    }
 }

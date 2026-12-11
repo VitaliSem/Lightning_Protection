@@ -4,7 +4,7 @@
          Version is the only place to change the version: the assemblies, the MSI and the bundle's
          PackageContents.xml (filled in when the installer is built) all take it from here. -->
     <PropertyGroup>
-        <Version>0.4.5</Version>
+        <Version>0.4.6</Version>
         <Product>Lightning Protection</Product>
         <Company>Vitali Siamashka</Company>
         <Copyright>Copyright © Vitali Siamashka</Copyright>

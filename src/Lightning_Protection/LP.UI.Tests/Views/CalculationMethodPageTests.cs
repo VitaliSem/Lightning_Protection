@@ -149,6 +149,20 @@ public class CalculationMethodPageTests
         });
     }
 
+    [Fact]
+    public void Footer_ShowsDownloadDocumentationOnTheLeftOppositeBuildArea() =>
+        WithWindow(_ => { }, (_, window) =>
+        {
+            var buttons = FindAll<Button>(window);
+            var download = buttons.Single(b => System.Windows.Automation.AutomationProperties.GetName(b) == "Download documentation");
+            var build = buttons.Single(b => System.Windows.Automation.AutomationProperties.GetName(b) == "Build area");
+
+            Assert.True(download.IsEnabled);
+            Assert.Equal(Dock.Left, DockPanel.GetDock(download));
+            Assert.Equal(Dock.Right, DockPanel.GetDock(build));
+            Assert.True(download.TranslatePoint(new Point(), window).X < build.TranslatePoint(new Point(), window).X);
+        });
+
     /// <summary>
     /// Shows the page on an STA thread with the double rod selected and protectors 1 and 2 chosen through the selectors,
     /// then runs the test body.

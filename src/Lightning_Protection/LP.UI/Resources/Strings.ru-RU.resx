@@ -429,6 +429,21 @@
   <data name="Method_BuildArea" xml:space="preserve">
     <value>Построить зону</value>
   </data>
+  <data name="Method_DownloadDocumentation" xml:space="preserve">
+    <value>Скачать документацию</value>
+  </data>
+  <data name="Method_DownloadDocumentationToolTip" xml:space="preserve">
+    <value>Сохраняет документы методики расчёта (раздел норматива и контрольные расчёты) в zip-архив</value>
+  </data>
+  <data name="Method_DocumentationSaved" xml:space="preserve">
+    <value>Документация сохранена: {0}</value>
+  </data>
+  <data name="Method_DocumentationFailed" xml:space="preserve">
+    <value>Не удалось сохранить документацию: {0}</value>
+  </data>
+  <data name="Method_DocumentationFilter" xml:space="preserve">
+    <value>Zip-архив (*.zip)|*.zip</value>
+  </data>
   <data name="Method_CalculationModel" xml:space="preserve">
     <value>Расчётная модель</value>
   </data>

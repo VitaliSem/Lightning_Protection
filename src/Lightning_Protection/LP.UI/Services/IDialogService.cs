@@ -17,4 +17,7 @@ public interface IDialogService
 
     /// <summary>Runs a pick on the drawing with the window hidden, so the drawing is free for the pick.</summary>
     void PickOnDrawing(Action pick);
+
+    /// <summary>Asks where to save a zip archive; returns the chosen path, or null when the user cancels.</summary>
+    string? AskArchiveSavePath(string suggestedFileName);
 }

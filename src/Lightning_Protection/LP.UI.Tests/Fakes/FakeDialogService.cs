@@ -44,6 +44,16 @@ internal class FakeDialogService : IDialogService
         pick();
     }
 
+    public Func<string, string?> OnAskArchiveSavePath { get; set; } = _ => null;
+
+    public List<string> SuggestedArchiveNames { get; } = [];
+
+    public string? AskArchiveSavePath(string suggestedFileName)
+    {
+        SuggestedArchiveNames.Add(suggestedFileName);
+        return OnAskArchiveSavePath(suggestedFileName);
+    }
+
     public static bool FillAndConfirm(LightningProtectorDialogViewModel dialog)
     {
         var closed = false;

@@ -1,0 +1,54 @@
+using System.IO;
+using System.IO.Compression;
+using LP.Core.Enums;
+using LP.UI.Services;
+
+namespace LP.UI.Tests.Services;
+
+public class MethodologyDocumentationTests
+{
+    [Fact]
+    public void SN_4_04_03_HasDocumentationNamedAfterItsFolder()
+    {
+        Assert.True(MethodologyDocumentation.IsAvailable(CalculationMethod.SN_4_04_03));
+        Assert.Equal("SN_4.04.03-2020.zip", MethodologyDocumentation.ArchiveFileName(CalculationMethod.SN_4_04_03));
+    }
+
+    [Fact]
+    public void Save_WritesTheDocumentsWithTheirFolders()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".zip");
+
+        try
+        {
+            var saved = MethodologyDocumentation.Save(CalculationMethod.SN_4_04_03, path);
+
+            Assert.True(saved.IsSuccess, saved.Message);
+            Assert.Equal(path, saved.Result);
+
+            using var archive = ZipFile.OpenRead(path);
+            Assert.Equal(
+                [
+                    "SN_4.04.03-2020_calculation_test_cases.md", "SN_4.04.03-2020_section_10.1_protection_zone.md",
+                    "images/fig_10_1.png", "images/fig_10_2.png", "images/fig_10_3.png", "images/fig_10_4.png"
+                ],
+                archive.Entries.Select(e => e.FullName).OrderBy(n => n, StringComparer.Ordinal));
+            Assert.All(archive.Entries, e => Assert.True(e.Length > 0, e.FullName));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Save_FolderMissing_Fails()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "docs.zip");
+
+        var saved = MethodologyDocumentation.Save(CalculationMethod.SN_4_04_03, path);
+
+        Assert.False(saved.IsSuccess);
+        Assert.False(string.IsNullOrEmpty(saved.Message));
+    }
+}
