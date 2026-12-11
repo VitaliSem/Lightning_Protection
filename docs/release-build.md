@@ -54,6 +54,10 @@ LightningProtection.bundle/
     │   ├── LP.Plugin.dll
     │   ├── LP.UI.dll
     │   ├── LP.Core.dll
+    │   ├── LP.Data.dll
+    │   ├── Microsoft.EntityFrameworkCore*.dll, Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll, …
+    │   ├── runtimes/win-x64/native/
+    │   │   └── e_sqlite3.dll
     │   └── ru-RU/
     │       └── LP.UI.resources.dll
     └── net8/                  ← AutoCAD 2025–2026
@@ -61,11 +65,15 @@ LightningProtection.bundle/
         ├── LP.Plugin.deps.json
         ├── LP.UI.dll
         ├── LP.Core.dll
+        ├── LP.Data.dll
+        ├── Microsoft.EntityFrameworkCore*.dll, Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll, …
+        ├── runtimes/win-x64/native/
+        │   └── e_sqlite3.dll
         └── ru-RU/
             └── LP.UI.resources.dll
 ```
 
-`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
+`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The Entity Framework Core and SQLite assemblies are the plugin's NuGet dependencies, EF Core 3.1 for `net48` and EF Core 8 for `net8` (`docs/database.md`); the native SQLite library is shipped for x64 only, like AutoCAD. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
 
 The sources of the non-built files are in `src/Lightning_Protection/LightningProtection.Installer/Bundle/`.
 
@@ -118,6 +126,10 @@ msiexec /a LightningProtection.msi TARGETDIR=C:\Temp\lp-msi /qn
 - **Format** (both files, every value optional): `{ "schemaVersion": 1, "general": { "language": "ru-RU" }, "building": { "activeProtectorsLayer": "LP_RODS", "inactiveProtectorsLayer": "LP_RODS_INACTIVE", "protectionAreasLayer": "LP_ZONES", "protectionAreaLabelsLayer": "LP_ZONE_LABELS" } }`. Settings are grouped by the section of the Settings page they belong to. A missing value falls back to the defaults file, then to the defaults built into the plugin (`ApplicationSettings.CreateDefault`). A value that cannot be read is ignored with a warning on the Settings page; the user file is never changed until the user applies, and an unreadable one is kept as `settings.json.bak` then.
 - **Languages**: `ru-RU` (Русский, the default) and `en-US` (English).
 - **Layers** (`building`): the layers new lightning protectors (active and inactive), protection areas and their labels are drawn on. A layer name must be a valid AutoCAD layer name, not `0` or `Defpoints`, and differ from the other three.
+
+## Data
+
+- **Per-user database**: `%LOCALAPPDATA%\Autodesk\ApplicationPlugins\LightningProtection\Data\lightning-protection.sqlite` (SQLite). It is local, not roaming, and kept apart from the settings and the bundle. The MSI never creates or removes it, so the data survives upgrades and uninstalls. The location and its alternatives are in `docs/database.md`. The plugin doesn't store anything there yet.
 
 ## Security (SECURELOAD)
 

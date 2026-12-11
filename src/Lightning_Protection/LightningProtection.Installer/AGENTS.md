@@ -9,7 +9,7 @@ Project-specific guidance for `LightningProtection.Installer`, the WiX project t
 - The `StageBundle` target (before build):
   1. restores and builds `LP.Plugin` for both targets in the same configuration;
   2. clears `obj/<Configuration>/stage/`;
-  3. copies `Bundle/**` there, plus the plugin's `*.dll` from `bin/<Configuration>/net48` into `Contents/net48`, and its `*.dll` and `LP.Plugin.deps.json` from `bin/<Configuration>/net8.0-windows` into `Contents/net8` (no `.pdb`), and the satellite assemblies of the UI texts (`<language>\*.resources.dll`, e.g. `ru-RU\LP.UI.resources.dll`) of each target into the same language folder there.
+  3. copies `Bundle/**` there, plus the plugin's `*.dll` from `bin/<Configuration>/net48` into `Contents/net48`, and its `*.dll` and `LP.Plugin.deps.json` from `bin/<Configuration>/net8.0-windows` into `Contents/net8` (no `.pdb`), and the satellite assemblies of the UI texts (`<language>\*.resources.dll`, e.g. `ru-RU\LP.UI.resources.dll`) of each target into the same language folder there, and the native SQLite library of each target (`runtimes\win-x64\native\e_sqlite3.dll`, x64 only) into the same `runtimes\win-x64\native\` path there. The `*.dll` glob takes the plugin's NuGet dependencies too (Entity Framework Core and SQLite of `LP.Data`); LP.Plugin copies them to its `net8.0-windows` output through `CopyLocalLockFileAssemblies`.
   
   The `BundleDir` preprocessor variable points at the staged `LightningProtection.bundle`.
 - `Package.wxs`: a per-machine package that installs into `CommonAppDataFolder\Autodesk\ApplicationPlugins\LightningProtection.bundle`. A WiX v5 `<Files Include="$(var.BundleDir)**" />` harvests the staged tree. It has a `MajorUpgrade` and an embedded cab. `Version` comes from `Directory.Build.props`.
@@ -20,7 +20,7 @@ Project-specific guidance for `LightningProtection.Installer`, the WiX project t
 
 - `Bundle/PackageContents.xml`: the Autodesk manifest, with one `Components` block per target: `net48` for `R24.0`–`R24.3`, `net8` for `R25.0`–`R25.1`. Each block loads `LP.Plugin.dll` on demand: `LoadOnCommandInvocation` with a `Commands` list (group `LIGHTNING_PROTECTION`). Both lists must hold every command in `LP.Plugin/Constants/CommandNames.cs`: when a command is added, renamed or removed, update both blocks, or AutoCAD won't know the command before the plugin is loaded. When the assembly name or a folder changes, update `ModuleName`.
 - `Bundle/Contents/Resources/defaults.json`: the shared default settings, read by LP.Core `JsonSettingsStore` (format in `docs/release-build.md`). A value changed here must match the default of `ApplicationSettings.CreateDefault` unless the change is intended, since the class default is the fallback when the file is missing.
-- The per-user settings are `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\settings.json` (never a `*.bundle` name), written by the plugin. The MSI doesn't touch that folder.
+- The per-user settings are `%AppData%\Autodesk\ApplicationPlugins\LightningProtection\settings.json` (never a `*.bundle` name), written by the plugin. The MSI doesn't touch that folder, nor the per-user database folder `%LocalAppData%\Autodesk\ApplicationPlugins\LightningProtection\Data\` (`docs/database.md`).
 
 ## Rules
 

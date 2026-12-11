@@ -1,0 +1,45 @@
+# LP.Data
+
+Project-specific guidance for `LP.Data`, the Entity Framework Core boundary of the application database. Cross-project rules are in the repository root `CLAUDE.md`. The storage policy and its alternatives are in `docs/database.md`.
+
+## Targets and EF Core versions
+
+- `netstandard2.0;net8.0`. The net48 LP.Plugin (AutoCAD 2024) uses the `netstandard2.0` build, the net8.0-windows LP.Plugin (AutoCAD 2025+) the `net8.0` one.
+- Each target has its own EF Core: **3.1** for `netstandard2.0` (the last version that runs on .NET Framework, out of support) and **8** (LTS) for `net8.0`, both through `Microsoft.EntityFrameworkCore.Sqlite`. Keep both references on the same major version when updating.
+- Write code against the API both versions share. When that is impossible, use `#if NET8_0_OR_GREATER`, and keep the 3.1 branch working.
+- C# 12, nullable and implicit usings (as in LP.Plugin); the `netstandard2.0` build has no `[NotNullWhen]` and similar attributes, so return `OperationResult` instead of `Try…(out …)` patterns.
+- References LP.Core only; never AutoCAD or LP.UI.
+
+## Structure
+
+- `Providers/IDatabaseProvider` — one database engine: its `Name` (the `DatabaseOptions.Provider` that selects it, matched ignoring case), `Prepare` (what the database needs before it is opened; never changes other files) and `Configure` (the EF provider on a `DbContextOptionsBuilder`).
+- `Providers/Sqlite/SqliteDatabaseProvider` — the only SQLite-aware code. `CreateOptions(path)` gives the `DatabaseOptions` of a database file (opened read-write, created when missing); `Prepare` creates the folder of the file (nothing for `:memory:`).
+- `DatabaseProviderRegistry` — the providers by name; `CreateDefault()` registers SQLite; `Find` fails for an empty or unknown name.
+- `DbContextOptionsFactory` — `Create<TContext>(DatabaseOptions)`: the `DbContextOptions<TContext>` of the selected provider, after its `Prepare`. Every context takes its options in its constructor; none configures a provider in `OnConfiguring`.
+- `DatabaseConnectionCheck` — `Check(DatabaseOptions)`: opens and closes the database through an empty private context (a new SQLite file is created empty).
+- LP.Core holds what is not EF: `DatabaseOptions` (`Models/Database/`), `DatabaseConstants` (file name, folder, provider names) and `DatabasePathHelper.GetUserDatabasePath()`.
+
+All methods return `OperationResult` and never throw across the project boundary.
+
+## Adding a provider (e.g. PostgreSQL)
+
+1. A provider name in LP.Core `DatabaseConstants.Providers`.
+2. `Providers/<Name>/<Name>DatabaseProvider` implementing `IDatabaseProvider` (`UseNpgsql` etc. in `Configure`).
+3. One `Register` line in `DatabaseProviderRegistry.CreateDefault`.
+4. A conditional package reference per target (e.g. `Npgsql.EntityFrameworkCore.PostgreSQL` 3.1 / 8).
+
+Nothing else in the common code changes.
+
+## Scope so far
+
+Infrastructure only: no entities, contexts, migrations or repositories yet; nothing in LP.Plugin opens the database yet (`LP.Plugin/Settings/PluginDatabase` gives the options and factory for the follow-up tasks). Migrations will need a schema strategy that works with both EF Core versions.
+
+## Running inside AutoCAD (not verified yet)
+
+The first task that opens the database in AutoCAD must check:
+- **net48**: AutoCAD 2024 runs the plugin with `acad.exe.config`, without the binding redirects EF Core 3.1's dependencies may need (`System.Memory`, `System.Runtime.CompilerServices.Unsafe`, `Microsoft.Extensions.*`), and other plugins or AutoCAD may load other versions of `Newtonsoft.Json` or `System.*` packages. A `FileLoadException` there calls for an `AppDomain.AssemblyResolve` handler that loads these assemblies from the plugin folder.
+- **Native SQLite**: `e_sqlite3.dll` is shipped in `runtimes\win-x64\native\` next to the plugin assemblies of both targets. If AutoCAD's load context does not find it there, copy it next to `LP.Plugin.dll` as well.
+
+## Tests
+
+`LP.Data.Tests` (`net8.0`, so EF Core 8 only; the 3.1 build is checked by building LP.Plugin for `net48`). Database files go in a `TempFolder` per test class, which clears the SQLite connection pools before deleting the folder.
