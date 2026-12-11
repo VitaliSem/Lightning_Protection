@@ -1,0 +1,71 @@
+docs/database.md
+  s_27f15b83a5500a::t_a54d9fd20b873c 1-42
+src/Lightning_Protection/LP.Core.Tests/Helpers/DatabasePathHelperTests.cs
+  s_27f15b83a5500a::t_96d67e29ba0d05 1-29
+src/Lightning_Protection/LP.Core/Constants/DatabaseConstants.cs
+  s_27f15b83a5500a::t_a06a3be8f192bc 1-22
+src/Lightning_Protection/LP.Core/Helpers/DatabasePathHelper.cs
+  s_27f15b83a5500a::t_1c20b84ece131f 1-15
+src/Lightning_Protection/LP.Core/Models/Database/DatabaseOptions.cs
+  s_27f15b83a5500a::t_9200d5f6c2f10c 1-14
+src/Lightning_Protection/LP.Data.Tests/DatabaseConnectionCheckTests.cs
+  s_27f15b83a5500a::t_fd79b058ce726b 1-58
+src/Lightning_Protection/LP.Data.Tests/DbContextOptionsFactoryTests.cs
+  s_27f15b83a5500a::t_b686c2c5adc5f3 1-94
+src/Lightning_Protection/LP.Data.Tests/LP.Data.Tests.csproj
+  s_27f15b83a5500a::t_01725a9f4416d1 1-28
+src/Lightning_Protection/LP.Data.Tests/Providers/Sqlite/SqliteDatabaseProviderTests.cs
+  s_27f15b83a5500a::t_f2c677a36172a3 1-63
+src/Lightning_Protection/LP.Data.Tests/TempFolder.cs
+  s_27f15b83a5500a::t_eed0aa508e6f3d 1-22
+src/Lightning_Protection/LP.Data/AGENTS.md
+  s_27f15b83a5500a::t_a09fa6a9de8763 1-45
+src/Lightning_Protection/LP.Data/DatabaseConnectionCheck.cs
+  s_27f15b83a5500a::t_5c6487905fd635 1-37
+src/Lightning_Protection/LP.Data/DatabaseProviderRegistry.cs
+  s_27f15b83a5500a::t_179b8c0d6e518d 1-30
+src/Lightning_Protection/LP.Data/DbContextOptionsFactory.cs
+  s_27f15b83a5500a::t_d2be239eb659fc 1-42
+src/Lightning_Protection/LP.Data/LP.Data.csproj
+  s_27f15b83a5500a::t_252707df1692ef 1-23
+src/Lightning_Protection/LP.Data/Providers/IDatabaseProvider.cs
+  s_27f15b83a5500a::t_5e0a26f62eb1d2 1-13
+src/Lightning_Protection/LP.Data/Providers/Sqlite/SqliteDatabaseProvider.cs
+  s_27f15b83a5500a::t_fafd31d1560448 1-53
+src/Lightning_Protection/LP.Plugin/Settings/PluginDatabase.cs
+  s_27f15b83a5500a::t_09467709ebd6c7 1-16
+CLAUDE.md
+  s_27f15b83a5500a::t_bdf2ba412d080e 29,66-68,84,110-111
+docs/release-build.md
+  s_27f15b83a5500a::t_1d4641f82afc12 57-60,68-71,76,130-133
+src/Lightning_Protection/Directory.Build.props
+  s_27f15b83a5500a::t_37506842db6e6a 7
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_27f15b83a5500a::t_4d17678c7f5e52 15-16,44-46
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_27f15b83a5500a::t_ee4e1e410381e1 11-12,27
+src/Lightning_Protection/LP.Plugin/LP.Plugin.csproj
+  s_27f15b83a5500a::t_f0eb50b8745712 21-24,37
+src/Lightning_Protection/LightningProtection.Installer/AGENTS.md
+  s_27f15b83a5500a::t_e3a49959edb5de 12,23
+src/Lightning_Protection/LightningProtection.Installer/LightningProtection.Installer.wixproj
+  s_27f15b83a5500a::t_5a0e85054d61dd 40-42,47-48,55-56
+src/Lightning_Protection/Lightning_Protection.slnx
+  s_27f15b83a5500a::t_fdee37b1aadff5 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "08ecd3580575b83e3c06601f48ce1fc9c69c93b9",
+  "prompts": {},
+  "sessions": {
+    "s_27f15b83a5500a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35485caf-e1e2-45db-afa6-282a52d0991f",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
