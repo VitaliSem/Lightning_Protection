@@ -162,6 +162,13 @@ table.grid td.go,table.grid th.go{width:40px;text-align:center;padding:3px 4px}
 .ovl.on{display:flex}
 .dlg{background:var(--bg);border:1px solid #8a8a8a;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.4);width:400px;max-height:92%;display:flex;flex-direction:column;overflow:hidden}
 .dlg.wide{width:440px}
+.dlg.xl{width:600px}
+.mgr .tw{max-height:210px;border:1px solid var(--border-s);border-radius:5px}
+.mgr table.grid td{height:28px}
+.mgr .ell{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mform{margin-top:10px;padding:10px;background:#fff;border:1px solid var(--border-s);border-radius:6px}
+.mform .ttl{font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex}
+.toast{margin-top:8px;font-size:11.5px;padding:6px 8px;border-radius:4px;background:#E6F4E6;color:var(--ok)}
 .dlg .title{border-radius:8px 8px 0 0}
 .dlg .db{padding:12px;overflow:auto}
 .dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--border-s)}
@@ -275,6 +282,7 @@ const catalog=[
  ['Опора троса ОТ-20','Опора троса',20,'Трос ТК-35, анкерная'],
  ['Прожекторная мачта ПМ-28','Мачта',28,'С молниеприёмником'],
 ];
+const catalog0=catalog.map(c=>[...c]);
 
 const zones0=[
  {h:'2A4F',hx:10,m:'so153',k:'Одиночный',r:'0.99 (II)',src:'МП-1'},
@@ -318,20 +326,26 @@ const screens=[
  {n:'Тросовый молниеприёмник',d:'ТКП 336-2011',set:{view:'tkp',model:'cable',rel:2},
   ann:['Две точки подвеса троса — из МП на чертеже.','Доп. параметр — стрела провеса.']},
  {n:'Множество МП',d:'Выбор селектором',set:{view:'so153',model:'multi',rel:2},
-  ann:['Выбор рамкой на чертеже.','«Выбрать все» — отметить все доступные МП (между «Выбрать на чертеже» и «Снять выбор»).','Неактивные МП исключаются и недоступны.']},
+  ann:['Выбор рамкой на чертеже.','Неактивные МП исключаются и недоступны.']},
  {n:'РД 34.21.122-87',d:'Зоны А / Б',set:{view:'rd87',rel:0},
   ann:['Документ с двумя вариантами — тип зоны А или Б.']},
  
  {n:'Настройки: Чертёж',d:'Масштаб, единицы, точность',set:{view:'settings',stab:'drawing'},
-  ann:['Отдельный раздел <b>Чертёж</b> в настройках: масштаб, единицы, точность.','У каждой настройки указано значение по умолчанию; «Сбросить по умолчанию» в левом нижнем углу возвращает все настройки к ним, «Применить» сохраняет.','Предпросмотр показывает формат чисел с выбранной точностью.','«Применить» сохраняет в профиль пользователя — значения сохраняются между сеансами.','После применения значения используются в таблицах, диалогах, строке состояния и при построении. Попробуйте: точность 0 → Применить → вкладка «Молниеприёмники».']},
+  ann:['Отдельный раздел <b>Чертёж</b> в настройках: масштаб, единицы, точность.','У каждой настройки указано значение по умолчанию; «Сбросить раздел» возвращает их.','Предпросмотр показывает формат чисел с выбранной точностью.','«Применить» сохраняет в профиль пользователя — значения сохраняются между сеансами.','После применения значения используются в таблицах, диалогах, строке состояния и при построении. Попробуйте: точность 0 → Применить → вкладка «Молниеприёмники».']},
  {n:'Чертёж: ошибки ввода',d:'Валидация',set:{view:'settings',stab:'drawing',d:{scale:'custom',custom:'0',units:'mm',prec:'8'}},
   ann:['Неверные значения подсвечиваются, под полем — понятное сообщение.','Метка «!» на вкладке раздела с ошибкой.','«Применить» заблокировано, в нижней панели — «Исправьте ошибки»; неверные значения не сохраняются.']},
  {n:'Чертёж: несохранённые изменения',d:'Перед применением',set:{view:'settings',stab:'drawing',d:{scale:'1:200',custom:'',units:'m',prec:3}},
-  ann:['Изменения видны в полях и предпросмотре, но пока не применены.','В нижней панели — «Есть несохранённые изменения»; «Сбросить по умолчанию» возвращает значения по умолчанию.']},
+  ann:['Изменения видны в полях и предпросмотре, но пока не применены.','В нижней панели — «Есть несохранённые изменения»; «Отмена» возвращает сохранённые значения.']},
  {n:'Настройки: Общие',d:'Язык интерфейса',set:{view:'settings'},
   ann:['Настройки разбиты на разделы: Общие, Чертёж, База данных, Построение.','Масштаб и единицы перенесены из «Общих» в раздел «Чертёж».']},
+ {n:'Менеджер БД',d:'Список молниеприёмников',set:{view:'settings',stab:'db',modal:'mgr'},
+  ann:['Кнопка «Управление молниеприёмниками…» в разделе «База данных» заменила «Создать новый» и «Перечитать».','Таблица: наименование, тип, высота, описание — все записи выбранного SQLite-файла.','Без выбранной строки «Обновить» и «Удалить» недоступны.','Попробуйте: заполните поля → «Добавить»; запись появится в таблице и в каталоге.']},
+ {n:'Менеджер БД: запись выбрана',d:'Поля заполнены',set:{view:'settings',stab:'db',modal:'mgr',mgrSel:3},
+  ann:['Клик по строке заполняет поля значениями записи.','«Обновить» сохраняет изменения в БД и обновляет таблицу; «Удалить» удаляет запись.','После успешной операции — сообщение и обновлённый список.']},
+ {n:'Менеджер БД: ошибка ввода',d:'Валидация',set:{view:'settings',stab:'db',modal:'mgr',mgrErr:true},
+  ann:['Наименование обязательно, высота — число больше 0 и не более 200 м.','При ошибке запись не сохраняется, поля подсвечиваются.']},
  {n:'Настройки: БД не найдена',d:'Состояние ошибки',set:{view:'settings',stab:'db',dbOk:false},
-  ann:['Ошибка подключения файла; «Из каталога» в разделе МП становится неактивной.']},
+  ann:['Ошибка подключения файла: «Из каталога» в разделе МП и «Управление молниеприёмниками…» неактивны.']},
 ];
 
 function icon(n,s=16){const p={
@@ -348,7 +362,6 @@ function icon(n,s=16){const p={
  folder:'<path d="M2 4h4l1.5 1.5H14V12H2z" fill="none" stroke="currentColor"/>',
  search:'<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor"/><path d="M10 10l4 4" stroke="currentColor"/>',
  x:'<path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.3"/>',
- all:'<rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="currentColor"/><path d="M5 8l2 2.5 4-5" fill="none" stroke="currentColor" stroke-width="1.3"/>',
  zones:'<circle cx="8" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/><path d="M8 2v7" stroke="currentColor" stroke-width="1.5"/>',
  frame:'<rect x="2.5" y="3.5" width="11" height="9" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/><path d="M8 6v4M6 8h4" stroke="currentColor"/>',
 };return `<svg width="${s}" height="${s}" viewBox="0 0 16 16">${p[n]}</svg>`}
@@ -402,7 +415,7 @@ function zonesPanel(){
   return `<div class="h2">Зоны защиты</div>
    <div class="card">
     <div class="acc"><b>Построено на чертеже</b><span class="cnt">${n} шт</span>
-      <span class="sum">${k?`Выбрано: <b style="color:var(--text)">${k}</b>`:''}</span><button class="btn" ${k?'':'disabled'} onclick="S.zsel=[];render()">${icon('x')}Снять выбор</button></div>
+      <span class="sum">${k?`Выбрано: <b style="color:var(--text)">${k}</b> · <a href="#" onclick="S.zsel=[];render();return false" style="color:var(--accent)">снять выбор</a>`:''}</span></div>
     ${n?`<div class="tw"><table class="grid">
      <tr><th style="width:36px;text-align:center"><input type="checkbox" id="zall" title="Выбрать все" ${k==n?'checked':''} onclick="S.zsel=${k==n}?[]:zones.map((_,i)=>i);render()" style="accent-color:var(--accent);margin:0"></th>
        <th style="width:80px">Handle</th><th>Методика</th><th style="width:100px">Вид</th><th style="width:120px">Надёжность</th><th style="width:70px;text-align:right">Hx, м</th></tr>
@@ -424,7 +437,7 @@ function methodPanel(){
      <div class="g2" style="margin-top:4px"><div><label class="lbl">Длина пролёта</label><div class="unit"><input class="inp" value="276.5" disabled><i>м</i></div></div>
      <div><label class="lbl">Стрела провеса троса</label><div class="unit"><input class="inp" value="2.0"><i>м</i></div></div></div>`;
   else sel=`<div class="row" style="margin-bottom:6px"><label class="lbl" style="margin:0;flex:1">Выбранные молниеприёмники (${S.multi.filter(id=>rods.find(r=>r.id==id).on).length})</label>
-       <button class="btn">${icon('frame')}Выбрать на чертеже</button><button class="btn" title="Отметить все активные молниеприёмники" onclick="S.multi=rods.filter(r=>r.on).map(r=>r.id);render()">${icon('all')}Выбрать все</button><button class="btn" onclick="S.multi=[];render()">${icon('x')}Снять выбор</button></div>
+       <button class="btn">${icon('frame')}Выбрать на чертеже</button><button class="btn ico" title="Очистить выбор" onclick="S.multi=[];render()">${icon('x')}</button></div>
      <div class="multi">${rods.map(r=>`<label class="it ${r.on?'':'dis'}"><input type="checkbox" ${S.multi.includes(r.id)&&r.on?'checked':''} ${r.on?'':'disabled'} onchange="tgMulti('${r.id}')" style="accent-color:var(--accent)"> <b>${r.id}</b> ${r.type}${r.on?'':' — неактивен'}<span class="h">h=${r.h} м</span></label>`).join('')}</div>
      <div class="info">⚠ Неактивные молниеприёмники недоступны для выбора и не участвуют в расчёте.</div>`;
   return `<div class="card">
@@ -456,7 +469,7 @@ function settingsPanel(){
   let c='';
   if(S.stab=='general') c=`<div class="card"><div class="card-h">Интерфейс</div><div class="card-b">
      <div class="field" style="margin-bottom:0"><label class="lbl">Язык интерфейса</label>
-       <select class="sel" style="max-width:260px"><option>Русский</option><option>English</option></select></div></div></div>`;
+       <select class="sel" style="max-width:260px"><option>Русский</option><option>English</option><option>Беларуская</option></select></div></div></div>`;
   if(S.stab=='drawing'){
     const d=S.d,e=validate(d),p=/^\d+$/.test(String(d.prec))&&+d.prec<=6?+d.prec:cfg.prec,u=UNITS[d.units][1];
     const errBox=m=>m?`<div class="ferr">✕ ${m}</div>`:'';
@@ -477,14 +490,15 @@ function settingsPanel(){
          <input class="inp ${e.prec?'bad':''}" style="text-align:center" value="${d.prec}" onchange="setD('prec',this.value)">
          <button class="btn ico" onclick="setD('prec',Math.min(6,(+S.d.prec||0)+1))">+</button></div>${errBox(e.prec)}
        <div class="prev"><span>Предпросмотр</span>X = ${(1250.4).toFixed(p)} ${u} · rx = ${(24.7536).toFixed(p)} м · Hx = ${(10).toFixed(p)} м</div>
-       <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>`;
+       <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>
+     <div class="row"><button class="btn ghost" style="color:var(--accent)" onclick="S.d={...DEF};S.saved=false;render()">↺ Сбросить раздел «Чертёж» по умолчанию</button></div>`;
   }
   if(S.stab=='db') c=`<div class="card"><div class="card-h">База данных молниеприёмников</div><div class="card-b">
      <label class="lbl">Файл базы данных</label>
-     <div class="row"><input class="inp" value="${S.dbOk?'D:\\Projects\\LP\\rods_catalog.json':'D:\\Projects\\LP\\old\\rods.json'}"><button class="btn">${icon('folder')}Обзор…</button></div>
-     ${S.dbOk?`<div class="hint" style="color:var(--ok)">● Подключено · 24 записи · изменён 12.11.2026</div>`:`<div class="info err">✕ Файл не найден. Каталог молниеприёмников недоступен.</div>`}
-     <div class="row" style="margin-top:8px"><button class="btn">${icon('add')}Создать новый</button><button class="btn" ${S.dbOk?'':'disabled'}>Перечитать</button></div>
-     <div class="hint">Поддерживаемые форматы: .json, .xml, .sqlite</div></div></div>`;
+     <div class="row"><input class="inp" value="${S.dbOk?'D:\\Projects\\LP\\rods_catalog.sqlite':'D:\\Projects\\LP\\old\\rods.sqlite'}"><button class="btn">${icon('folder')}Обзор…</button></div>
+     ${S.dbOk?`<div class="hint" style="color:var(--ok)">● Подключено · SQLite · ${catalog.length} записей</div>`:`<div class="info err">✕ Файл не найден. Каталог молниеприёмников недоступен.</div>`}
+     <div class="row" style="margin-top:8px"><button class="btn" ${S.dbOk?'':'disabled title="Сначала подключите файл БД"'} onclick="openMgr()">${icon('cat')}Управление молниеприёмниками…</button></div>
+     <div class="hint">Формат файла: SQLite (.sqlite, .db)</div></div></div>`;
   if(S.stab=='build') c=`<div class="card"><div class="card-h">Построение</div><div class="card-b">
      <div class="g2 field"><div><label class="lbl">Слой зон</label><input class="inp" value="LP_ZONES"></div>
      <div><label class="lbl">Слой молниеприёмников</label><input class="inp" value="LP_RODS"></div></div>
@@ -498,7 +512,7 @@ function settingsPanel(){
 function footer(){
   if(S.view=='settings'){const ne=Object.keys(validate(S.d)).length,dt=dirty();
     const st=ne?`<span class="fst bad">✕ Исправьте ошибки (${ne}) — изменения не сохранены</span>`:dt?`<span class="fst warn">● Есть несохранённые изменения</span>`:S.saved?`<span class="fst ok">✓ Настройки сохранены</span>`:`<span class="fst">Сохранено в профиле пользователя</span>`;
-    return `<div class="actions" style="align-items:center"><button class="btn" onclick="S.d={...DEF};S.saved=false;render()">Сбросить по умолчанию</button>${st}<span style="flex:1"></span><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
+    return `<div class="actions" style="align-items:center">${st}<span style="flex:1"></span><button class="btn" ${dt?'':'disabled'} onclick="S.d={...cfg};render()">Отмена</button><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
   if(S.view=='rods') return '';
   if(S.view=='zones'){const k=S.zsel.length;
     return `<div class="actions" style="align-items:center"><span class="hint" style="margin:0">Выбрано: <b style="color:var(--text)">${k}</b> из ${zones.length}</span><span style="flex:1"></span>
@@ -531,6 +545,31 @@ function modalHtml(){
       ${e?`<div class="info blue">ⓘ Зоны с участием ${r.id} будут перестроены после сохранения.</div>`:''}`,
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${e?'Сохранить':'Добавить'}</button>`);
   }
+  if(S.modal=='mgr'){
+    const m=S.m,e=m.err||{},has=m.sel>=0;
+    return dlg('Молниеприёмники в базе данных',`<div class="mgr">
+      <div class="row" style="margin-bottom:8px"><span class="hint" style="margin:0;flex:1">${icon('folder',12)} D:\\Projects\\LP\\rods_catalog.sqlite · <b style="color:var(--text)">${catalog.length}</b> записей</span></div>
+      <div class="tw"><table class="grid"><tr><th>Наименование</th><th style="width:100px">Тип</th><th style="width:86px;text-align:right;white-space:nowrap">Высота, м</th><th>Описание</th></tr>
+      ${catalog.map((c,i)=>`<tr class="${m.sel==i?'cur':''}" style="cursor:pointer" onclick="mgrPick(${i})"><td><b>${c[0]}</b></td><td>${c[1]}</td><td style="text-align:right">${fx(c[2])}</td><td class="ell" title="${c[3]}" style="color:var(--muted)">${c[3]}</td></tr>`).join('')}
+      </table></div>
+      <div class="mform"><div class="ttl"><span style="flex:1">${has?`Выбрана запись: ${catalog[m.sel][0]}`:'Новая запись'}</span>${has?`<a href="#" style="color:var(--accent);font-weight:400" onclick="mgrPick(-1);return false">Снять выбор</a>`:''}</div>
+       <div style="display:grid;grid-template-columns:1fr 150px 110px;gap:8px" class="field">
+        <div><label class="lbl">Наименование *</label><input class="inp ${e.name?'bad':''}" value="${m.name}" oninput="S.m.name=this.value"></div>
+        <div><label class="lbl">Тип</label><select class="sel" onchange="S.m.type=this.value">${['Стержневой','Мачта','Опора троса','Прожекторная мачта'].map(t=>`<option ${t==m.type?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div><label class="lbl">Высота *</label><div class="unit"><input class="inp ${e.h?'bad':''}" value="${m.h}" oninput="S.m.h=this.value"><i>м</i></div></div>
+       </div>
+       ${e.name?`<div class="ferr" style="margin:-6px 0 6px">✕ ${e.name}</div>`:''}${e.h?`<div class="ferr" style="margin:-6px 0 6px">✕ ${e.h}</div>`:''}
+       <div><label class="lbl">Описание</label><textarea class="inp" rows="2" style="height:auto;padding:5px 8px;resize:vertical" oninput="S.m.desc=this.value">${m.desc}</textarea></div>
+       <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="mgrAdd()">${icon('add')}Добавить</button>
+        <button class="btn" ${has?'':'disabled title="Выберите запись в таблице"'} onclick="mgrUpd()">${icon('edit')}Обновить</button>
+        <button class="btn dng" ${has?'':'disabled title="Выберите запись в таблице"'} onclick="mgrDel()">${icon('del')}Удалить</button>
+        <span style="flex:1"></span>${has?'':'<span class="hint" style="margin:0">Выберите строку для изменения или удаления</span>'}
+       </div>
+       ${m.msg?`<div class="toast">✓ ${m.msg}</div>`:''}
+      </div></div>`,
+     `<button class="btn" onclick="closeM()">Закрыть</button>`,'xl');
+  }
   if(S.modal=='zdel'){
     const sel=S.zsel.map(i=>zones[i]);
     return dlg('Удаление зон защиты',`<div style="font-size:13px;margin-bottom:8px">Удалить выбранные зоны защиты (<b>${sel.length}</b>) с чертежа?</div>
@@ -552,7 +591,7 @@ function modalHtml(){
         <div class="thumb">${icon(c[1]=='Опора троса'?'frame':'zone')}</div><div><b>${c[0]}</b><span>${c[1]} · ${c[3]}</span></div><div style="font-weight:600">${c[2]} м</div></div>`).join('')}</div>
       <div class="g2"><div><label class="lbl">Наименование</label><input class="inp" value="${catalog[S.cat][0]}"></div>
       <div><label class="lbl">Количество вставок</label><input class="inp" type="number" value="1"></div></div>
-      <div class="hint">Обозначение (МП-7, МП-8 …) присваивается автоматически при вставке на чертёж. Источник: rods_catalog.json · 24 записи</div>`,
+      <div class="hint">Обозначение (МП-7, МП-8 …) присваивается автоматически при вставке на чертёж. Источник: rods_catalog.sqlite · ${catalog.length} записей</div>`,
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${icon('pick')}Вставить на чертёж</button>`,'wide');
   }
   if(S.modal=='clear'){
@@ -581,11 +620,11 @@ function render(){
   const za=document.getElementById('zall');if(za){za.indeterminate=S.zsel.length>0&&S.zsel.length<zones.length}
   $('foot').innerHTML=footer();
   document.getElementById('cadscale').textContent=scaleStr(cfg);
-  $('status').innerHTML=`<span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>${S.dbOk?'БД: rods_catalog.json':'БД не подключена'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span><span>RU</span><span style="margin-left:auto">Зон на чертеже: ${zones.length}</span>`;
+  $('status').innerHTML=`<span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>${S.dbOk?'БД: rods_catalog.sqlite':'БД не подключена'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span><span>RU</span><span style="margin-left:auto">Зон на чертеже: ${zones.length}</span>`;
   const o=$('ovl');o.innerHTML=modalHtml();o.classList.toggle('on',!!S.modal);
   drawRods();
   const cmd={rods:'Выберите молниеприёмник',zones:'Отметьте зоны в таблице для удаления',single:'Выберите молниеприёмник или нажмите ⌖',double:'Укажите первый молниеприёмник:',cable:'Укажите опору подвеса троса A:',multi:'Выберите объекты рамкой (неактивные МП отфильтрованы):'};
-  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Укажите точку вставки:':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
+  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Укажите точку вставки:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
 }
 function applyCfg(){if(Object.keys(validate(S.d)).length)return;cfg={...S.d,prec:+S.d.prec};S.d={...cfg};S.saved=true;render()}
 function setView(v){if(v=='settings'&&S.view!='settings'){S.d={...cfg};S.saved=false}S.view=v;if(norms[v])S.rel=Math.min(S.rel,norms[v].rel.length-1);render()}
@@ -594,14 +633,25 @@ function closeM(){S.modal=null;render()}
 function toggleRod(){rods[S.selRow].on=!rods[S.selRow].on;render()}
 function zoomTo(i){S.selRow=i;S.zoom=i;render()}
 function tgMulti(id){S.multi.includes(id)?S.multi=S.multi.filter(x=>x!=id):S.multi.push(id);render()}
+function openMgr(){S.m={sel:-1,name:'',type:'Стержневой',h:'',desc:'',err:{},msg:''};S.modal='mgr';render()}
+function mgrPick(i){const c=catalog[i];S.m=i<0?{sel:-1,name:'',type:'Стержневой',h:'',desc:'',err:{},msg:''}:{sel:i,name:c[0],type:c[1],h:String(c[2]),desc:c[3],err:{},msg:''};render()}
+function mgrVal(){const m=S.m,e={};if(!m.name.trim())e.name='Укажите наименование.';
+  else if(catalog.some((c,i)=>i!=m.sel&&c[0].toLowerCase()==m.name.trim().toLowerCase()))e.name='Запись с таким наименованием уже есть в базе.';
+  const h=parseFloat(String(m.h).replace(',','.'));if(!(h>0&&h<=200))e.h='Высота — число больше 0 и не более 200 м.';
+  m.err=e;m.msg='';return Object.keys(e).length?null:[m.name.trim(),m.type,h,m.desc.trim()]}
+function mgrAdd(){const r=mgrVal();if(r){catalog.push(r);S.m={sel:catalog.length-1,name:r[0],type:r[1],h:String(r[2]),desc:r[3],err:{},msg:`Запись «${r[0]}» добавлена в базу данных`}}render()}
+function mgrUpd(){if(S.m.sel<0)return;const r=mgrVal();if(r){catalog[S.m.sel]=r;S.m.msg=`Изменения «${r[0]}» сохранены в базе данных`}render()}
+function mgrDel(){if(S.m.sel<0)return;const n=catalog[S.m.sel][0];catalog.splice(S.m.sel,1);mgrPick(-1);S.m.msg=`Запись «${n}» удалена из базы данных`;render()}
 function tgZone(i){S.zsel.includes(i)?S.zsel=S.zsel.filter(x=>x!=i):S.zsel=[...S.zsel,i];render()}
 function delZones(){zones=zones.filter((_,i)=>!S.zsel.includes(i));S.zsel=[];S.modal=null;render()}
 function go(i){
   rods.forEach((r,j)=>r.on=j!=2);
   zones=zones0.map(z=>({...z}));
   cfg={...DEF};
+  catalog.length=0;catalog0.forEach(c=>catalog.push([...c]));
   S={...base,...screens[i].set};
   if(!S.d)S.d={...cfg};
+  if(S.modal=='mgr'){S.m={sel:-1,name:'',type:'Стержневой',h:'',desc:'',err:{},msg:''};if(S.mgrSel!=null){const c=catalog[S.mgrSel];S.m={...S.m,sel:S.mgrSel,name:c[0],type:c[1],h:String(c[2]),desc:c[3]}}if(S.mgrErr){S.m={...S.m,name:'',h:'-5',desc:'Новая мачта'};mgrVal()}}
   document.querySelectorAll('#navlist button').forEach((b,j)=>b.classList.toggle('on',i==j));
   $('ann').innerHTML=`<h3>${i+1}. ${screens[i].n}</h3><ul>${screens[i].ann.map(a=>`<li>${a}</li>`).join('')}</ul>`;
   render();
