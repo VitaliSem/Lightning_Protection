@@ -23,16 +23,37 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <!-- Footer: builds the area of the selected model -->
+        <!-- Footer: downloads the documentation of the method on the left, the download result, builds the area of the
+             selected model on the right -->
         <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0"
                 Padding="10">
-            <Button Style="{StaticResource BtnPrimary}" MinWidth="160" HorizontalAlignment="Right"
-                    Command="{Binding SelectedModel.BuildCommand}" AutomationProperties.Name="Build area">
-                <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZone}" Margin="0,0,5,0" />
-                    <TextBlock Text="{loc:Loc Method_BuildArea}" />
-                </StackPanel>
-            </Button>
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Margin="0,0,10,0"
+                        Command="{Binding DownloadDocumentationCommand}" AutomationProperties.Name="Download documentation"
+                        ToolTip="{loc:Loc Method_DownloadDocumentationToolTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconDoc}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Method_DownloadDocumentation}" />
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" MinWidth="160" Margin="10,0,0,0"
+                        Command="{Binding SelectedModel.BuildCommand}" AutomationProperties.Name="Build area">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconZone}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Method_BuildArea}" />
+                    </StackPanel>
+                </Button>
+                <Grid VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DocumentationMessage}" FontSize="11.5" Foreground="{StaticResource OkBrush}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding DocumentationMessage}"
+                               AutomationProperties.Name="Documentation result"
+                               Visibility="{Binding HasDocumentationMessage, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding DocumentationError}" FontSize="11.5" Foreground="{StaticResource DangerBrush}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding DocumentationError}"
+                               AutomationProperties.Name="Documentation error"
+                               Visibility="{Binding HasDocumentationError, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </DockPanel>
         </Border>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">

@@ -429,6 +429,21 @@
   <data name="Method_BuildArea" xml:space="preserve">
     <value>Build area</value>
   </data>
+  <data name="Method_DownloadDocumentation" xml:space="preserve">
+    <value>Download documentation</value>
+  </data>
+  <data name="Method_DownloadDocumentationToolTip" xml:space="preserve">
+    <value>Saves the documents of the calculation method (the section of the standard and the check calculations) as a zip archive</value>
+  </data>
+  <data name="Method_DocumentationSaved" xml:space="preserve">
+    <value>Documentation saved: {0}</value>
+  </data>
+  <data name="Method_DocumentationFailed" xml:space="preserve">
+    <value>Could not save the documentation: {0}</value>
+  </data>
+  <data name="Method_DocumentationFilter" xml:space="preserve">
+    <value>Zip archive (*.zip)|*.zip</value>
+  </data>
   <data name="Method_CalculationModel" xml:space="preserve">
     <value>Calculation model</value>
   </data>

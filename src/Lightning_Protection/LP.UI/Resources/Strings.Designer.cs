@@ -1242,7 +1242,52 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Method_BuildArea", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not save the documentation: {0}.
+        /// </summary>
+        public static string Method_DocumentationFailed {
+            get {
+                return ResourceManager.GetString("Method_DocumentationFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Zip archive (*.zip)|*.zip.
+        /// </summary>
+        public static string Method_DocumentationFilter {
+            get {
+                return ResourceManager.GetString("Method_DocumentationFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Documentation saved: {0}.
+        /// </summary>
+        public static string Method_DocumentationSaved {
+            get {
+                return ResourceManager.GetString("Method_DocumentationSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download documentation.
+        /// </summary>
+        public static string Method_DownloadDocumentation {
+            get {
+                return ResourceManager.GetString("Method_DownloadDocumentation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Saves the documents of the calculation method (the section of the standard and the check calculations) as a zip archive.
+        /// </summary>
+        public static string Method_DownloadDocumentationToolTip {
+            get {
+                return ResourceManager.GetString("Method_DownloadDocumentationToolTip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Calculation model.
         /// </summary>

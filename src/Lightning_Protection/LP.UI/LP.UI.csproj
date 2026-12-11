@@ -29,4 +29,15 @@
         </Compile>
     </ItemGroup>
 
+    <!-- The documents of the calculation methods (docs/methodologies/<id>/**);
+    WithCulture="false" keeps the dotted file names from being read as cultures -->
+    <ItemGroup>
+        <EmbeddedResource Include="..\..\..\docs\methodologies\**\*" Visible="false" WithCulture="false"
+                          LogicalName="Methodologies\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+        <Reference Include="System.IO.Compression" />
+    </ItemGroup>
+
 </Project>

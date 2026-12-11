@@ -1,7 +1,9 @@
 using System.Windows;
+using LP.UI.Resources;
 using LP.UI.ViewModels.LightningProtectors;
 using LP.UI.ViewModels.ProtectionAreas;
 using LP.UI.Views.Dialogs;
+using Microsoft.Win32;
 
 namespace LP.UI.Services;
 
@@ -35,6 +37,20 @@ public class DialogService(Window owner) : IDialogService
             _owner.Show();
             _owner.Activate();
         }
+    }
+
+    public string? AskArchiveSavePath(string suggestedFileName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            FileName = suggestedFileName,
+            DefaultExt = ".zip",
+            Filter = Strings.Method_DocumentationFilter,
+            AddExtension = true,
+            OverwritePrompt = true
+        };
+
+        return dialog.ShowDialog(_owner) == true ? dialog.FileName : null;
     }
 
     /// <summary>
