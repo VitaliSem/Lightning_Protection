@@ -37,16 +37,23 @@
             <!-- Satellite assemblies with the translated UI texts, one folder per language (ru-RU\LP.UI.resources.dll) -->
             <Net48Satellite Include="$(PluginOutputDir)net48\*\*.resources.dll" />
             <Net8Satellite Include="$(PluginOutputDir)net8.0-windows\*\*.resources.dll" />
+            <!-- The native SQLite library (x64 only, like AutoCAD), kept at the runtimes\ path SQLitePCLRaw and LP.Plugin.deps.json expect -->
+            <Net48Native Include="$(PluginOutputDir)net48\runtimes\win-x64\native\*.dll" />
+            <Net8Native Include="$(PluginOutputDir)net8.0-windows\runtimes\win-x64\native\*.dll" />
         </ItemGroup>
 
         <Error Condition="'@(Net48Assembly)' == ''" Text="No net48 assemblies found in $(PluginOutputDir)net48." />
         <Error Condition="'@(Net8Assembly)' == ''" Text="No net8.0-windows assemblies found in $(PluginOutputDir)net8.0-windows." />
+        <Error Condition="'@(Net48Native)' == ''" Text="No native SQLite library found in $(PluginOutputDir)net48\runtimes\win-x64\native." />
+        <Error Condition="'@(Net8Native)' == ''" Text="No native SQLite library found in $(PluginOutputDir)net8.0-windows\runtimes\win-x64\native." />
 
         <Copy SourceFiles="@(BundleSource)" DestinationFiles="@(BundleSource->'$(BundleStageDir)%(RecursiveDir)%(Filename)%(Extension)')" />
         <Copy SourceFiles="@(Net48Assembly)" DestinationFolder="$(BundleStageDir)Contents\net48\" />
         <Copy SourceFiles="@(Net8Assembly)" DestinationFolder="$(BundleStageDir)Contents\net8\" />
         <Copy SourceFiles="@(Net48Satellite)" DestinationFiles="@(Net48Satellite->'$(BundleStageDir)Contents\net48\%(RecursiveDir)%(Filename)%(Extension)')" />
         <Copy SourceFiles="@(Net8Satellite)" DestinationFiles="@(Net8Satellite->'$(BundleStageDir)Contents\net8\%(RecursiveDir)%(Filename)%(Extension)')" />
+        <Copy SourceFiles="@(Net48Native)" DestinationFolder="$(BundleStageDir)Contents\net48\runtimes\win-x64\native\" />
+        <Copy SourceFiles="@(Net8Native)" DestinationFolder="$(BundleStageDir)Contents\net8\runtimes\win-x64\native\" />
 
         <!-- The staged manifest gets the version of Directory.Build.props -->
         <XmlPoke XmlInputPath="$(BundleStageDir)PackageContents.xml"

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <LangVersion>12</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <!-- netstandard2.0 for the net48 plugin (AutoCAD 2024), net8.0 for the net8.0-windows plugin (AutoCAD 2025+) -->
+        <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <!-- EF Core 3.1 is the last version that runs on .NET Framework -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="3.1.32" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\LP.Core\LP.Core.csproj" />
+    </ItemGroup>
+
+</Project>
