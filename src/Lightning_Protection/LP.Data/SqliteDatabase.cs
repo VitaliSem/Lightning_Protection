@@ -45,7 +45,7 @@ public static class SqliteDatabase
         {
             connection?.Dispose();
 
-            return OperationResult<SqliteConnection>.Fail($"The database cannot be opened: {ex.Message}", ex);
+            return OperationResult<SqliteConnection>.Fail($"The database cannot be opened: {ex.GetBaseException().Message}", ex);
         }
     }
 }
