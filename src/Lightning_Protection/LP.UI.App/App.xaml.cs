@@ -1,7 +1,6 @@
 using System.Windows;
 using LP.Core.Services;
 using LP.Data;
-using LP.Data.Providers.Sqlite;
 using LP.Data.Repositories;
 using LP.UI.App.Services;
 
@@ -20,9 +19,8 @@ public partial class App : Application
 
         var settings = new JsonSettingsStore(System.IO.Path.Combine(AppContext.BaseDirectory, "defaults.json"), JsonSettingsStore.GetUserSettingsPath());
 
-        var optionsFactory = new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault());
-        var database = new SqliteDatabaseFileConnection(optionsFactory);
-        var records = new LightningProtectorRecordRepositoryFactory(optionsFactory);
+        var database = new SqliteDatabaseFileConnection();
+        var records = new LightningProtectorRecordRepositoryFactory();
 
         var window = new MainWindow(protectors, areas, new InMemoryDrawingSettingsRepository(), settings, database, records);
         MainWindow = window;

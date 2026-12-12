@@ -1,9 +1,5 @@
-using LP.Core.Helpers;
 using LP.Core.Interfaces;
-using LP.Core.Models.Database;
-using LP.Core.Models.Settings;
 using LP.Data;
-using LP.Data.Providers.Sqlite;
 using LP.Data.Repositories;
 
 namespace LP.Plugin.Settings;
@@ -14,17 +10,7 @@ namespace LP.Plugin.Settings;
 /// </summary>
 public static class PluginDatabase
 {
-    public static DatabaseOptions CreateOptions(ApplicationSettings settings)
-    {
-        var path = DatabasePathHelper.Resolve(settings);
+    public static IDatabaseConnection CreateConnection() => new SqliteDatabaseFileConnection();
 
-        return SqliteDatabaseProvider.CreateOptions(path, createIfMissing: DatabasePathHelper.IsUserDatabasePath(path));
-    }
-
-    public static DbContextOptionsFactory CreateOptionsFactory() => new(DatabaseProviderRegistry.CreateDefault());
-
-    public static IDatabaseConnection CreateConnection() => new SqliteDatabaseFileConnection(CreateOptionsFactory());
-
-    public static ILightningProtectorRecordRepositoryFactory CreateRecordRepositoryFactory() =>
-        new LightningProtectorRecordRepositoryFactory(CreateOptionsFactory());
+    public static ILightningProtectorRecordRepositoryFactory CreateRecordRepositoryFactory() => new LightningProtectorRecordRepositoryFactory();
 }

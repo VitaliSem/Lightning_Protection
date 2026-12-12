@@ -55,7 +55,7 @@ LightningProtection.bundle/
     │   ├── LP.UI.dll
     │   ├── LP.Core.dll
     │   ├── LP.Data.dll
-    │   ├── Microsoft.EntityFrameworkCore*.dll, Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll, …
+    │   ├── Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll, System.* polyfills
     │   ├── runtimes/win-x64/native/
     │   │   └── e_sqlite3.dll
     │   └── ru-RU/
@@ -66,14 +66,14 @@ LightningProtection.bundle/
         ├── LP.UI.dll
         ├── LP.Core.dll
         ├── LP.Data.dll
-        ├── Microsoft.EntityFrameworkCore*.dll, Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll, …
+        ├── Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll
         ├── runtimes/win-x64/native/
         │   └── e_sqlite3.dll
         └── ru-RU/
             └── LP.UI.resources.dll
 ```
 
-`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The Entity Framework Core and SQLite assemblies are the plugin's NuGet dependencies, EF Core 3.1 for `net48` and EF Core 8 for `net8` (`docs/database.md`); the native SQLite library is shipped for x64 only, like AutoCAD. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
+`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The SQLite assemblies are the plugin's NuGet dependencies, `Microsoft.Data.Sqlite` 8 for both targets (on `net48` with the `System.*` polyfills it needs; `docs/database.md`); the native SQLite library is shipped for x64 only, like AutoCAD. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
 
 The sources of the non-built files are in `src/Lightning_Protection/LightningProtection.Installer/Bundle/`.
 
