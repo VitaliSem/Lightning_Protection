@@ -5,4 +5,5 @@ public enum SettingsTab
     General,
     Drawing,
     Building,
+    Database,
 }

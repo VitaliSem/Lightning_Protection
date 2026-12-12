@@ -13,13 +13,14 @@ Project-specific guidance for `LP.Data`, the Entity Framework Core boundary of t
 ## Structure
 
 - `Providers/IDatabaseProvider` — one database engine: its `Name` (the `DatabaseOptions.Provider` that selects it, matched ignoring case), `Prepare` (what the database needs before it is opened; never changes other files) and `Configure` (the EF provider on a `DbContextOptionsBuilder`).
-- `Providers/Sqlite/SqliteDatabaseProvider` — the only SQLite-aware code. `CreateOptions(path)` gives the `DatabaseOptions` of a database file (opened read-write, created when missing); `Prepare` creates the folder of the file (nothing for `:memory:`).
+- `Providers/Sqlite/SqliteDatabaseProvider` — the only SQLite-aware code. `CreateOptions(path)` gives the `DatabaseOptions` of a database file (opened read-write, created when missing; `CreateOptions(path, createIfMissing: false)` never creates it); `Prepare` creates the folder of the file (nothing for `:memory:`).
 - `DatabaseProviderRegistry` — the providers by name; `CreateDefault()` registers SQLite; `Find` fails for an empty or unknown name.
 - `DbContextOptionsFactory` — `Create<TContext>(DatabaseOptions)`: the `DbContextOptions<TContext>` of the selected provider, after its `Prepare`. Every context takes its options in its constructor; none configures a provider in `OnConfiguring`.
 - `DatabaseConnectionCheck` — `Check(DatabaseOptions)`: opens and closes the database through an empty private context (a new SQLite file is created empty).
+- `Providers/Sqlite/SqliteDatabaseFileConnection` — implements LP.Core `IDatabaseConnection` for the Database tab of the settings: `Check(path)` returns a `DatabaseConnectionState`. Only the default per-user database is created when missing; a chosen file that is missing is `FileNotFound` (nothing is created), one that cannot be opened or is not a SQLite database (`PRAGMA schema_version` fails) is `Failed` with the reason in the message. It creates no tables and clears the connection from the pool (net8), so the checked file is not kept open. Never falls back to another file.
 - `LightningProtectionDbContext` — the application context. `LightningProtectors` (`Entities/LightningProtectorEntity`) maps to the table `lightning_protectors` with the snake_case columns `id` (GUID, set by the code), `name` and `type` (required), `height` (metres, required), `description` (optional) and `created_at` (UTC, read back as `DateTimeKind.Utc` because SQLite keeps no kind). The column lengths come from LP.Core `LightningProtectorRecordService`.
 - `Repositories/LightningProtectorRecordRepository` — implements LP.Core `ILightningProtectorRecordRepository`: `Create` (new id, UTC creation time), `Update` (keeps id and creation time), `Delete`, `GetAll` (sorted by the database: creation order, then name in the provider's default collation, case-sensitive in SQLite) and `Count`. `LightningProtectorRecordService.Validate` checks the values before the database is touched; an unknown id fails. Each operation opens its own context and calls `EnsureCreated` first.
-- LP.Core holds what is not EF: `DatabaseOptions`, `LightningProtectorRecord` / `LightningProtectorRecordDto` (`Models/Database/`), `ILightningProtectorRecordRepository`, `LightningProtectorRecordService` (validation), `DatabaseConstants` (file name, folder, provider names) and `DatabasePathHelper.GetUserDatabasePath()`.
+- LP.Core holds what is not EF: `DatabaseOptions`, `LightningProtectorRecord` / `LightningProtectorRecordDto` (`Models/Database/`), `ILightningProtectorRecordRepository`, `LightningProtectorRecordService` (validation), `DatabaseConstants` (file name, folder, extensions, provider names), `DatabasePathHelper` (`GetUserDatabasePath`, `Resolve`, `IsUserDatabasePath`, `Validate`), `IDatabaseConnection` and `DatabaseConnectionState`.
 
 All methods return `OperationResult` and never throw across the project boundary.
 
@@ -34,7 +35,7 @@ Nothing else in the common code changes.
 
 ## Scope so far
 
-One entity, the lightning protector records, with its persistence methods and no business logic on top yet; nothing in LP.Plugin opens the database yet (`LP.Plugin/Settings/PluginDatabase` gives the options and factory for the follow-up tasks).
+One entity, the lightning protector records, with its persistence methods and no business logic on top yet; nothing in LP.Plugin reads or writes records yet. `LP.Plugin/Settings/PluginDatabase` gives the options of the database file of the settings (`CreateOptions(settings)`, created only for the default file), the factory, and the `SqliteDatabaseFileConnection` the settings window checks the file with; LP.UI.App references LP.Data for the same check.
 
 The schema comes from `EnsureCreated`, which creates the tables only in a database that has none. The next entity therefore needs migrations (or another schema strategy) that work with both EF Core versions, otherwise existing database files will lack its table.
 

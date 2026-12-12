@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using LP.UI.Resources;
 using LP.UI.ViewModels.LightningProtectors;
@@ -48,6 +49,22 @@ public class DialogService(Window owner) : IDialogService
             Filter = Strings.Method_DocumentationFilter,
             AddExtension = true,
             OverwritePrompt = true
+        };
+
+        return dialog.ShowDialog(_owner) == true ? dialog.FileName : null;
+    }
+
+    public string? AskDatabaseOpenPath(string currentPath)
+    {
+        var folder = Path.GetDirectoryName(currentPath);
+
+        var dialog = new OpenFileDialog
+        {
+            FileName = Path.GetFileName(currentPath),
+            InitialDirectory = Directory.Exists(folder) ? folder : "",
+            Filter = Strings.Settings_DatabaseFilter,
+            CheckFileExists = true,
+            Multiselect = false
         };
 
         return dialog.ShowDialog(_owner) == true ? dialog.FileName : null;

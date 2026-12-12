@@ -24,6 +24,18 @@ public class SqliteDatabaseProviderTests : IDisposable
     }
 
     [Fact]
+    public void CreateOptions_NotCreatingIfMissing_OpensReadWriteOnly()
+    {
+        var path = Path.Combine(_folder.Path, "catalog.db");
+
+        var options = SqliteDatabaseProvider.CreateOptions(path, createIfMissing: false);
+
+        var builder = new SqliteConnectionStringBuilder(options.ConnectionString);
+        Assert.Equal(path, builder.DataSource);
+        Assert.Equal(SqliteOpenMode.ReadWrite, builder.Mode);
+    }
+
+    [Fact]
     public void Prepare_MissingFolder_CreatesFolderOnly()
     {
         var dataFolder = Path.Combine(_folder.Path, "Data");

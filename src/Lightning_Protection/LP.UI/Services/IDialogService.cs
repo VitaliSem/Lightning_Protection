@@ -20,4 +20,7 @@ public interface IDialogService
 
     /// <summary>Asks where to save a zip archive; returns the chosen path, or null when the user cancels.</summary>
     string? AskArchiveSavePath(string suggestedFileName);
+
+    /// <summary>Asks for an existing SQLite database file; returns the chosen path, or null when the user cancels.</summary>
+    string? AskDatabaseOpenPath(string currentPath);
 }

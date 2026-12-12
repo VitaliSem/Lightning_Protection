@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using LP.Core.Constants;
 using LP.Core.Enums;
@@ -11,6 +12,7 @@ namespace LP.Core.Models.Settings
         public string InactiveProtectorsLayer { get; set; } = LayerConstants.InactiveProtectors;
         public string ProtectionAreasLayer { get; set; } = LayerConstants.ProtectionAreas;
         public string ProtectionAreaLabelsLayer { get; set; } = LayerConstants.ProtectionAreaLabels;
+        public string DatabasePath { get; set; }
 
         public static ApplicationSettings CreateDefault()
         {
@@ -66,7 +68,8 @@ namespace LP.Core.Models.Settings
                 && string.Equals(ActiveProtectorsLayer, other.ActiveProtectorsLayer)
                 && string.Equals(InactiveProtectorsLayer, other.InactiveProtectorsLayer)
                 && string.Equals(ProtectionAreasLayer, other.ProtectionAreasLayer)
-                && string.Equals(ProtectionAreaLabelsLayer, other.ProtectionAreaLabelsLayer);
+                && string.Equals(ProtectionAreaLabelsLayer, other.ProtectionAreaLabelsLayer)
+                && string.Equals(DatabasePath, other.DatabasePath, StringComparison.OrdinalIgnoreCase);
         }
 
         public override int GetHashCode()
@@ -84,6 +87,8 @@ namespace LP.Core.Models.Settings
                     ProtectionAreaLabelsLayer
                 })
                     hash = hash * 31 + (value == null ? 0 : value.GetHashCode());
+
+                hash = hash * 31 + (DatabasePath == null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(DatabasePath));
 
                 return hash;
             }

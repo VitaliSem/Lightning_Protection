@@ -16,6 +16,7 @@ public class SettingsPageTests
 {
     private readonly FakeSettingsStore _store = new();
     private readonly FakeDrawingSettingsRepository _drawing = new();
+    private readonly FakeDatabaseConnection _database = new();
 
     [Fact]
     public void GeneralTab_ShowsTheSavedLanguage() =>
@@ -54,6 +55,17 @@ public class SettingsPageTests
             Assert.True(page.IsDirty);
         });
 
+    [Fact]
+    public void DatabaseTab_ShowsTheDatabaseFileAndItsConnection() =>
+        WithWindow((page, window) =>
+        {
+            page.IsDatabaseTabSelected = true;
+            Pump();
+
+            Assert.Equal(page.Database.Path, Named<TextBox>(window, "Database file").Text);
+            Assert.True(Named<TextBlock>(window, "Database connected").IsVisible);
+        });
+
     private void WithWindow(Action<SettingsPageViewModel, Window> test)
     {
         Exception? error = null;
@@ -64,7 +76,7 @@ public class SettingsPageTests
 
             try
             {
-                var page = new SettingsPageViewModel(_store, _drawing);
+                var page = new SettingsPageViewModel(_store, _drawing, new FakeDialogService(), _database);
                 window.Content = new SettingsPage { DataContext = page };
                 window.Show();
                 Pump();

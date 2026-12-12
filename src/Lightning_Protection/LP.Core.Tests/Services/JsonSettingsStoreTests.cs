@@ -308,6 +308,90 @@ public class JsonSettingsStoreTests : IDisposable
         Assert.False(File.Exists(_userPath));
     }
 
+    // -------------------------------------------------------------------------
+    // Database
+    // -------------------------------------------------------------------------
+
+    private static string DatabaseJson(string path) =>
+        "{ \"schemaVersion\": 1, \"database\": { \"path\": \"" + path.Replace(@"\", @"\\") + "\" } }";
+
+    [Fact]
+    public void Load_NoDatabaseSection_HasNoDatabasePath()
+    {
+        WriteFile(_userPath, LanguageJson("en-US"));
+
+        var result = CreateStore().Load();
+
+        Assert.Null(result.Result.DatabasePath);
+        Assert.Null(result.Message);
+    }
+
+    [Fact]
+    public void Load_UserDatabasePath_OverridesTheDefaultsFile()
+    {
+        WriteFile(_defaultsPath, DatabaseJson(@"C:\Shared\catalog.db"));
+        WriteFile(_userPath, DatabaseJson(@"D:\Projects\LP\rods_catalog.sqlite"));
+
+        var result = CreateStore().Load();
+
+        Assert.Equal(@"D:\Projects\LP\rods_catalog.sqlite", result.Result.DatabasePath);
+    }
+
+    [Theory]
+    [InlineData(@"rods_catalog.sqlite")]
+    [InlineData(@"D:\Projects\LP\rods_catalog.json")]
+    public void Load_InvalidDatabasePath_KeepsThePreviousPathWithWarning(string path)
+    {
+        WriteFile(_defaultsPath, DatabaseJson(@"C:\Shared\catalog.db"));
+        WriteFile(_userPath, DatabaseJson(path));
+
+        var result = CreateStore().Load();
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(@"C:\Shared\catalog.db", result.Result.DatabasePath);
+        Assert.Contains("invalid database path", result.Message);
+    }
+
+    [Fact]
+    public void Save_DatabasePath_WritesTheDatabaseSectionAndRoundTrips()
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.DatabasePath = @"D:\Projects\LP\rods_catalog.db";
+
+        var saved = CreateStore().Save(settings);
+
+        Assert.True(saved.IsSuccess, saved.Message);
+        Assert.Contains("\"database\"", File.ReadAllText(_userPath));
+        Assert.Equal(@"D:\Projects\LP\rods_catalog.db", CreateStore().Load().Result.DatabasePath);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Save_NoDatabasePath_WritesNoDatabaseSection(string path)
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.DatabasePath = path;
+
+        var saved = CreateStore().Save(settings);
+
+        Assert.True(saved.IsSuccess, saved.Message);
+        Assert.Null(saved.Result.DatabasePath);
+        Assert.DoesNotContain("\"database\"", File.ReadAllText(_userPath));
+    }
+
+    [Fact]
+    public void Save_InvalidDatabasePath_FailsAndWritesNothing()
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.DatabasePath = @"D:\Projects\LP\rods_catalog.xml";
+
+        var result = CreateStore().Save(settings);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(File.Exists(_userPath));
+    }
+
     [Fact]
     public void GetDefaultsPath_IsResourcesFolderNextToAssemblyFolder()
     {

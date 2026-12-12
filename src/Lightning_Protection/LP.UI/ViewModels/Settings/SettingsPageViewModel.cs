@@ -6,13 +6,14 @@ using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.UI.Infrastructure;
 using LP.UI.Resources;
+using LP.UI.Services;
 using LP.UI.ViewModels.Settings.Tabs;
 
 namespace LP.UI.ViewModels.Settings;
 
 /// <summary>
 /// The settings page: the tab strip, Apply, Drop to default and the status, shared by every tab; each tab has its own
-/// view model. The General and Building tabs edit one draft of the application settings, saved as the user's settings
+/// view model. The General, Database and Building tabs edit one draft of the application settings, saved as the user's settings
 /// on Apply (changed layer names first rename the drawing layers) and reset to the defaults on Drop to default (saved
 /// on the next Apply). The Drawing tab edits settings of the active drawing instead: Apply writes them to the drawing,
 /// never to the settings files, and they have no defaults (Drop to default leaves them).
@@ -26,20 +27,23 @@ public class SettingsPageViewModel : PageViewModel
     private string _failureMessage = "";
     private SettingsTab _selectedTab = SettingsTab.General;
 
-    public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings)
+    public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings, IDialogService dialogService,
+        IDatabaseConnection database)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
 
         General = new GeneralSettingsViewModel(OnDraftChanged);
         Drawing = new DrawingSettingsViewModel(drawingSettings, OnDraftChanged);
+        Database = new DatabaseSettingsViewModel(dialogService, database, OnDraftChanged);
         Building = new BuildingSettingsViewModel(drawingSettings, OnDraftChanged);
 
         _saved = Load(_store.Load).Result ?? ApplicationSettings.CreateDefault();
         General.Show(_saved);
+        Database.Show(_saved, _saved);
         Building.Show(_saved);
         Drawing.Load();
 
-        ApplyCommand = new RelayCommand(Apply, () => IsDirty && !Drawing.HasPrecisionError && !Building.HasLayerError);
+        ApplyCommand = new RelayCommand(Apply, () => IsDirty && !HasError);
         DropToDefaultCommand = new RelayCommand(DropToDefault);
     }
 
@@ -54,6 +58,8 @@ public class SettingsPageViewModel : PageViewModel
     public GeneralSettingsViewModel General { get; }
 
     public DrawingSettingsViewModel Drawing { get; }
+
+    public DatabaseSettingsViewModel Database { get; }
 
     public BuildingSettingsViewModel Building { get; }
 
@@ -70,6 +76,7 @@ public class SettingsPageViewModel : PageViewModel
 
             OnPropertyChanged(nameof(IsGeneralTabSelected));
             OnPropertyChanged(nameof(IsDrawingTabSelected));
+            OnPropertyChanged(nameof(IsDatabaseTabSelected));
             OnPropertyChanged(nameof(IsBuildingTabSelected));
         }
     }
@@ -91,6 +98,16 @@ public class SettingsPageViewModel : PageViewModel
         {
             if (value)
                 SelectedTab = SettingsTab.Drawing;
+        }
+    }
+
+    public bool IsDatabaseTabSelected
+    {
+        get => SelectedTab == SettingsTab.Database;
+        set
+        {
+            if (value)
+                SelectedTab = SettingsTab.Database;
         }
     }
 
@@ -136,6 +153,7 @@ public class SettingsPageViewModel : PageViewModel
     public override void Refresh()
     {
         Drawing.Load();
+        Database.Refresh();
         OnPropertyChanged(nameof(IsDirty));
 
         if (Status == SettingsStatus.Unsaved && !IsDirty)
@@ -147,11 +165,12 @@ public class SettingsPageViewModel : PageViewModel
     {
         General.OnLanguageChanged();
         Drawing.OnLanguageChanged();
+        Database.OnLanguageChanged();
         Building.OnLanguageChanged();
         OnPropertyChanged(string.Empty);
     }
 
-    // The application settings of the General and Building tabs.
+    // The application settings of the General, Database and Building tabs.
     private ApplicationSettings Draft
     {
         get
@@ -159,11 +178,15 @@ public class SettingsPageViewModel : PageViewModel
             var draft = new ApplicationSettings();
 
             General.WriteTo(draft);
+            Database.WriteTo(draft);
             Building.WriteTo(draft);
 
             return draft;
         }
     }
+
+    // A value of some tab that cannot be applied.
+    private bool HasError => Drawing.HasPrecisionError || Database.HasDatabaseError || Building.HasLayerError;
 
     private bool IsApplicationDirty => !Draft.Equals(_saved);
 
@@ -173,7 +196,7 @@ public class SettingsPageViewModel : PageViewModel
     /// </summary>
     private void Apply()
     {
-        if (Drawing.HasPrecisionError || Building.HasLayerError)
+        if (HasError)
             return;
 
         var languageChanged = false;
@@ -236,6 +259,7 @@ public class SettingsPageViewModel : PageViewModel
 
         _saved = saved.Result;
         General.Show(_saved);
+        Database.Show(_saved, _saved);
         Building.Show(_saved);
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(IsDirty));
@@ -248,6 +272,7 @@ public class SettingsPageViewModel : PageViewModel
         ApplicationSettings defaults = Load(_store.LoadDefaults).Result ?? ApplicationSettings.CreateDefault();
 
         General.Show(defaults);
+        Database.Show(defaults, _saved);
         Building.Show(defaults);
         OnDraftChanged();
     }
