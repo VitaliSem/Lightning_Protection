@@ -1,0 +1,91 @@
+CLAUDE.md
+  s_926f7c7bcb7a09::t_79dad420fe8fc4 110,117
+docs/database.md
+  s_926f7c7bcb7a09::t_49d25c127b1f50 5,28-29
+src/Lightning_Protection/Directory.Build.props
+  s_926f7c7bcb7a09::t_32ccdd4f570f11 7
+src/Lightning_Protection/LP.Core/Enums/DatabaseConnectionState.cs
+  s_926f7c7bcb7a09::t_8b50807f8547c0 8-9
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRecordRepositoryFactory.cs
+  s_926f7c7bcb7a09::t_f0172d95f99ee7 1-14
+src/Lightning_Protection/LP.Data/AGENTS.md
+  s_926f7c7bcb7a09::t_ae3a7695ad7d35 20,22-23,39-41
+src/Lightning_Protection/LP.Plugin/Commands/UserInterfaceCommands.cs
+  s_926f7c7bcb7a09::t_d1955782e3b717 39-40
+src/Lightning_Protection/LP.Plugin/Settings/PluginDatabase.cs
+  s_926f7c7bcb7a09::t_7367b7fe04da08 7,24,27-29
+src/Lightning_Protection/LP.UI.App/App.xaml.cs
+  s_926f7c7bcb7a09::t_d358b55e8286d2 5,23-25,27
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRecordRepositoryFactory.cs
+  s_926f7c7bcb7a09::t_41c995cc27d82c 1-23
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorRecordsViewModelTests.cs
+  s_926f7c7bcb7a09::t_91631eaefce11f 1-238
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_926f7c7bcb7a09::t_3983289e642e58 20-21
+src/Lightning_Protection/LP.UI.Tests/Views/LightningProtectorRecordsDialogTests.cs
+  s_926f7c7bcb7a09::t_a589727c090875 1-106
+src/Lightning_Protection/LP.UI.Tests/Views/SettingsPageTests.cs
+  s_926f7c7bcb7a09::t_b630e227bf8bf0 67,80-81
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_926f7c7bcb7a09::t_1f434dc6e77565 36,40,43,155-157,167,177
+src/Lightning_Protection/LP.UI/MainWindow.xaml.cs
+  s_926f7c7bcb7a09::t_33059ceab9d859 13-14,17
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_926f7c7bcb7a09::t_b0d004226adf16 1804-1812,2262-2423
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_926f7c7bcb7a09::t_3add07081d971f 681-683,772-825
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_926f7c7bcb7a09::t_10b77766d7d0dd 681-683,772-825
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_926f7c7bcb7a09::t_dded5c6761b160 28,38
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_926f7c7bcb7a09::t_7f5dbf4e40a71e 31,37
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorRecordsDialog.xaml
+  s_926f7c7bcb7a09::t_6e62cc26e3db84 1-205
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorRecordsDialog.xaml.cs
+  s_926f7c7bcb7a09::t_073ec0ed1846ef 1-13
+src/Lightning_Protection/LP.UI/Views/Settings/DatabaseSettingsTab.xaml
+  s_926f7c7bcb7a09::t_d7c47e9e720b92 50-59
+src/Lightning_Protection/LP.Data.Tests/Providers/Sqlite/SqliteDatabaseFileConnectionTests.cs
+  s_926f7c7bcb7a09::t_ea92f9d33e8eb8 3,31-71,85-124
+src/Lightning_Protection/LP.Data.Tests/Repositories/LightningProtectorRecordRepositoryFactoryTests.cs
+  s_926f7c7bcb7a09::t_2610c956ebd1fe 1-49
+src/Lightning_Protection/LP.Data.Tests/Repositories/LightningProtectorRecordRepositoryTests.cs
+  s_926f7c7bcb7a09::t_ba729f1ac7b489 56-68
+src/Lightning_Protection/LP.Data/Providers/Sqlite/SqliteDatabaseFileConnection.cs
+  s_926f7c7bcb7a09::t_987a30e910d2d7 1,14-15,31,38-40,46,58-60,69-119
+src/Lightning_Protection/LP.Data/Repositories/LightningProtectorRecordRepositoryFactory.cs
+  s_926f7c7bcb7a09::t_8a708de1835a11 1-31
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDialogService.cs
+  s_926f7c7bcb7a09::t_b18cdca0eff0b8 4,68-77
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRecordRepository.cs
+  s_926f7c7bcb7a09::t_42b443da00582b 1-75
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_926f7c7bcb7a09::t_5c19344ab24de9 16,18,1092-1109,1156-1206
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_926f7c7bcb7a09::t_2c86bb58397946 6,29-31
+src/Lightning_Protection/LP.UI/Services/IDialogService.cs
+  s_926f7c7bcb7a09::t_15ece94659b4d1 3,27-29
+src/Lightning_Protection/LP.UI/ViewModels/Settings/LightningProtectorRecordItemViewModel.cs
+  s_926f7c7bcb7a09::t_3e6aa208b9979f 1-25
+src/Lightning_Protection/LP.UI/ViewModels/Settings/LightningProtectorRecordsViewModel.cs
+  s_926f7c7bcb7a09::t_cfa5200e026845 1-310
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/DatabaseSettingsViewModel.cs
+  s_926f7c7bcb7a09::t_b77de192871bac 14-15,22,30-31,35,39,62-63,72-73,79-80,111-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf6c9059d534880d49051b6e138e03f17ef3c9ce",
+  "prompts": {},
+  "sessions": {
+    "s_926f7c7bcb7a09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f4468811-2c01-4c43-bb96-55b5e30b9d70",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
