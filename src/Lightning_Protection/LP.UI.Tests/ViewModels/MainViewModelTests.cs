@@ -16,7 +16,8 @@ public class MainViewModelTests
     private readonly FakeSettingsStore _settings = new();
     private readonly FakeLanguageSwitcher _language = new();
 
-    private MainViewModel Create() => new(_protectors, _areas, _dialogService, _drawingSettings, _settings, _language);
+    private MainViewModel Create() =>
+        new(_protectors, _areas, _dialogService, _drawingSettings, _settings, new FakeDatabaseConnection(), _language);
 
     private static CalculationMethodPageViewModel MethodPage(MainViewModel main) =>
         main.Pages.OfType<CalculationMethodPageViewModel>().First();

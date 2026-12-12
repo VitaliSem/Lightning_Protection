@@ -12,6 +12,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\LP.Core\LP.Core.csproj" />
+        <ProjectReference Include="..\LP.Data\LP.Data.csproj" />
         <ProjectReference Include="..\LP.UI\LP.UI.csproj" />
     </ItemGroup>
 

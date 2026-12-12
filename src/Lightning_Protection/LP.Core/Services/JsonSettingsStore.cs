@@ -67,6 +67,16 @@ namespace LP.Core.Services
             if (!layers.IsSuccess)
                 return OperationResult<ApplicationSettings>.Fail(layers.Message);
 
+            var databasePath = string.IsNullOrWhiteSpace(settings.DatabasePath) ? null : settings.DatabasePath;
+
+            if (databasePath != null)
+            {
+                var database = DatabasePathHelper.Validate(databasePath);
+
+                if (!database.IsSuccess)
+                    return OperationResult<ApplicationSettings>.Fail(database.Message);
+            }
+
             if (string.IsNullOrWhiteSpace(_userPath))
                 return OperationResult<ApplicationSettings>.Fail("The user settings file is not set.");
 
@@ -75,6 +85,7 @@ namespace LP.Core.Services
                 var saved = settings.Clone();
 
                 saved.Language = language.Code;
+                saved.DatabasePath = databasePath;
 
                 var dto = new SettingsFileDto
                 {
@@ -87,6 +98,7 @@ namespace LP.Core.Services
                         ProtectionAreasLayer = saved.ProtectionAreasLayer,
                         ProtectionAreaLabelsLayer = saved.ProtectionAreaLabelsLayer,
                     },
+                    Database = databasePath == null ? null : new DatabaseSettingsDto { Path = databasePath },
                 };
 
                 FileHelper.WriteJson(_userPath, dto);
@@ -112,6 +124,23 @@ namespace LP.Core.Services
 
             OverlayLanguage(settings, dto.General?.Language, path, fileTitle, warnings);
             OverlayLayers(settings, dto.Building, path, fileTitle, warnings);
+            OverlayDatabase(settings, dto.Database?.Path, path, fileTitle, warnings);
+        }
+
+        private static void OverlayDatabase(ApplicationSettings settings, string databasePath, string path, string fileTitle, List<string> warnings)
+        {
+            if (databasePath == null)
+                return;
+
+            var check = DatabasePathHelper.Validate(databasePath);
+
+            if (!check.IsSuccess)
+            {
+                warnings.Add($"The {fileTitle} file {path} has an invalid database path ({check.Message}); it is ignored.");
+                return;
+            }
+
+            settings.DatabasePath = databasePath;
         }
 
         private static void OverlayLanguage(ApplicationSettings settings, string language, string path, string fileTitle, List<string> warnings)

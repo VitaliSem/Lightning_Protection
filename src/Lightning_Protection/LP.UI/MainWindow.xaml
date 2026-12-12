@@ -46,7 +46,8 @@
                     <StackPanel>
                         <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
                                    Foreground="{StaticResource TextBrush}" />
-                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                   TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </DockPanel>
             </DataTemplate>
@@ -70,9 +71,10 @@
                 <!-- Aligned with the list items, which the list box and its group container indent -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="8,0,2,0">
                     <Border Height="1" Background="{StaticResource SidebarSeparatorBrush}" Margin="4,6,4,8" />
+                    <!-- The subtitle names every settings tab and is too long for the sidebar: the tooltip shows it whole -->
                     <RadioButton Style="{StaticResource NavButton}" IsChecked="{Binding IsSettingsSelected}"
                                  Content="{Binding SettingsPage}" ContentTemplate="{StaticResource NavPageTemplate}"
-                                 AutomationProperties.Name="Settings" />
+                                 ToolTip="{Binding SettingsPage.Subtitle}" AutomationProperties.Name="Settings" />
                 </StackPanel>
 
                 <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedNavPage}"

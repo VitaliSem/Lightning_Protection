@@ -18,12 +18,23 @@ So far the database can be configured and opened and holds one table, `lightning
 
 The folder is created the first time the database is opened, and the file then, empty.
 
+## Choosing another database file
+
+The **Database** tab of the Settings page shows the database file and whether it connects, and **Browse…** chooses another SQLite file (`.sqlite` or `.db`).
+
+- **Where the choice is kept**: on Apply, in the user's `settings.json` as `"database": { "path": "D:\\Projects\\LP\\rods_catalog.sqlite" }`. Without that value the default per-user database above is used, so the settings file never stores a machine-specific default. The installer's `defaults.json` has no value.
+- **Only the default database is created**: a chosen file must exist (the file dialog only offers existing files) and is opened without the create flag. When it later goes missing, the tab reports "file not found".
+- **No silent fallback**: a chosen file that is missing or cannot be opened stays selected and is shown as an error. It is never replaced by the default or by any other database (`SqliteDatabaseFileConnection` in LP.Data, through the LP.Core `IDatabaseConnection`; `PluginDatabase.CreateOptions(settings)` in the plugin).
+- **The check**: it opens the file and reads its schema version, so a file that is not a SQLite database is reported as an error. It creates no tables, and it does not keep the file open.
+- **A newly chosen file that does not connect cannot be applied**; a saved one that stopped connecting does not block the other tabs.
+- A SQLite file on a network share is still not a multi-user database: SQLite's file locking over SMB is unreliable and can corrupt the file. A shared catalog belongs in a server database (below).
+
 ## Alternatives considered
 
 | Option | Why not (for now) |
 |--------|-------------------|
 | `%APPDATA%` next to `settings.json` (roaming) | A roaming profile copies files at sign-in and sign-out. A SQLite file that is open or locked then may be copied half-written or conflict between machines. Small settings files suit roaming; a live database does not. |
-| A configurable path or connection string | Useful for advanced deployments and possible later: `DatabaseOptions` already carries a provider and a connection string, so a setting can supply them without code changes. But a SQLite file on a network share is not a multi-user database: SQLite's file locking over SMB is unreliable and can corrupt the file. |
+| A configurable connection string | The SQLite file path is configurable (above); a full connection string or another provider is not yet. `DatabaseOptions` already carries a provider and a connection string, so a setting can supply them without code changes. |
 | A server database (PostgreSQL) | The right choice for data shared between users. It needs a server and its administration, so it is a later, separate task. The infrastructure is ready for it (below). |
 
 ## Entity Framework Core and the AutoCAD versions

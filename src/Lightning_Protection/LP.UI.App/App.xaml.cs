@@ -1,5 +1,7 @@
 using System.Windows;
 using LP.Core.Services;
+using LP.Data;
+using LP.Data.Providers.Sqlite;
 using LP.UI.App.Services;
 
 namespace LP.UI.App;
@@ -17,7 +19,9 @@ public partial class App : Application
 
         var settings = new JsonSettingsStore(System.IO.Path.Combine(AppContext.BaseDirectory, "defaults.json"), JsonSettingsStore.GetUserSettingsPath());
 
-        var window = new MainWindow(protectors, areas, new InMemoryDrawingSettingsRepository(), settings);
+        var database = new SqliteDatabaseFileConnection(new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()));
+
+        var window = new MainWindow(protectors, areas, new InMemoryDrawingSettingsRepository(), settings, database);
         MainWindow = window;
         window.Show();
     }

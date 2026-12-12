@@ -580,7 +580,7 @@
     <value>Settings</value>
   </data>
   <data name="Settings_Subtitle" xml:space="preserve">
-    <value>General, drawing, building</value>
+    <value>General, drawing, building, database</value>
   </data>
   <data name="Settings_Header" xml:space="preserve">
     <value>Application settings</value>
@@ -656,6 +656,33 @@
   </data>
   <data name="Settings_TabBuilding" xml:space="preserve">
     <value>Building</value>
+  </data>
+  <data name="Settings_TabDatabase" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="Settings_DatabaseCard" xml:space="preserve">
+    <value>Lightning protector database</value>
+  </data>
+  <data name="Settings_DatabaseFile" xml:space="preserve">
+    <value>Database file</value>
+  </data>
+  <data name="Settings_DatabaseBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Settings_DatabaseConnected" xml:space="preserve">
+    <value>● Connected · SQLite</value>
+  </data>
+  <data name="Settings_DatabaseNotFound" xml:space="preserve">
+    <value>✕ File not found. The lightning protector database is unavailable.</value>
+  </data>
+  <data name="Settings_DatabaseFailed" xml:space="preserve">
+    <value>✕ The database cannot be connected: {0}</value>
+  </data>
+  <data name="Settings_DatabaseFormatHint" xml:space="preserve">
+    <value>File format: SQLite (.sqlite, .db)</value>
+  </data>
+  <data name="Settings_DatabaseFilter" xml:space="preserve">
+    <value>SQLite database (*.sqlite;*.db)|*.sqlite;*.db</value>
   </data>
   <data name="Settings_BuildingCard" xml:space="preserve">
     <value>Building</value>

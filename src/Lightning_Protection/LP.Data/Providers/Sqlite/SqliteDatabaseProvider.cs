@@ -12,12 +12,14 @@ public class SqliteDatabaseProvider : IDatabaseProvider
 
     public string Name => DatabaseConstants.Providers.Sqlite;
 
-    public static DatabaseOptions CreateOptions(string path)
+    public static DatabaseOptions CreateOptions(string path) => CreateOptions(path, createIfMissing: true);
+
+    public static DatabaseOptions CreateOptions(string path, bool createIfMissing)
     {
         var connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = path,
-            Mode = SqliteOpenMode.ReadWriteCreate
+            Mode = createIfMissing ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadWrite
         }.ToString();
 
         return new DatabaseOptions(DatabaseConstants.Providers.Sqlite, connectionString);

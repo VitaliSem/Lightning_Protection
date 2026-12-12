@@ -13,6 +13,9 @@ namespace LP.Core.Models.Settings
 
         [DataMember(Name = "building", Order = 2, EmitDefaultValue = false)]
         public BuildingSettingsDto Building { get; set; }
+
+        [DataMember(Name = "database", Order = 3, EmitDefaultValue = false)]
+        public DatabaseSettingsDto Database { get; set; }
     }
 
     [DataContract]
@@ -36,5 +39,12 @@ namespace LP.Core.Models.Settings
 
         [DataMember(Name = "protectionAreaLabelsLayer", Order = 3, EmitDefaultValue = false)]
         public string ProtectionAreaLabelsLayer { get; set; }
+    }
+
+    [DataContract]
+    public class DatabaseSettingsDto
+    {
+        [DataMember(Name = "path", Order = 0, EmitDefaultValue = false)]
+        public string Path { get; set; }
     }
 }

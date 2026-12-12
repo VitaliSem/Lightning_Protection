@@ -1,4 +1,5 @@
 using LP.Core.Enums;
+using LP.Core.Helpers;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.UI.Tests.Fakes;
@@ -10,8 +11,10 @@ public class SettingsPageViewModelTests
 {
     private readonly FakeSettingsStore _store = new();
     private readonly FakeDrawingSettingsRepository _drawing = new();
+    private readonly FakeDialogService _dialogs = new();
+    private readonly FakeDatabaseConnection _database = new();
 
-    private SettingsPageViewModel Create() => new(_store, _drawing);
+    private SettingsPageViewModel Create() => new(_store, _drawing, _dialogs, _database);
 
     private SettingsPageViewModel CreateOnDrawingTab()
     {
@@ -968,6 +971,166 @@ public class SettingsPageViewModelTests
         Assert.Equal("LP_RODS", page.Building.ActiveProtectorsLayer.Name);
         Assert.Equal("LP_RODS_INACTIVE", page.Building.InactiveProtectorsLayer.Name);
         Assert.False(page.Building.HasLayerError);
+        Assert.True(page.IsDirty);
+        Assert.Empty(_store.Saved);
+    }
+
+    private const string ChosenDatabase = @"D:\Projects\LP\rods_catalog.sqlite";
+
+    private static string DefaultDatabase => DatabasePathHelper.GetUserDatabasePath();
+
+    private SettingsPageViewModel CreateOnDatabaseTab()
+    {
+        var page = Create();
+        page.IsDatabaseTabSelected = true;
+
+        return page;
+    }
+
+    private static OperationResult<DatabaseConnectionState> NotFound =>
+        OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.FileNotFound, "The database file was not found.");
+
+    [Fact]
+    public void DatabaseTab_WithoutSavedPath_ShowsTheDefaultDatabaseConnected()
+    {
+        var page = CreateOnDatabaseTab();
+
+        Assert.Equal(DefaultDatabase, page.Database.Path);
+        Assert.True(page.Database.IsConnected);
+        Assert.False(page.Database.HasError);
+        Assert.Equal([DefaultDatabase], _database.Checks);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void DatabaseTab_ShowsTheSavedPath()
+    {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
+            new ApplicationSettings { Language = LanguageOption.EnglishCode, DatabasePath = ChosenDatabase });
+
+        var page = CreateOnDatabaseTab();
+
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+        Assert.Equal([ChosenDatabase], _database.Checks);
+    }
+
+    [Fact]
+    public void Browse_SetsThePathChecksItAndMarksDirty()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+
+        page.Database.BrowseCommand.Execute(null);
+
+        Assert.Equal([DefaultDatabase], _dialogs.DatabaseOpenPaths);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+        Assert.Equal(ChosenDatabase, _database.Checks[^1]);
+        Assert.True(page.Database.IsConnected);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void BrowseCancelled_KeepsThePath()
+    {
+        var page = CreateOnDatabaseTab();
+
+        page.Database.BrowseCommand.Execute(null);
+
+        Assert.Equal(DefaultDatabase, page.Database.Path);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Apply_SavesTheChosenDatabasePath()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+        page.Database.BrowseCommand.Execute(null);
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(ChosenDatabase, Assert.Single(_store.Saved).DatabasePath);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+    }
+
+    [Fact]
+    public void Apply_DefaultDatabase_SavesNoPath()
+    {
+        var page = CreateOnDatabaseTab();
+        page.General.SelectedLanguage = Russian;
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Null(Assert.Single(_store.Saved).DatabasePath);
+    }
+
+    [Fact]
+    public void ChosenFileFailing_ShowsTheErrorAndBlocksApply()
+    {
+        _database.Results[ChosenDatabase] = OperationResult<DatabaseConnectionState>.Ok(
+            DatabaseConnectionState.Failed, "file is not a database");
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+
+        page.Database.BrowseCommand.Execute(null);
+
+        Assert.True(page.Database.HasError);
+        Assert.True(page.Database.HasDatabaseError);
+        Assert.Contains("file is not a database", page.Database.ErrorText);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void SavedFileNotFound_ShowsTheErrorKeepsThePathAndOtherTabsApply()
+    {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
+            new ApplicationSettings { Language = LanguageOption.EnglishCode, DatabasePath = ChosenDatabase });
+        _database.Results[ChosenDatabase] = NotFound;
+
+        var page = CreateOnDatabaseTab();
+
+        Assert.True(page.Database.HasError);
+        Assert.False(page.Database.HasDatabaseError);
+        Assert.Equal("✕ File not found. The lightning protector database is unavailable.", page.Database.ErrorText);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+        Assert.DoesNotContain(DefaultDatabase, _database.Checks);
+
+        page.General.SelectedLanguage = Russian;
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(ChosenDatabase, Assert.Single(_store.Saved).DatabasePath);
+    }
+
+    [Fact]
+    public void Refresh_ChecksTheDatabaseAgain()
+    {
+        var page = CreateOnDatabaseTab();
+        _database.Results[DefaultDatabase] = NotFound;
+
+        page.Refresh();
+
+        Assert.Equal(DatabaseConnectionState.FileNotFound, page.Database.State);
+    }
+
+    [Fact]
+    public void DropToDefault_ResetsToTheDefaultDatabaseWithoutSaving()
+    {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
+            new ApplicationSettings { Language = LanguageOption.EnglishCode, DatabasePath = ChosenDatabase });
+        _store.DefaultsResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
+        var page = CreateOnDatabaseTab();
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal(DefaultDatabase, page.Database.Path);
         Assert.True(page.IsDirty);
         Assert.Empty(_store.Saved);
     }

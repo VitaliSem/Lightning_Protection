@@ -1737,6 +1737,87 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Settings_TabBuilding", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Database.
+        /// </summary>
+        public static string Settings_TabDatabase {
+            get {
+                return ResourceManager.GetString("Settings_TabDatabase", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protector database.
+        /// </summary>
+        public static string Settings_DatabaseCard {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Database file.
+        /// </summary>
+        public static string Settings_DatabaseFile {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Browse….
+        /// </summary>
+        public static string Settings_DatabaseBrowse {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseBrowse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ● Connected · SQLite.
+        /// </summary>
+        public static string Settings_DatabaseConnected {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseConnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ✕ File not found. The lightning protector database is unavailable..
+        /// </summary>
+        public static string Settings_DatabaseNotFound {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ✕ The database cannot be connected: {0}.
+        /// </summary>
+        public static string Settings_DatabaseFailed {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File format: SQLite (.sqlite, .db).
+        /// </summary>
+        public static string Settings_DatabaseFormatHint {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseFormatHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to SQLite database (*.sqlite;*.db)|*.sqlite;*.db.
+        /// </summary>
+        public static string Settings_DatabaseFilter {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseFilter", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Building.

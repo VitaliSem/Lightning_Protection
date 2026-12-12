@@ -7,6 +7,14 @@ namespace LP.Core.Constants
             public const string Sqlite = "lightning-protection.sqlite";
         }
 
+        public static class FileExtensions
+        {
+            public const string Sqlite = ".sqlite";
+            public const string Db = ".db";
+
+            public static readonly string[] All = { Sqlite, Db };
+        }
+
         public static class Paths
         {
             // Per-user folder under %LocalAppData% (not roaming), apart from the settings and the installed bundle.
