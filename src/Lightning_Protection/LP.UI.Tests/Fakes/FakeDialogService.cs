@@ -1,6 +1,7 @@
 using LP.UI.Services;
 using LP.UI.ViewModels.LightningProtectors;
 using LP.UI.ViewModels.ProtectionAreas;
+using LP.UI.ViewModels.Settings;
 
 namespace LP.UI.Tests.Fakes;
 
@@ -62,6 +63,16 @@ internal class FakeDialogService : IDialogService
     {
         DatabaseOpenPaths.Add(currentPath);
         return OnAskDatabaseOpenPath(currentPath);
+    }
+
+    public Action<LightningProtectorRecordsViewModel> OnShowRecords { get; set; } = _ => { };
+
+    public List<LightningProtectorRecordsViewModel> RecordDialogs { get; } = [];
+
+    public void ShowLightningProtectorRecords(LightningProtectorRecordsViewModel viewModel)
+    {
+        RecordDialogs.Add(viewModel);
+        OnShowRecords(viewModel);
     }
 
     public static bool FillAndConfirm(LightningProtectorDialogViewModel dialog)

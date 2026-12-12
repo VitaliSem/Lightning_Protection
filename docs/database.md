@@ -2,7 +2,7 @@
 
 Lightning Protection is gaining a database for its application data, through Entity Framework Core. This document records where the database lives, why, and how other database engines can be added. The code rules are in `src/Lightning_Protection/LP.Data/AGENTS.md`.
 
-So far the database can be configured and opened and holds one table, `lightning_protectors` (the lightning protector records: `id` GUID, `name`, `type`, `height` in metres, `description`, `created_at` in UTC), with create, edit, delete, get-all and count but no business logic on top yet; the plugin does not open it yet. The table is created by EF Core's `EnsureCreated` the first time records are read or written; there are no migrations yet.
+So far the database can be configured and opened and holds one table, `lightning_protectors` (the lightning protector records: `id` GUID, `name`, `type`, `height` in metres, `description`, `created_at` in UTC), with create, edit, delete, get-all and count (names may repeat); the records are managed in the records dialog of the Database settings tab (on the file shown there), and no AutoCAD command uses them yet. The table is created by EF Core's `EnsureCreated` the first time records are read or written; there are no migrations yet.
 
 ## Location
 
@@ -25,8 +25,8 @@ The **Database** tab of the Settings page shows the database file and whether it
 - **Where the choice is kept**: on Apply, in the user's `settings.json` as `"database": { "path": "D:\\Projects\\LP\\rods_catalog.sqlite" }`. Without that value the default per-user database above is used, so the settings file never stores a machine-specific default. The installer's `defaults.json` has no value.
 - **Only the default database is created**: a chosen file must exist (the file dialog only offers existing files) and is opened without the create flag. When it later goes missing, the tab reports "file not found".
 - **No silent fallback**: a chosen file that is missing or cannot be opened stays selected and is shown as an error. It is never replaced by the default or by any other database (`SqliteDatabaseFileConnection` in LP.Data, through the LP.Core `IDatabaseConnection`; `PluginDatabase.CreateOptions(settings)` in the plugin).
-- **The check**: it opens the file and reads its schema version, so a file that is not a SQLite database is reported as an error. It creates no tables, and it does not keep the file open.
-- **A newly chosen file that does not connect cannot be applied**; a saved one that stopped connecting does not block the other tabs.
+- **The check**: it opens the file and compares its tables with the application schema, so a file that is not a SQLite database is reported as an error. An empty database connects, because its tables are created when it is first used. A database with other tables that lacks an application table, or whose application table lacks a column, is reported as not fitting the application, since the tables are created only in an empty database. It creates no tables, and it does not keep the file open.
+- **A newly chosen file that does not connect (or does not fit) cannot be applied**; a saved one that stopped connecting does not block the other tabs.
 - A SQLite file on a network share is still not a multi-user database: SQLite's file locking over SMB is unreliable and can corrupt the file. A shared catalog belongs in a server database (below).
 
 ## Alternatives considered

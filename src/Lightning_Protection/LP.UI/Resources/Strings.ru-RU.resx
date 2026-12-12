@@ -678,6 +678,9 @@
   <data name="Settings_DatabaseFailed" xml:space="preserve">
     <value>✕ Не удалось подключить базу данных: {0}</value>
   </data>
+  <data name="Settings_DatabaseIncompatible" xml:space="preserve">
+    <value>✕ База данных не подходит для приложения: {0}</value>
+  </data>
   <data name="Settings_DatabaseFormatHint" xml:space="preserve">
     <value>Формат файла: SQLite (.sqlite, .db)</value>
   </data>
@@ -765,5 +768,59 @@
   </data>
   <data name="ProtectorDialog_EditNumberHint" xml:space="preserve">
     <value>Номер №{0} изменить нельзя.</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Settings_DatabaseManage" xml:space="preserve">
+    <value>Управление БД…</value>
+  </data>
+  <data name="DatabaseRecords_WindowTitle" xml:space="preserve">
+    <value>Молниеприёмники в базе данных</value>
+  </data>
+  <data name="DatabaseRecords_Header" xml:space="preserve">
+    <value>{0} · записей: {1}</value>
+  </data>
+  <data name="DatabaseRecords_ColumnName" xml:space="preserve">
+    <value>Наименование</value>
+  </data>
+  <data name="DatabaseRecords_ColumnHeight" xml:space="preserve">
+    <value>Высота, м</value>
+  </data>
+  <data name="DatabaseRecords_NewRecord" xml:space="preserve">
+    <value>Новая запись</value>
+  </data>
+  <data name="DatabaseRecords_SelectedRecord" xml:space="preserve">
+    <value>Выбрана запись: {0}</value>
+  </data>
+  <data name="DatabaseRecords_Update" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="DatabaseRecords_SelectRowHint" xml:space="preserve">
+    <value>Выберите строку для изменения или удаления</value>
+  </data>
+  <data name="DatabaseRecords_NameRequired" xml:space="preserve">
+    <value>Укажите наименование.</value>
+  </data>
+  <data name="DatabaseRecords_Added" xml:space="preserve">
+    <value>✓ Запись «{0}» добавлена в базу данных.</value>
+  </data>
+  <data name="DatabaseRecords_Updated" xml:space="preserve">
+    <value>✓ Изменения «{0}» сохранены в базе данных.</value>
+  </data>
+  <data name="DatabaseRecords_Deleted" xml:space="preserve">
+    <value>✓ Запись «{0}» удалена из базы данных.</value>
+  </data>
+  <data name="DatabaseRecords_NotAdded" xml:space="preserve">
+    <value>Запись не добавлена.</value>
+  </data>
+  <data name="DatabaseRecords_NotUpdated" xml:space="preserve">
+    <value>Запись не обновлена.</value>
+  </data>
+  <data name="DatabaseRecords_NotDeleted" xml:space="preserve">
+    <value>Запись не удалена.</value>
+  </data>
+  <data name="DatabaseRecords_NotLoaded" xml:space="preserve">
+    <value>Записи не удалось прочитать.</value>
   </data>
 </root>

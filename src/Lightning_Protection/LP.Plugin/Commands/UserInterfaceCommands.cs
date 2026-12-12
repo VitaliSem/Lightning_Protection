@@ -36,7 +36,8 @@ public class UserInterfaceCommands
             var settings = PluginSettings.CreateStore();
 
             _window = new MainWindow(new AcadLightningProtectorRepository(), new AcadProtectionAreaRepository(),
-                new AcadDrawingSettingsRepository(), settings, PluginDatabase.CreateConnection());
+                new AcadDrawingSettingsRepository(), settings, PluginDatabase.CreateConnection(),
+                PluginDatabase.CreateRecordRepositoryFactory());
             _window.Closed += (_, _) => _window = null;
 
             AcUiApp.ShowModelessWindow(_window);

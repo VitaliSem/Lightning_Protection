@@ -678,6 +678,9 @@
   <data name="Settings_DatabaseFailed" xml:space="preserve">
     <value>✕ The database cannot be connected: {0}</value>
   </data>
+  <data name="Settings_DatabaseIncompatible" xml:space="preserve">
+    <value>✕ The database does not fit the application: {0}</value>
+  </data>
   <data name="Settings_DatabaseFormatHint" xml:space="preserve">
     <value>File format: SQLite (.sqlite, .db)</value>
   </data>
@@ -765,5 +768,59 @@
   </data>
   <data name="ProtectorDialog_EditNumberHint" xml:space="preserve">
     <value>Number #{0} cannot be changed.</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Settings_DatabaseManage" xml:space="preserve">
+    <value>Manage database…</value>
+  </data>
+  <data name="DatabaseRecords_WindowTitle" xml:space="preserve">
+    <value>Lightning protectors in the database</value>
+  </data>
+  <data name="DatabaseRecords_Header" xml:space="preserve">
+    <value>{0} · records: {1}</value>
+  </data>
+  <data name="DatabaseRecords_ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="DatabaseRecords_ColumnHeight" xml:space="preserve">
+    <value>Height, m</value>
+  </data>
+  <data name="DatabaseRecords_NewRecord" xml:space="preserve">
+    <value>New record</value>
+  </data>
+  <data name="DatabaseRecords_SelectedRecord" xml:space="preserve">
+    <value>Selected record: {0}</value>
+  </data>
+  <data name="DatabaseRecords_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="DatabaseRecords_SelectRowHint" xml:space="preserve">
+    <value>Select a row to change or delete it</value>
+  </data>
+  <data name="DatabaseRecords_NameRequired" xml:space="preserve">
+    <value>Enter the name.</value>
+  </data>
+  <data name="DatabaseRecords_Added" xml:space="preserve">
+    <value>✓ Record “{0}” added to the database.</value>
+  </data>
+  <data name="DatabaseRecords_Updated" xml:space="preserve">
+    <value>✓ Changes of “{0}” saved to the database.</value>
+  </data>
+  <data name="DatabaseRecords_Deleted" xml:space="preserve">
+    <value>✓ Record “{0}” deleted from the database.</value>
+  </data>
+  <data name="DatabaseRecords_NotAdded" xml:space="preserve">
+    <value>The record was not added.</value>
+  </data>
+  <data name="DatabaseRecords_NotUpdated" xml:space="preserve">
+    <value>The record was not updated.</value>
+  </data>
+  <data name="DatabaseRecords_NotDeleted" xml:space="preserve">
+    <value>The record was not deleted.</value>
+  </data>
+  <data name="DatabaseRecords_NotLoaded" xml:space="preserve">
+    <value>The records cannot be read.</value>
   </data>
 </root>

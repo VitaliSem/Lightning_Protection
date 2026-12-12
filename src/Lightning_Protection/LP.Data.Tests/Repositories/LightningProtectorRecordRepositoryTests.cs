@@ -54,6 +54,19 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void Create_NameOfAnotherRecord_StoresBoth()
+    {
+        var repository = CreateRepository();
+        var first = repository.Create(CreateDto("Rod 1")).Result;
+
+        var result = repository.Create(CreateDto("Rod 1", heightM: 40));
+
+        Assert.True(result.IsSuccess, result.Message);
+        Assert.NotEqual(first.Id, result.Result.Id);
+        Assert.Equal(2, repository.GetAll().Result.Count(r => r.Name == "Rod 1"));
+    }
+
+    [Fact]
     public void Update_ExistingRecord_ChangesValuesKeepingIdAndCreationTime()
     {
         var repository = CreateRepository();

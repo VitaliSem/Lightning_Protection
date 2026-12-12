@@ -64,6 +64,7 @@ public class SettingsPageTests
 
             Assert.Equal(page.Database.Path, Named<TextBox>(window, "Database file").Text);
             Assert.True(Named<TextBlock>(window, "Database connected").IsVisible);
+            Assert.True(Named<Button>(window, "Manage database").IsEnabled);
         });
 
     private void WithWindow(Action<SettingsPageViewModel, Window> test)
@@ -76,7 +77,8 @@ public class SettingsPageTests
 
             try
             {
-                var page = new SettingsPageViewModel(_store, _drawing, new FakeDialogService(), _database);
+                var page = new SettingsPageViewModel(_store, _drawing, new FakeDialogService(), _database,
+                    new FakeLightningProtectorRecordRepositoryFactory());
                 window.Content = new SettingsPage { DataContext = page };
                 window.Show();
                 Pump();

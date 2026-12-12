@@ -4,6 +4,7 @@ using LP.Core.Models.Database;
 using LP.Core.Models.Settings;
 using LP.Data;
 using LP.Data.Providers.Sqlite;
+using LP.Data.Repositories;
 
 namespace LP.Plugin.Settings;
 
@@ -20,8 +21,10 @@ public static class PluginDatabase
         return SqliteDatabaseProvider.CreateOptions(path, createIfMissing: DatabasePathHelper.IsUserDatabasePath(path));
     }
 
-    public static DbContextOptionsFactory CreateOptionsFactory() =>
-        new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault());
+    public static DbContextOptionsFactory CreateOptionsFactory() => new(DatabaseProviderRegistry.CreateDefault());
 
     public static IDatabaseConnection CreateConnection() => new SqliteDatabaseFileConnection(CreateOptionsFactory());
+
+    public static ILightningProtectorRecordRepositoryFactory CreateRecordRepositoryFactory() =>
+        new LightningProtectorRecordRepositoryFactory(CreateOptionsFactory());
 }
