@@ -1,9 +1,8 @@
 using LP.Core.Enums;
-using LP.Data.Providers.Sqlite;
 using LP.Data.Repositories;
 using Microsoft.Data.Sqlite;
 
-namespace LP.Data.Tests.Providers.Sqlite;
+namespace LP.Data.Tests;
 
 public class SqliteDatabaseFileConnectionTests : IDisposable
 {
@@ -11,16 +10,14 @@ public class SqliteDatabaseFileConnectionTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private static SqliteDatabaseFileConnection CreateConnection() =>
-        new SqliteDatabaseFileConnection(new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()));
+    private static SqliteDatabaseFileConnection CreateConnection() => new SqliteDatabaseFileConnection();
 
     private string CreateDatabase(string fileName)
     {
         var path = Path.Combine(_folder.Path, fileName);
-        var created = new DatabaseConnectionCheck(new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()))
-            .Check(SqliteDatabaseProvider.CreateOptions(path));
 
-        Assert.True(created.IsSuccess, created.Message);
+        using (var connection = SqliteDatabase.CreateConnection(path, createIfMissing: true))
+            connection.Open();
 
         // Only the connection under test may keep the file open
         SqliteConnection.ClearAllPools();
@@ -86,8 +83,7 @@ public class SqliteDatabaseFileConnectionTests : IDisposable
     public void Check_FileWithTheApplicationTables_IsConnected()
     {
         var path = CreateDatabase("catalog.sqlite");
-        var stored = new LightningProtectorRecordRepository(
-            new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()), SqliteDatabaseProvider.CreateOptions(path)).Count();
+        var stored = new LightningProtectorRecordRepository(path, createIfMissing: false).Count();
         Assert.True(stored.IsSuccess, stored.Message);
         SqliteConnection.ClearAllPools();
 

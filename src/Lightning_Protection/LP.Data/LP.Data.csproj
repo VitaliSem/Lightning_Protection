@@ -8,12 +8,9 @@
         <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
     </PropertyGroup>
 
-    <!-- EF Core 3.1 is the last version that runs on .NET Framework -->
-    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="3.1.32" />
-    </ItemGroup>
-    <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
+    <!-- ADO.NET SQLite driver; its netstandard2.0 build runs on .NET Framework too, so both targets share one version -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.34" />
     </ItemGroup>
 
     <ItemGroup>

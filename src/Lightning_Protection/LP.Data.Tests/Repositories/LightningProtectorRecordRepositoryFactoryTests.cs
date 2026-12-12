@@ -10,7 +10,7 @@ public class LightningProtectorRecordRepositoryFactoryTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private static LightningProtectorRecordRepositoryFactory CreateFactory() =>
-        new LightningProtectorRecordRepositoryFactory(new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()));
+        new LightningProtectorRecordRepositoryFactory();
 
     [Fact]
     public void Open_ExistingFile_GivesItsRecords()

@@ -1,7 +1,7 @@
 using LP.Core.Models.Database;
 using LP.Core.Services;
-using LP.Data.Providers.Sqlite;
 using LP.Data.Repositories;
+using Microsoft.Data.Sqlite;
 
 namespace LP.Data.Tests.Repositories;
 
@@ -11,10 +11,25 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private LightningProtectorRecordRepository CreateRepository() =>
-        new LightningProtectorRecordRepository(
-            new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()),
-            SqliteDatabaseProvider.CreateOptions(Path.Combine(_folder.Path, "Data", "test.sqlite")));
+    private string DatabasePath => Path.Combine(_folder.Path, "Data", "test.sqlite");
+
+    private LightningProtectorRecordRepository CreateRepository() => new LightningProtectorRecordRepository(DatabasePath, createIfMissing: true);
+
+    private void Execute(string sql)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(DatabasePath)!);
+
+        using (var connection = new SqliteConnection($"Data Source={DatabasePath}"))
+        {
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        SqliteConnection.ClearAllPools();
+    }
 
     private static LightningProtectorRecordDto CreateDto(string name = "Rod 1", string type = "Air rod", string? description = null,
         double heightM = 30) =>
@@ -168,14 +183,44 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void Count_UnknownProvider_Fails()
+    public void Count_MissingFileNotToBeCreated_FailsWithoutCreatingIt()
     {
-        var repository = new LightningProtectorRecordRepository(
-            new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()),
-            new DatabaseOptions("PostgreSql", "Host=localhost"));
-
-        var result = repository.Count();
+        var result = new LightningProtectorRecordRepository(DatabasePath, createIfMissing: false).Count();
 
         Assert.False(result.IsSuccess);
+        Assert.False(File.Exists(DatabasePath));
+    }
+
+    [Fact]
+    public void Update_RecordInUnversionedDatabase_ChangesItKeepingIdAndCreationTime()
+    {
+        // An unversioned file that already has the table and a row: upper-case id text, no user_version
+        var id = Guid.NewGuid();
+        Execute("CREATE TABLE \"lightning_protectors\" (\"id\" TEXT NOT NULL CONSTRAINT \"PK_lightning_protectors\" PRIMARY KEY, " +
+                "\"name\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"height\" REAL NOT NULL, \"description\" TEXT NULL, \"created_at\" TEXT NOT NULL);" +
+                $"INSERT INTO lightning_protectors VALUES ('{id.ToString().ToUpperInvariant()}', 'Rod 1', 'Air rod', 30, NULL, '2026-03-04 05:06:07.1234567');");
+        var repository = CreateRepository();
+
+        var result = repository.Update(id, CreateDto("Mast 2", "Air mast", heightM: 60));
+
+        Assert.True(result.IsSuccess, result.Message);
+        var stored = Assert.Single(repository.GetAll().Result);
+        Assert.Equal(id, stored.Id);
+        Assert.Equal("Mast 2", stored.Name);
+        Assert.Equal(new DateTime(2026, 3, 4, 5, 6, 7, DateTimeKind.Utc).AddTicks(1234567), stored.CreatedAt);
+        Assert.Equal(DateTimeKind.Utc, stored.CreatedAt.Kind);
+        Assert.True(repository.Delete(id).IsSuccess);
+    }
+
+    [Fact]
+    public void Count_FileWithOtherTablesOnly_FailsWithoutCreatingTable()
+    {
+        Execute("CREATE TABLE cables (id INTEGER PRIMARY KEY, name TEXT);");
+
+        var result = CreateRepository().Count();
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains("lightning_protectors", result.Message);
+        Assert.False(CreateRepository().Create(CreateDto()).IsSuccess);
     }
 }

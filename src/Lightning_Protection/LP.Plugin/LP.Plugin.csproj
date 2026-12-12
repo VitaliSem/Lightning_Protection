@@ -18,7 +18,7 @@
         </PackageReference>
     </ItemGroup>
     <!-- Settings for AUTOCAD 2025+ (.NET 8.0) -->
-    <!-- A .NET library doesn't copy its NuGet dependencies (LP.Data's EF Core and SQLite) to the output by default -->
+    <!-- A .NET library doesn't copy its NuGet dependencies (LP.Data's SQLite) to the output by default -->
     <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     </PropertyGroup>

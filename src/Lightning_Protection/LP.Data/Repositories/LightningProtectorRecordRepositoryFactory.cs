@@ -1,12 +1,11 @@
 using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
-using LP.Data.Providers.Sqlite;
 
 namespace LP.Data.Repositories;
 
 /// <summary>The lightning protector records of a SQLite database file.</summary>
-public class LightningProtectorRecordRepositoryFactory(DbContextOptionsFactory optionsFactory) : ILightningProtectorRecordRepositoryFactory
+public class LightningProtectorRecordRepositoryFactory : ILightningProtectorRecordRepositoryFactory
 {
     /// <summary>
     /// Gives the records of the file; only the default per-user database is created when missing,
@@ -24,8 +23,6 @@ public class LightningProtectorRecordRepositoryFactory(DbContextOptionsFactory o
         if (!isDefault && !File.Exists(path))
             return OperationResult<ILightningProtectorRecordRepository>.Fail($"The database file {path} was not found.");
 
-        var options = SqliteDatabaseProvider.CreateOptions(path, createIfMissing: isDefault);
-
-        return OperationResult<ILightningProtectorRecordRepository>.Ok(new LightningProtectorRecordRepository(optionsFactory, options));
+        return OperationResult<ILightningProtectorRecordRepository>.Ok(new LightningProtectorRecordRepository(path, createIfMissing: isDefault));
     }
 }
