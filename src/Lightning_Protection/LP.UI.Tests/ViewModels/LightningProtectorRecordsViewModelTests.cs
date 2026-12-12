@@ -205,6 +205,25 @@ public class LightningProtectorRecordsViewModelTests
     }
 
     [Fact]
+    public void Hint_FollowsTheSelectionAndGivesWayToTheStatus()
+    {
+        _repository.Add("Rod 1");
+        var records = Create();
+
+        Assert.True(records.ShowsHint);
+        Assert.Equal("Select a row to change or delete it", records.HintText);
+
+        records.SelectedRecord = records.Records[0];
+        Assert.Equal("Change the values and press Update, or Delete to remove the record", records.HintText);
+
+        records.UpdateCommand.Execute(null);
+        Assert.False(records.ShowsHint);
+
+        records.SelectedRecord = null;
+        Assert.True(records.ShowsHint);
+    }
+
+    [Fact]
     public void Delete_RemovesTheRecordAtOnceAndClearsTheForm()
     {
         var record = _repository.Add("Rod 1");

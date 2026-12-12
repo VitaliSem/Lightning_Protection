@@ -2349,6 +2349,15 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("DatabaseRecords_SelectRowHint", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Change the values and press Update, or Delete to remove the record.
+        /// </summary>
+        public static string DatabaseRecords_EditHint {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_EditHint", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Enter the name..

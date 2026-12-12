@@ -61,7 +61,7 @@
                           RowStyle="{StaticResource GridRow}"
                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:Loc DatabaseRecords_ColumnName}" Binding="{Binding Name}" Width="170">
+                        <DataGridTextColumn Header="{loc:Loc DatabaseRecords_ColumnName}" Binding="{Binding Name}" Width="140">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="FontWeight" Value="SemiBold" />
@@ -70,7 +70,7 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="{loc:Loc Protectors_ColumnType}" Binding="{Binding TypeText}" Width="130">
+                        <DataGridTextColumn Header="{loc:Loc Protectors_ColumnType}" Binding="{Binding TypeText}" Width="215">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -122,7 +122,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="240" />
                             <ColumnDefinition Width="8" />
                             <ColumnDefinition Width="190" />
                         </Grid.ColumnDefinitions>
@@ -162,12 +162,13 @@
                     </Grid>
 
                     <TextBlock Text="{loc:Loc ProtectorDialog_DescriptionField}" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource Input}" Height="Auto" MinHeight="44" Padding="6,4" VerticalContentAlignment="Top"
-                             TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxHeight="88"
+                    <!-- A fixed height, so long text scrolls instead of resizing the window -->
+                    <TextBox Style="{StaticResource Input}" Height="44" Padding="6,4" VerticalContentAlignment="Top"
+                             TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
                              Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxDescriptionLength, Mode=OneTime}"
                              Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Description" />
 
-                    <DockPanel Margin="0,2,0,0">
+                    <DockPanel Margin="0,2,0,0" LastChildFill="False">
                         <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Command="{Binding AddCommand}" AutomationProperties.Name="Add">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource IconPath}" Data="{StaticResource IconAdd}" StrokeThickness="1.6" Margin="0,0,5,0" />
@@ -186,18 +187,25 @@
                                 <TextBlock Text="{loc:Loc Common_Delete}" />
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="{loc:Loc DatabaseRecords_SelectRowHint}" Style="{StaticResource HintText}" VerticalAlignment="Center"
-                                   HorizontalAlignment="Right" Visibility="{Binding HasNoSelection, Converter={StaticResource BoolToVisibility}}" />
                     </DockPanel>
 
-                    <!-- The outcome of the last operation: a confirmation, or why it failed (the input is kept) -->
-                    <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{StaticResource OkBrush}" TextWrapping="Wrap"
-                               Text="{Binding StatusMessage}" AutomationProperties.Name="Records status"
-                               Visibility="{Binding HasSuccessStatus, Converter={StaticResource BoolToVisibility}}" />
-                    <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
-                            Visibility="{Binding IsStatusError, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" TextWrapping="Wrap" AutomationProperties.Name="Records error" />
-                    </Border>
+                    <!-- A reserved line, so the window keeps its size: the hint, or the outcome of the last operation
+                         (a confirmation, or why it failed, with the input kept); a longer text is trimmed and shown in full as a tooltip -->
+                    <Grid Height="40" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding HintText}" Style="{StaticResource HintText}" VerticalAlignment="Center"
+                                   AutomationProperties.Name="Records hint"
+                                   Visibility="{Binding ShowsHint, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock FontSize="11.5" Foreground="{StaticResource OkBrush}" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32"
+                                   Text="{Binding StatusMessage}" ToolTip="{Binding StatusMessage}" AutomationProperties.Name="Records status"
+                                   Visibility="{Binding HasSuccessStatus, Converter={StaticResource BoolToVisibility}}" />
+                        <Border Style="{StaticResource ErrorBox}" Padding="8,3"
+                                Visibility="{Binding IsStatusError, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding StatusMessage}" ToolTip="{Binding StatusMessage}" FontSize="11.5" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32"
+                                       AutomationProperties.Name="Records error" />
+                        </Border>
+                    </Grid>
                 </StackPanel>
             </Border>
         </StackPanel>

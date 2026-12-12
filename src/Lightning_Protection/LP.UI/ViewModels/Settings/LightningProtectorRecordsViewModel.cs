@@ -68,16 +68,14 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
                 return;
 
             OnPropertyChanged(nameof(HasSelection));
-            OnPropertyChanged(nameof(HasNoSelection));
             OnPropertyChanged(nameof(FormTitle));
+            OnPropertyChanged(nameof(HintText));
             Fill(value);
             SetStatus("", false);
         }
     }
 
     public bool HasSelection => SelectedRecord is not null;
-
-    public bool HasNoSelection => SelectedRecord is null;
 
     public string FormTitle => SelectedRecord is null
         ? Strings.DatabaseRecords_NewRecord
@@ -117,6 +115,11 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
     public bool IsStatusError => _isStatusError;
 
     public bool HasSuccessStatus => HasStatus && !IsStatusError;
+
+    // The status line shows the hint until an operation reports its outcome there.
+    public bool ShowsHint => !HasStatus;
+
+    public string HintText => SelectedRecord is null ? Strings.DatabaseRecords_SelectRowHint : Strings.DatabaseRecords_EditHint;
 
     public ICommand AddCommand { get; }
 
@@ -303,6 +306,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
         OnPropertyChanged(nameof(HasStatus));
         OnPropertyChanged(nameof(IsStatusError));
         OnPropertyChanged(nameof(HasSuccessStatus));
+        OnPropertyChanged(nameof(ShowsHint));
     }
 
     private static LightningProtectorTypeOption LocalizeType(LightningProtectorTypeOption type) =>
