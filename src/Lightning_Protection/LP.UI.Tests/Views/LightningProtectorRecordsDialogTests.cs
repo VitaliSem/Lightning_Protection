@@ -45,6 +45,42 @@ public class LightningProtectorRecordsDialogTests
             Assert.True(Named<TextBlock>(dialog, "Records status").IsVisible);
         });
 
+    [Fact]
+    public void Operations_KeepTheWindowSize() =>
+        WithDialog((records, dialog) =>
+        {
+            var height = dialog.ActualHeight;
+            Assert.True(Named<TextBlock>(dialog, "Records hint").IsVisible);
+
+            Named<DataGrid>(dialog, "Database records").SelectedIndex = 0;
+            Pump();
+            Assert.Equal(height, dialog.ActualHeight);
+
+            records.ClearSelectionCommand.Execute(null);
+            Named<TextBox>(dialog, "Name").Text = "Mast 3";
+            Named<TextBox>(dialog, "Height").Text = "40";
+            Named<TextBox>(dialog, "Description").Text = string.Join(Environment.NewLine, Enumerable.Repeat("A long description line", 8));
+            records.AddCommand.Execute(null);
+            Pump();
+            Assert.True(Named<TextBlock>(dialog, "Records status").IsVisible);
+            Assert.False(Named<TextBlock>(dialog, "Records hint").IsVisible);
+            Assert.Equal(height, dialog.ActualHeight);
+
+            records.ClearSelectionCommand.Execute(null);
+            records.AddCommand.Execute(null);
+            Pump();
+            Assert.True(records.HasErrors);
+            Assert.Equal(height, dialog.ActualHeight);
+
+            Named<TextBox>(dialog, "Name").Text = "Mast 4";
+            Named<TextBox>(dialog, "Height").Text = "40";
+            _repository.Failure = string.Join(" ", Enumerable.Repeat("The lightning protectors cannot be created: database is locked.", 4));
+            records.AddCommand.Execute(null);
+            Pump();
+            Assert.True(Named<TextBlock>(dialog, "Records error").IsVisible);
+            Assert.Equal(height, dialog.ActualHeight);
+        });
+
     private void WithDialog(Action<LightningProtectorRecordsViewModel, Window> test)
     {
         Exception? error = null;

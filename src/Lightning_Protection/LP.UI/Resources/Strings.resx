@@ -799,6 +799,9 @@
   <data name="DatabaseRecords_SelectRowHint" xml:space="preserve">
     <value>Select a row to change or delete it</value>
   </data>
+  <data name="DatabaseRecords_EditHint" xml:space="preserve">
+    <value>Change the values and press Update, or Delete to remove the record</value>
+  </data>
   <data name="DatabaseRecords_NameRequired" xml:space="preserve">
     <value>Enter the name.</value>
   </data>
