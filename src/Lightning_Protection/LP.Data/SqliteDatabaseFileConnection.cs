@@ -53,7 +53,7 @@ public class SqliteDatabaseFileConnection : IDatabaseConnection
         catch (Exception ex)
         {
             return OperationResult<DatabaseConnectionState>.Ok(
-                DatabaseConnectionState.Failed, $"The database cannot be opened: {ex.Message}");
+                DatabaseConnectionState.Failed, $"The database cannot be opened: {ex.GetBaseException().Message}");
         }
     }
 }

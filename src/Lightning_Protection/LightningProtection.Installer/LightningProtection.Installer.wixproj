@@ -10,6 +10,9 @@
         <StageDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\stage\</StageDir>
         <BundleStageDir>$(StageDir)LightningProtection.bundle\</BundleStageDir>
         <DefineConstants>ProductVersion=$(Version);BundleDir=$(BundleStageDir)</DefineConstants>
+        <!-- ICE60: the native SQLite library (e_sqlite3.dll) has a file version but no language. Its language plays no part
+             in upgrades, which compare the version; a DefaultLanguage on the file only trades ICE60 for WIX1101. -->
+        <SuppressIces>ICE60</SuppressIces>
     </PropertyGroup>
 
     <!-- UI: the installer dialogs; Util: CloseApplication (AutoCAD running) -->
@@ -54,6 +57,9 @@
         <Copy SourceFiles="@(Net8Satellite)" DestinationFiles="@(Net8Satellite->'$(BundleStageDir)Contents\net8\%(RecursiveDir)%(Filename)%(Extension)')" />
         <Copy SourceFiles="@(Net48Native)" DestinationFolder="$(BundleStageDir)Contents\net48\runtimes\win-x64\native\" />
         <Copy SourceFiles="@(Net8Native)" DestinationFolder="$(BundleStageDir)Contents\net8\runtimes\win-x64\native\" />
+        <!-- AutoCAD 2025+ loads the bundle's LP.Plugin.dll without its deps.json, so .NET 8 never looks in runtimes\;
+             it does look next to the assembly that imports the library -->
+        <Copy SourceFiles="@(Net8Native)" DestinationFolder="$(BundleStageDir)Contents\net8\" />
 
         <!-- The staged manifest gets the version of Directory.Build.props -->
         <XmlPoke XmlInputPath="$(BundleStageDir)PackageContents.xml"

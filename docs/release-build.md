@@ -67,13 +67,14 @@ LightningProtection.bundle/
         ├── LP.Core.dll
         ├── LP.Data.dll
         ├── Microsoft.Data.Sqlite.dll, SQLitePCLRaw.*.dll
+        ├── e_sqlite3.dll          ← native SQLite again, where AutoCAD 2025+ finds it (below)
         ├── runtimes/win-x64/native/
         │   └── e_sqlite3.dll
         └── ru-RU/
             └── LP.UI.resources.dll
 ```
 
-`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The SQLite assemblies are the plugin's NuGet dependencies, `Microsoft.Data.Sqlite` 8 for both targets (on `net48` with the `System.*` polyfills it needs; `docs/database.md`); the native SQLite library is shipped for x64 only, like AutoCAD. The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
+`LP.Plugin.dll` is the module AutoCAD loads, and the other assemblies sit beside it. The SQLite assemblies are the plugin's NuGet dependencies, `Microsoft.Data.Sqlite` 8 for both targets (on `net48` with the `System.*` polyfills it needs; `docs/database.md`); the native SQLite library is shipped for x64 only, like AutoCAD. In `net8` it is also next to `LP.Plugin.dll`: AutoCAD 2025+ loads the bundle's plugin without its `LP.Plugin.deps.json`, so .NET 8 never looks in `runtimes` and only finds the library beside the assembly that imports it (without it, the Database tab reports that `e_sqlite3` cannot be loaded). The UI texts are in `LP.UI.dll` (English) and in one satellite assembly per other language, in a folder named after the language (`ru-RU\LP.UI.resources.dll`); the installer stages every such folder. AutoCAD's own assemblies aren't shipped: AutoCAD supplies them at runtime.
 
 The sources of the non-built files are in `src/Lightning_Protection/LightningProtection.Installer/Bundle/`.
 

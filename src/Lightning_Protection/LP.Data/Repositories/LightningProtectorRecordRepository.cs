@@ -111,7 +111,7 @@ public class LightningProtectorRecordRepository(string path, bool createIfMissin
         }
         catch (Exception ex)
         {
-            return OperationResult<T>.Fail($"The lightning protectors cannot be {action}: {ex.Message}", ex);
+            return OperationResult<T>.Fail($"The lightning protectors cannot be {action}: {ex.GetBaseException().Message}", ex);
         }
     }
 
