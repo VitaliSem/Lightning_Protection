@@ -10,10 +10,11 @@ namespace LP.UI;
 public partial class MainWindow : Window
 {
     public MainWindow(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository,
-        IDrawingSettingsRepository drawingSettings, ISettingsStore settingsStore, IDatabaseConnection database)
+        IDrawingSettingsRepository drawingSettings, ISettingsStore settingsStore, IDatabaseConnection database,
+        ILightningProtectorRecordRepositoryFactory records)
     {
         var viewModel = new MainViewModel(repository, areaRepository, new DialogService(this), drawingSettings, settingsStore,
-            database, Localizer.Instance);
+            database, records, Localizer.Instance);
         InitializeComponent();
         DataContext = viewModel;
 

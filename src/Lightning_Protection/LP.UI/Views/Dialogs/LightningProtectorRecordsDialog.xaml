@@ -1,0 +1,205 @@
+<Window x:Class="LP.UI.Views.Dialogs.LightningProtectorRecordsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:LP.UI.Localization"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LP.UI.ViewModels.Settings"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:LightningProtectorRecordsViewModel}"
+        Title="{loc:Loc DatabaseRecords_WindowTitle}"
+        Icon="{DynamicResource AppIcon}"
+        Width="720" SizeToContent="Height"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+            <!-- Not shared: every type option gets its own tooltip instance -->
+            <ToolTip x:Key="TypeToolTip" x:Shared="False">
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="300" />
+            </ToolTip>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0"
+                Padding="12,10">
+            <Button Style="{StaticResource Btn}" Content="{loc:Loc Common_Close}" MinWidth="76" HorizontalAlignment="Right"
+                    IsCancel="True" AutomationProperties.Name="Close" />
+        </Border>
+
+        <StackPanel Margin="12">
+            <!-- The database file and its number of records -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconFolder}" Stroke="{StaticResource MutedBrush}"
+                      Margin="0,0,5,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding HeaderText}" Style="{StaticResource HintText}" TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" MaxWidth="660" ToolTip="{Binding Path}" AutomationProperties.Name="Database records header" />
+            </StackPanel>
+
+            <!-- Records -->
+            <Border Style="{StaticResource Card}" Height="220">
+                <DataGrid x:Name="RecordsGrid" AutomationProperties.Name="Database records"
+                          ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}"
+                          AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                          HeadersVisibility="Column" GridLinesVisibility="None"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" CanUserReorderColumns="False"
+                          Background="White" BorderThickness="0" FontSize="12"
+                          ColumnHeaderStyle="{StaticResource GridHeader}"
+                          CellStyle="{StaticResource GridCell}"
+                          RowStyle="{StaticResource GridRow}"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:Loc DatabaseRecords_ColumnName}" Binding="{Binding Name}" Width="170">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding Name}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{loc:Loc Protectors_ColumnType}" Binding="{Binding TypeText}" Width="130">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding TypeText}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{loc:Loc DatabaseRecords_ColumnHeight}" Binding="{Binding HeightText}"
+                                            SortMemberPath="HeightM" Width="86">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{loc:Loc ProtectorDialog_DescriptionField}" Binding="{Binding Description}" Width="*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTipService.IsEnabled" Value="{Binding HasDescription}" />
+                                    <Setter Property="ToolTip">
+                                        <Setter.Value>
+                                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="300" />
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Form: a new record, or the values of the selected one -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0" Padding="10">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Right" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+                            <Hyperlink Command="{Binding ClearSelectionCommand}" Foreground="{StaticResource AccentBrush}"
+                                       AutomationProperties.Name="Clear selection">
+                                <Run Text="{loc:Loc Common_ClearSelection}" />
+                            </Hyperlink>
+                        </TextBlock>
+                        <TextBlock Text="{Binding FormTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.Name="Form title" />
+                    </DockPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="190" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}">
+                            <Run Text="{loc:Loc DatabaseRecords_ColumnName}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                        </TextBlock>
+                        <TextBox Grid.Row="1" Grid.Column="0" x:Name="NameBox" Style="{StaticResource Input}"
+                                 Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxNameLength, Mode=OneTime}"
+                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name" />
+
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Loc Protectors_ColumnType}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="1" Grid.Column="2" Style="{StaticResource Select}" VerticalAlignment="Top"
+                                  AutomationProperties.Name="Type"
+                                  ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="DisplayName">
+                            <ComboBox.ToolTip>
+                                <TextBlock Text="{Binding SelectedType.Description}" TextWrapping="Wrap" MaxWidth="300" />
+                            </ComboBox.ToolTip>
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="Padding" Value="8,5" />
+                                    <Setter Property="ToolTip" Value="{StaticResource TypeToolTip}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="0" Grid.Column="4" Style="{StaticResource FieldLabel}">
+                            <Run Text="{loc:Loc ProtectorDialog_Height}" /><Run Text=" *" Foreground="{StaticResource DangerBrush}" />
+                        </TextBlock>
+                        <TextBox Grid.Row="1" Grid.Column="4" Style="{StaticResource UnitInput}" Tag="{loc:Loc Common_UnitMeters}"
+                                 Margin="{StaticResource ValidatedFieldMargin}"
+                                 Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Height" />
+                    </Grid>
+
+                    <TextBlock Text="{loc:Loc ProtectorDialog_DescriptionField}" Style="{StaticResource FieldLabel}" />
+                    <TextBox Style="{StaticResource Input}" Height="Auto" MinHeight="44" Padding="6,4" VerticalContentAlignment="Top"
+                             TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" MaxHeight="88"
+                             Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxDescriptionLength, Mode=OneTime}"
+                             Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Description" />
+
+                    <DockPanel Margin="0,2,0,0">
+                        <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Command="{Binding AddCommand}" AutomationProperties.Name="Add">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconAdd}" StrokeThickness="1.6" Margin="0,0,5,0" />
+                                <TextBlock Text="{loc:Loc Common_Add}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Btn}" Margin="0,0,8,0" Command="{Binding UpdateCommand}" AutomationProperties.Name="Update">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconEdit}" Margin="0,0,5,0" />
+                                <TextBlock Text="{loc:Loc DatabaseRecords_Update}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource BtnDangerOutline}" Command="{Binding DeleteCommand}" AutomationProperties.Name="Delete">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconDelete}" StrokeThickness="1" Margin="0,0,5,0" />
+                                <TextBlock Text="{loc:Loc Common_Delete}" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{loc:Loc DatabaseRecords_SelectRowHint}" Style="{StaticResource HintText}" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Visibility="{Binding HasNoSelection, Converter={StaticResource BoolToVisibility}}" />
+                    </DockPanel>
+
+                    <!-- The outcome of the last operation: a confirmation, or why it failed (the input is kept) -->
+                    <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{StaticResource OkBrush}" TextWrapping="Wrap"
+                               Text="{Binding StatusMessage}" AutomationProperties.Name="Records status"
+                               Visibility="{Binding HasSuccessStatus, Converter={StaticResource BoolToVisibility}}" />
+                    <Border Margin="0,8,0,0" Style="{StaticResource ErrorBox}"
+                            Visibility="{Binding IsStatusError, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" TextWrapping="Wrap" AutomationProperties.Name="Records error" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DockPanel>
+</Window>

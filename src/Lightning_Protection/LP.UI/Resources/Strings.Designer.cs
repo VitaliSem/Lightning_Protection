@@ -1802,6 +1802,15 @@ namespace LP.UI.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to ✕ The database does not fit the application: {0}.
+        /// </summary>
+        public static string Settings_DatabaseIncompatible {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseIncompatible", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to File format: SQLite (.sqlite, .db).
         /// </summary>
         public static string Settings_DatabaseFormatHint {
@@ -2248,6 +2257,168 @@ namespace LP.UI.Resources {
         public static string ProtectorDialog_EditNumberHint {
             get {
                 return ResourceManager.GetString("ProtectorDialog_EditNumberHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string Common_Close {
+            get {
+                return ResourceManager.GetString("Common_Close", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manage database….
+        /// </summary>
+        public static string Settings_DatabaseManage {
+            get {
+                return ResourceManager.GetString("Settings_DatabaseManage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protectors in the database.
+        /// </summary>
+        public static string DatabaseRecords_WindowTitle {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_WindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · records: {1}.
+        /// </summary>
+        public static string DatabaseRecords_Header {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string DatabaseRecords_ColumnName {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_ColumnName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Height, m.
+        /// </summary>
+        public static string DatabaseRecords_ColumnHeight {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_ColumnHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New record.
+        /// </summary>
+        public static string DatabaseRecords_NewRecord {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NewRecord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected record: {0}.
+        /// </summary>
+        public static string DatabaseRecords_SelectedRecord {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_SelectedRecord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update.
+        /// </summary>
+        public static string DatabaseRecords_Update {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_Update", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a row to change or delete it.
+        /// </summary>
+        public static string DatabaseRecords_SelectRowHint {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_SelectRowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the name..
+        /// </summary>
+        public static string DatabaseRecords_NameRequired {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NameRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ✓ Record “{0}” added to the database..
+        /// </summary>
+        public static string DatabaseRecords_Added {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_Added", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ✓ Changes of “{0}” saved to the database..
+        /// </summary>
+        public static string DatabaseRecords_Updated {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_Updated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ✓ Record “{0}” deleted from the database..
+        /// </summary>
+        public static string DatabaseRecords_Deleted {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_Deleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The record was not added..
+        /// </summary>
+        public static string DatabaseRecords_NotAdded {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NotAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The record was not updated..
+        /// </summary>
+        public static string DatabaseRecords_NotUpdated {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NotUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The record was not deleted..
+        /// </summary>
+        public static string DatabaseRecords_NotDeleted {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NotDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The records cannot be read..
+        /// </summary>
+        public static string DatabaseRecords_NotLoaded {
+            get {
+                return ResourceManager.GetString("DatabaseRecords_NotLoaded", resourceCulture);
             }
         }
     }

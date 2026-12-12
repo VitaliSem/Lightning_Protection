@@ -5,6 +5,7 @@ namespace LP.Core.Enums
         None = 0,
         Connected = 1,
         FileNotFound = 2,
-        Failed = 3
+        Failed = 3,
+        IncompatibleSchema = 4
     }
 }

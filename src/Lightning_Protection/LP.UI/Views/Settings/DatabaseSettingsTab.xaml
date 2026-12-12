@@ -47,7 +47,16 @@
                                AutomationProperties.Name="Database error" />
                 </Border>
 
-                <TextBlock Text="{loc:Loc Settings_DatabaseFormatHint}" Style="{StaticResource HintText}" />
+                <!-- Opens the records of the shown file; only while it connects -->
+                <Button Style="{StaticResource Btn}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                        Command="{Binding ManageRecordsCommand}" AutomationProperties.Name="Manage database">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconDoc}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Settings_DatabaseManage}" />
+                    </StackPanel>
+                </Button>
+
+                <TextBlock Text="{loc:Loc Settings_DatabaseFormatHint}" Style="{StaticResource HintText}" Margin="0,6,0,0" />
             </StackPanel>
         </StackPanel>
     </Border>

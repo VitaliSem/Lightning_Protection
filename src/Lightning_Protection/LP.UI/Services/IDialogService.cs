@@ -1,5 +1,6 @@
 using LP.UI.ViewModels.LightningProtectors;
 using LP.UI.ViewModels.ProtectionAreas;
+using LP.UI.ViewModels.Settings;
 
 namespace LP.UI.Services;
 
@@ -23,4 +24,7 @@ public interface IDialogService
 
     /// <summary>Asks for an existing SQLite database file; returns the chosen path, or null when the user cancels.</summary>
     string? AskDatabaseOpenPath(string currentPath);
+
+    /// <summary>Shows the lightning protector records of the database file until the user closes it.</summary>
+    void ShowLightningProtectorRecords(LightningProtectorRecordsViewModel viewModel);
 }

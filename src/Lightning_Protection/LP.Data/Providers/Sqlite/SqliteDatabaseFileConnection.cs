@@ -1,3 +1,4 @@
+using System.Data.Common;
 using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Interfaces;
@@ -10,7 +11,8 @@ namespace LP.Data.Providers.Sqlite;
 public class SqliteDatabaseFileConnection(DbContextOptionsFactory optionsFactory) : IDatabaseConnection
 {
     /// <summary>
-    /// Opens the SQLite file and reads its schema version, so a file that is not a SQLite database fails.
+    /// Opens the SQLite file and compares its tables with the application schema, so a file that is not a SQLite
+    /// database fails and one whose tables the application cannot use or create is reported as incompatible.
     /// Only the default per-user database is created when missing; a chosen file that is missing is reported as such.
     /// </summary>
     public OperationResult<DatabaseConnectionState> Check(string path)
@@ -26,24 +28,22 @@ public class SqliteDatabaseFileConnection(DbContextOptionsFactory optionsFactory
             return OperationResult<DatabaseConnectionState>.Ok(
                 DatabaseConnectionState.FileNotFound, $"The database file {path} was not found.");
 
-        var created = optionsFactory.Create<ProbeContext>(SqliteDatabaseProvider.CreateOptions(path, createIfMissing: isDefault));
+        var created = optionsFactory.Create<LightningProtectionDbContext>(SqliteDatabaseProvider.CreateOptions(path, createIfMissing: isDefault));
 
         if (!created.IsSuccess)
             return OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.Failed, created.Message);
 
         try
         {
-            using (var context = new ProbeContext(created.Result))
+            var problems = new List<string>();
+
+            using (var context = new LightningProtectionDbContext(created.Result))
             {
                 context.Database.OpenConnection();
 
                 try
                 {
-                    using (var command = context.Database.GetDbConnection().CreateCommand())
-                    {
-                        command.CommandText = "PRAGMA schema_version;";
-                        command.ExecuteScalar();
-                    }
+                    problems.AddRange(FindSchemaProblems(context));
                 }
                 finally
                 {
@@ -55,7 +55,9 @@ public class SqliteDatabaseFileConnection(DbContextOptionsFactory optionsFactory
                 }
             }
 
-            return OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.Connected);
+            return problems.Count == 0
+                ? OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.Connected)
+                : OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.IncompatibleSchema, string.Join(" ", problems));
         }
         catch (Exception ex)
         {
@@ -64,5 +66,55 @@ public class SqliteDatabaseFileConnection(DbContextOptionsFactory optionsFactory
         }
     }
 
-    private sealed class ProbeContext(DbContextOptions<ProbeContext> options) : DbContext(options);
+    private static IEnumerable<string> FindSchemaProblems(LightningProtectionDbContext context)
+    {
+        var connection = context.Database.GetDbConnection();
+
+        var tables = ReadNames(connection,
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND rootpage IS NOT NULL;", 0);
+
+        if (tables.Count == 0)
+            yield break;
+
+        foreach (var entityType in context.Model.GetEntityTypes())
+        {
+            var table = entityType.GetTableName();
+
+            if (table is null)
+                continue;
+
+            if (!tables.Contains(table))
+            {
+                yield return $"The database has other tables but no table {table}, which is created only in an empty database.";
+                continue;
+            }
+
+            var columns = ReadNames(connection, $"PRAGMA table_info(\"{table.Replace("\"", "\"\"")}\");", 1);
+            var missing = entityType.GetProperties()
+                .Select(p => p.GetColumnName())
+                .Where(c => !columns.Contains(c))
+                .ToList();
+
+            if (missing.Count > 0)
+                yield return $"The table {table} has no column {string.Join(", ", missing)}.";
+        }
+    }
+
+    private static HashSet<string> ReadNames(DbConnection connection, string sql, int column)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                    names.Add(reader.GetString(column));
+            }
+        }
+
+        return names;
+    }
 }

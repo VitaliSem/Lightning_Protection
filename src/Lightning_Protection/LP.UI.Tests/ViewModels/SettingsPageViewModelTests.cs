@@ -13,8 +13,9 @@ public class SettingsPageViewModelTests
     private readonly FakeDrawingSettingsRepository _drawing = new();
     private readonly FakeDialogService _dialogs = new();
     private readonly FakeDatabaseConnection _database = new();
+    private readonly FakeLightningProtectorRecordRepositoryFactory _records = new();
 
-    private SettingsPageViewModel Create() => new(_store, _drawing, _dialogs, _database);
+    private SettingsPageViewModel Create() => new(_store, _drawing, _dialogs, _database, _records);
 
     private SettingsPageViewModel CreateOnDrawingTab()
     {
@@ -1089,6 +1090,24 @@ public class SettingsPageViewModelTests
     }
 
     [Fact]
+    public void ChosenFileWithIncompatibleTables_ShowsTheErrorDisablesManageAndBlocksApply()
+    {
+        _database.Results[ChosenDatabase] = OperationResult<DatabaseConnectionState>.Ok(
+            DatabaseConnectionState.IncompatibleSchema, "The database has other tables but no table lightning_protectors.");
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+
+        page.Database.BrowseCommand.Execute(null);
+
+        Assert.True(page.Database.HasError);
+        Assert.True(page.Database.HasDatabaseError);
+        Assert.Equal("✕ The database does not fit the application: The database has other tables but no table lightning_protectors.",
+            page.Database.ErrorText);
+        Assert.False(page.Database.ManageRecordsCommand.CanExecute(null));
+        Assert.False(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void SavedFileNotFound_ShowsTheErrorKeepsThePathAndOtherTabsApply()
     {
         _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
@@ -1133,5 +1152,56 @@ public class SettingsPageViewModelTests
         Assert.Equal(DefaultDatabase, page.Database.Path);
         Assert.True(page.IsDirty);
         Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void ManageRecords_Connected_OpensTheRecordsOfTheShownFile()
+    {
+        _records.Repository.Add("Rod 1");
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+        page.Database.BrowseCommand.Execute(null);
+
+        Assert.True(page.Database.ManageRecordsCommand.CanExecute(null));
+        page.Database.ManageRecordsCommand.Execute(null);
+
+        Assert.Equal([ChosenDatabase], _records.Opened);
+        var dialog = Assert.Single(_dialogs.RecordDialogs);
+        Assert.Equal(ChosenDatabase, dialog.Path);
+        Assert.Equal("Rod 1", Assert.Single(dialog.Records).Name);
+    }
+
+    [Fact]
+    public void ManageRecords_NotConnected_IsDisabled()
+    {
+        _database.Results[DefaultDatabase] = NotFound;
+        var page = CreateOnDatabaseTab();
+
+        Assert.False(page.Database.ManageRecordsCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void ManageRecords_FileCannotBeOpened_ShowsTheErrorWithoutTheDialog()
+    {
+        _records.Failure = "The database file was not found.";
+        var page = CreateOnDatabaseTab();
+
+        page.Database.ManageRecordsCommand.Execute(null);
+
+        Assert.Empty(_dialogs.RecordDialogs);
+        Assert.True(page.Database.HasError);
+        Assert.Contains("The database file was not found.", page.Database.ErrorText);
+    }
+
+    [Fact]
+    public void ManageRecords_ChecksTheFileAgainAfterTheDialogCloses()
+    {
+        var page = CreateOnDatabaseTab();
+        _dialogs.OnShowRecords = _ => _database.Results[DefaultDatabase] = NotFound;
+
+        page.Database.ManageRecordsCommand.Execute(null);
+
+        Assert.Equal(DatabaseConnectionState.FileNotFound, page.Database.State);
+        Assert.False(page.IsDirty);
     }
 }

@@ -28,13 +28,13 @@ public class SettingsPageViewModel : PageViewModel
     private SettingsTab _selectedTab = SettingsTab.General;
 
     public SettingsPageViewModel(ISettingsStore store, IDrawingSettingsRepository drawingSettings, IDialogService dialogService,
-        IDatabaseConnection database)
+        IDatabaseConnection database, ILightningProtectorRecordRepositoryFactory records)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
 
         General = new GeneralSettingsViewModel(OnDraftChanged);
         Drawing = new DrawingSettingsViewModel(drawingSettings, OnDraftChanged);
-        Database = new DatabaseSettingsViewModel(dialogService, database, OnDraftChanged);
+        Database = new DatabaseSettingsViewModel(dialogService, database, records, OnDraftChanged);
         Building = new BuildingSettingsViewModel(drawingSettings, OnDraftChanged);
 
         _saved = Load(_store.Load).Result ?? ApplicationSettings.CreateDefault();

@@ -1,5 +1,6 @@
 using LP.Core.Enums;
 using LP.Data.Providers.Sqlite;
+using LP.Data.Repositories;
 using Microsoft.Data.Sqlite;
 
 namespace LP.Data.Tests.Providers.Sqlite;
@@ -27,6 +28,47 @@ public class SqliteDatabaseFileConnectionTests : IDisposable
         return path;
     }
 
+    private static void Execute(string path, string sql)
+    {
+        using (var connection = new SqliteConnection($"Data Source={path}"))
+        {
+            connection.Open();
+
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = sql;
+                command.ExecuteNonQuery();
+            }
+        }
+
+        SqliteConnection.ClearAllPools();
+    }
+
+    private static List<string> ReadTables(string path)
+    {
+        var tables = new List<string>();
+
+        using (var connection = new SqliteConnection($"Data Source={path}"))
+        {
+            connection.Open();
+
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;";
+
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                        tables.Add(reader.GetString(0));
+                }
+            }
+        }
+
+        SqliteConnection.ClearAllPools();
+
+        return tables;
+    }
+
     [Theory]
     [InlineData("catalog.sqlite")]
     [InlineData("catalog.db")]
@@ -38,6 +80,46 @@ public class SqliteDatabaseFileConnectionTests : IDisposable
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(DatabaseConnectionState.Connected, result.Result);
+    }
+
+    [Fact]
+    public void Check_FileWithTheApplicationTables_IsConnected()
+    {
+        var path = CreateDatabase("catalog.sqlite");
+        var stored = new LightningProtectorRecordRepository(
+            new DbContextOptionsFactory(DatabaseProviderRegistry.CreateDefault()), SqliteDatabaseProvider.CreateOptions(path)).Count();
+        Assert.True(stored.IsSuccess, stored.Message);
+        SqliteConnection.ClearAllPools();
+
+        var result = CreateConnection().Check(path);
+
+        Assert.Equal(DatabaseConnectionState.Connected, result.Result);
+    }
+
+    [Fact]
+    public void Check_FileWithOtherTablesOnly_IsIncompatibleAndGetsNoTable()
+    {
+        var path = CreateDatabase("catalog.sqlite");
+        Execute(path, "CREATE TABLE cables (id INTEGER PRIMARY KEY, name TEXT);");
+
+        var result = CreateConnection().Check(path);
+
+        Assert.Equal(DatabaseConnectionState.IncompatibleSchema, result.Result);
+        Assert.Contains("lightning_protectors", result.Message);
+        Assert.Equal(["cables"], ReadTables(path));
+    }
+
+    [Fact]
+    public void Check_TableWithAMissingColumn_IsIncompatibleAndNamesTheColumn()
+    {
+        var path = CreateDatabase("catalog.sqlite");
+        Execute(path, "CREATE TABLE LIGHTNING_PROTECTORS (id TEXT PRIMARY KEY, name TEXT, type TEXT, height REAL, created_at TEXT);");
+
+        var result = CreateConnection().Check(path);
+
+        Assert.Equal(DatabaseConnectionState.IncompatibleSchema, result.Result);
+        Assert.Contains("description", result.Message);
+        Assert.DoesNotContain("height", result.Message);
     }
 
     [Fact]
