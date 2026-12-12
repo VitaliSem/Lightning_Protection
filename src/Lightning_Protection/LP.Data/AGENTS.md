@@ -42,11 +42,10 @@ A chosen SQLite file that already has other tables but no `lightning_protectors`
 
 The schema comes from `EnsureCreated`, which creates the tables only in a database that has none. The next entity therefore needs migrations (or another schema strategy) that work with both EF Core versions, otherwise existing database files will lack its table.
 
-## Running inside AutoCAD (not verified yet)
+## Running inside AutoCAD
 
-The first task that opens the database in AutoCAD must check:
-- **net48**: AutoCAD 2024 runs the plugin with `acad.exe.config`, without the binding redirects EF Core 3.1's dependencies may need (`System.Memory`, `System.Runtime.CompilerServices.Unsafe`, `Microsoft.Extensions.*`), and other plugins or AutoCAD may load other versions of `Newtonsoft.Json` or `System.*` packages. A `FileLoadException` there calls for an `AppDomain.AssemblyResolve` handler that loads these assemblies from the plugin folder.
-- **Native SQLite**: `e_sqlite3.dll` is shipped in `runtimes\win-x64\native\` next to the plugin assemblies of both targets. If AutoCAD's load context does not find it there, copy it next to `LP.Plugin.dll` as well.
+- **net48**: AutoCAD 2024 runs the plugin with `acad.exe.config`, so the binding redirects EF Core 3.1's dependencies need never apply (e.g. `Microsoft.Bcl.AsyncInterfaces` asks for `System.Threading.Tasks.Extensions` 4.2.0.0 while 4.2.0.1 is shipped, which failed with "Could not load file or assembly"). LP.Plugin `Hosting/PluginAssemblyResolver`, registered by `PluginApplication.Initialize` when AutoCAD loads the plugin, answers `AppDomain.AssemblyResolve` with an assembly of the same name and key and an equal or higher version, already loaded or from the plugin folder. Checked outside AutoCAD by a .NET Framework host that loads `LP.Data` with `LoadFrom` and no redirects (fails without the resolver, opens, creates and counts with it); not yet in AutoCAD 2024 itself, where other plugins may have loaded other versions of `Newtonsoft.Json` or `System.*` packages first.
+- **Native SQLite**: `e_sqlite3.dll` is shipped in `runtimes\win-x64\native\` next to the plugin assemblies of both targets; the same host found it there from a `LoadFrom` load. If AutoCAD's load context does not, copy it next to `LP.Plugin.dll` as well.
 
 ## Tests
 
