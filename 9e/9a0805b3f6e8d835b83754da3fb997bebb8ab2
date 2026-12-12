@@ -1,0 +1,37 @@
+docs/release-build.md
+  s_28ca48316048de::t_eabbd11398386f 70,77
+src/Lightning_Protection/LP.Data/AGENTS.md
+  s_28ca48316048de::t_c82f09a569e6c7 39-42
+src/Lightning_Protection/LP.Data/Repositories/LightningProtectorRecordRepository.cs
+  s_28ca48316048de::t_91ee8bc2ee718f 114
+src/Lightning_Protection/LP.Data/SqliteDatabaseFileConnection.cs
+  s_28ca48316048de::t_115caa1067bbe2 56
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_28ca48316048de::t_92dbe179106c84 27
+src/Lightning_Protection/LP.Plugin/Hosting/PluginApplication.cs
+  s_28ca48316048de::t_3b3b0dfacf9398 1-20
+src/Lightning_Protection/LP.Plugin/Hosting/PluginAssemblyResolver.cs
+  s_28ca48316048de::t_a7379659339b21 1-55
+src/Lightning_Protection/LightningProtection.Installer/AGENTS.md
+  s_28ca48316048de::t_356ce4b617ea82 12,15
+src/Lightning_Protection/LP.Data/SqliteDatabase.cs
+  s_28ca48316048de::t_a83ffd0107e17c 48
+src/Lightning_Protection/LightningProtection.Installer/LightningProtection.Installer.wixproj
+  s_28ca48316048de::t_70333860c7a46c 13-15,60-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e9a0805b3f6e8d835b83754da3fb997bebb8ab2",
+  "prompts": {},
+  "sessions": {
+    "s_28ca48316048de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aefd93a-3cb2-4045-8275-5a9def4ee0cd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
