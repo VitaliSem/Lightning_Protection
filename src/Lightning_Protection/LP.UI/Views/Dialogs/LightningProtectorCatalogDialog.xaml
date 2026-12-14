@@ -169,17 +169,22 @@
                 <!-- Splits the list from the values of the selected record -->
                 <Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="0,12" />
 
-                <!-- The selected record: its values are inserted as they are -->
-                <Grid>
+                <!-- The selected record's values are inserted as they are, its name as the protector's title;
+                     the protector's name is asked on the drawing for every placement -->
+                <TextBlock Text="{loc:Loc ProtectorDialog_TitleField}" Style="{StaticResource FieldLabel}" />
+                <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding Title, Mode=OneWay}"
+                         AutomationProperties.Name="Title" />
+
+                <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="8" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="{loc:Loc DatabaseRecords_ColumnName}" Style="{StaticResource FieldLabel}" />
-                        <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding Name, Mode=OneWay}"
-                                 AutomationProperties.Name="Name" />
+                        <TextBlock Text="{loc:Loc Protectors_ColumnType}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding TypeText, Mode=OneWay}"
+                                 AutomationProperties.Name="Type" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="{loc:Loc Catalog_ProtectorHeight}" Style="{StaticResource FieldLabel}" />
@@ -187,10 +192,6 @@
                                  Text="{Binding HeightText, Mode=OneWay}" AutomationProperties.Name="Protector height" />
                     </StackPanel>
                 </Grid>
-
-                <TextBlock Text="{loc:Loc Protectors_ColumnType}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
-                <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding TypeText, Mode=OneWay}"
-                         AutomationProperties.Name="Type" />
 
                 <TextBlock Text="{loc:Loc ProtectorDialog_DescriptionField}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
                 <!-- A fixed height, so a long description scrolls instead of resizing the window -->

@@ -26,16 +26,18 @@ public class LightningProtectorCatalogDialogTests
             Named<ListBox>(dialog, "Catalog records").SelectedIndex = 1;
             Pump();
 
-            var name = Named<TextBox>(dialog, "Name");
+            var title = Named<TextBox>(dialog, "Title");
             var height = Named<TextBox>(dialog, "Protector height");
             var type = Named<TextBox>(dialog, "Type");
             var description = Named<TextBox>(dialog, "Description");
-            Assert.Equal("Mast 2", name.Text);
+            Assert.Equal("Mast 2", title.Text);
             Assert.Equal("45.00", height.Text);
             Assert.Equal("Air mast", type.Text);
             Assert.Equal("Lattice, sectional", description.Text);
-            Assert.All([name, height, type, description], box => Assert.False(box.IsEnabled));
+            Assert.All([title, height, type, description], box => Assert.False(box.IsEnabled));
             Assert.True(Named<Button>(dialog, "Insert on drawing").IsEnabled);
+            // The name is asked on the drawing for every placement, not in the dialog.
+            Assert.DoesNotContain(FindAll<TextBox>(dialog), box => AutomationProperties.GetName(box) == "Name");
         });
     }
 

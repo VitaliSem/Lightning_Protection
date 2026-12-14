@@ -6,6 +6,7 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.Plugin.Acad;
+using LP.Plugin.Commands.Prompts;
 using LP.Plugin.Constants;
 using LP.Plugin.Drawing.LightningProtectors.Helpers;
 using LP.Plugin.Models.Blocks;
@@ -147,7 +148,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         var check = LightningProtectorBlockService.Create(new LightningProtectorBlockCreateDto
         {
             ExistingNumbers = [],
-            Name = dto.Name,
+            Title = dto.Title,
             Type = dto.Type,
             HeightM = dto.HeightM,
             Description = dto.Description,
@@ -165,11 +166,13 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
             while (true)
             {
                 Point3d point;
+                string name;
                 double? baseHeight;
 
                 using (doc.LockDocument())
                 {
                     if (!PromptHelper.TryGetPoint(doc.Editor, PromptConstants.LightningProtectors.CatalogInsertionPoint, out point)
+                        || !PromptHelper.TryGetString(doc.Editor, LightningProtectorPrompts.Name, out name)
                         || !PromptHelper.TryGetOptionalDouble(doc.Editor, PromptConstants.LightningProtectors.BaseHeight, out baseHeight))
                         return OperationResult<IReadOnlyList<int>>.Ok(inserted);
                 }
@@ -177,7 +180,8 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
                 var insertDto = new LightningProtectorInsertDto
                 {
                     Position = new Point3D(point.X, point.Y, point.Z),
-                    Name = dto.Name,
+                    Name = name,
+                    Title = dto.Title,
                     Type = dto.Type,
                     HeightM = dto.HeightM,
                     BaseHeightM = baseHeight,
