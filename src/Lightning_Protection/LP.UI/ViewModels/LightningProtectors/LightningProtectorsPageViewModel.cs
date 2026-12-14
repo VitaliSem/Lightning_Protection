@@ -156,10 +156,27 @@ public class LightningProtectorsPageViewModel : PageViewModel
         var nextNumber = ProtectorNumberHelper.GetNextNumber(
             Items.Select(i => i.Number.ToString(CultureInfo.InvariantCulture)));
 
-        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber, _coordinateDecimals);
+        var dialog = new LightningProtectorDialogViewModel(_repository, nextNumber, _coordinateDecimals, OpenRecords());
 
-        if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
+        if (!_dialogService.ShowLightningProtectorDialog(dialog) || dialog.Saved is null)
+            return;
+
+        if (dialog.SavedTemplate is not null)
+            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_InsertedAndSaved, dialog.SavedTemplate.Name);
+        else if (dialog.TemplateSaveError.Length > 0)
+            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_InsertedNotSaved, dialog.TemplateSaveError);
+        else
             ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Inserted);
+    }
+
+    private ILightningProtectorRecordRepository? OpenRecords()
+    {
+        if (!IsCatalogAvailable)
+            return null;
+
+        var opened = _records.Open(GetDatabasePath());
+
+        return opened.IsSuccess ? opened.Result : null;
     }
 
     private void FromCatalog()
@@ -261,13 +278,13 @@ public class LightningProtectorsPageViewModel : PageViewModel
                 : toggled.Message ?? "", isLoadError: false);
     }
 
-    private void ReloadAndReport(int number, string message)
+    private void ReloadAndReport(int number, string message, string detail = "")
     {
         Refresh();
         SelectedItem = Items.FirstOrDefault(i => i.Number == number);
 
         if (!_isStatusLoadError)
-            SetStatus(string.Format(CultureInfo.InvariantCulture, message, number), isLoadError: false);
+            SetStatus(string.Format(CultureInfo.InvariantCulture, message, number, detail), isLoadError: false);
     }
 
     private void Focus(LightningProtectorItemViewModel item)

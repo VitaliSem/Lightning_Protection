@@ -519,8 +519,23 @@
   <data name="ProtectorDialog_SaveAsTemplate" xml:space="preserve">
     <value>Save to database as a template</value>
   </data>
-  <data name="Common_NotAvailableYet" xml:space="preserve">
-    <value>Not available yet</value>
+  <data name="ProtectorDialog_SaveAsTemplateToolTip" xml:space="preserve">
+    <value>Also adds a record with the title, type, height and description to the database catalog</value>
+  </data>
+  <data name="ProtectorDialog_SaveAsTemplateNeedsType" xml:space="preserve">
+    <value>Choose a type to save to the database</value>
+  </data>
+  <data name="ProtectorDialog_TitleRequiredForTemplate" xml:space="preserve">
+    <value>Required to save to the database</value>
+  </data>
+  <data name="ProtectorDialog_TemplateNotSaved" xml:space="preserve">
+    <value>The record was not saved to the database.</value>
+  </data>
+  <data name="Protectors_InsertedAndSaved" xml:space="preserve">
+    <value>Lightning protector #{0} added to the drawing and saved to the database as “{1}”.</value>
+  </data>
+  <data name="Protectors_InsertedNotSaved" xml:space="preserve">
+    <value>Lightning protector #{0} added to the drawing, but not saved to the database: {1}</value>
   </data>
   <data name="Combined_SelectOnDrawingToolTip" xml:space="preserve">
     <value>Select lightning protectors on the drawing with a window (inactive ones are left out)</value>
