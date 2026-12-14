@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Threading;
 using LP.Core.Interfaces;
 using LP.UI.Localization;
 using LP.UI.Services;
@@ -22,7 +23,9 @@ public partial class MainWindow : Window
         CollectionViewSource.GetDefaultView(viewModel.Pages).GroupDescriptions
             .Add(new PropertyGroupDescription(nameof(PageViewModel.Section)));
 
-        // The source can change while the window is inactive (drawing edited or switched in AutoCAD).
-        Activated += (_, _) => viewModel.Refresh();
+        // The source can change while the window is inactive (drawing edited or switched in AutoCAD). Refreshed after the
+        // activation, not inside it: the refresh (drawing lock, database check) can wait in a loop that discards the queued
+        // restore of a minimized window with a beep, so the window would stay minimized.
+        Activated += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(viewModel.Refresh));
     }
 }
