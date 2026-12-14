@@ -436,6 +436,185 @@ public class LightningProtectorDialogViewModelTests
     }
 
     // -------------------------------------------------------------------------
+    // Save as a template
+    // -------------------------------------------------------------------------
+
+    private readonly FakeLightningProtectorRecordRepository _records = new();
+
+    private LightningProtectorDialogViewModel CreateWithDatabase()
+    {
+        var dialog = new LightningProtectorDialogViewModel(_repository, 1, 3, _records);
+        dialog.CloseRequested += (_, result) => _closeResults.Add(result);
+        dialog.HeightText = "25";
+        dialog.XText = "100";
+        dialog.YText = "200";
+        return dialog;
+    }
+
+    [Fact]
+    public void SaveAsTemplate_WithoutDatabase_CannotBeChecked()
+    {
+        var dialog = Create();
+        dialog.SelectedType = dialog.Types[1];
+
+        dialog.SaveAsTemplate = true;
+
+        Assert.False(dialog.CanSaveAsTemplate);
+        Assert.False(dialog.SaveAsTemplate);
+        Assert.Equal("Connect the database file in the settings", dialog.SaveAsTemplateToolTip);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_NoType_CannotBeChecked()
+    {
+        var dialog = CreateWithDatabase();
+
+        dialog.SaveAsTemplate = true;
+
+        Assert.False(dialog.CanSaveAsTemplate);
+        Assert.False(dialog.SaveAsTemplate);
+        Assert.Equal("Choose a type to save to the database", dialog.SaveAsTemplateToolTip);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_TypeChosen_CanBeChecked()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+
+        dialog.SaveAsTemplate = true;
+
+        Assert.True(dialog.CanSaveAsTemplate);
+        Assert.True(dialog.SaveAsTemplate);
+        Assert.True(dialog.IsTitleRequired);
+    }
+
+    [Fact]
+    public void IsTitleRequired_FollowsTheTemplateCheckbox()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+        var changed = new List<string?>();
+        dialog.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Assert.False(dialog.IsTitleRequired);
+
+        dialog.SaveAsTemplate = true;
+        Assert.True(dialog.IsTitleRequired);
+
+        dialog.SelectedType = LightningProtectorDialogViewModel.NoType;
+        Assert.False(dialog.IsTitleRequired);
+        Assert.Equal(2, changed.Count(p => p == nameof(dialog.IsTitleRequired)));
+    }
+
+    [Fact]
+    public void SaveAsTemplate_TypeChangedBackToNone_IsUnchecked()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+
+        dialog.SelectedType = LightningProtectorDialogViewModel.NoType;
+
+        Assert.False(dialog.SaveAsTemplate);
+        Assert.False(dialog.CanSaveAsTemplate);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_Checked_InsertsAndCreatesRecordWithTitleTypeHeightAndDescription()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.Name = "MP-1";
+        dialog.Title = "Mast MM-30";
+        dialog.SelectedType = dialog.Types[2];
+        dialog.Description = "On the roof";
+        dialog.SaveAsTemplate = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Single(_repository.Inserted);
+        var record = Assert.Single(_records.Records);
+        Assert.Equal("Mast MM-30", record.Name);
+        Assert.Equal("Air mast", record.Type);
+        Assert.Equal(25, record.HeightM);
+        Assert.Equal("On the roof", record.Description);
+        Assert.Same(record, dialog.SavedTemplate);
+        Assert.Equal("", dialog.TemplateSaveError);
+        Assert.Equal([true], _closeResults);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_Unchecked_InsertsWithoutRecord()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.Title = "Mast MM-30";
+        dialog.SelectedType = dialog.Types[2];
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Single(_repository.Inserted);
+        Assert.Empty(_records.Records);
+        Assert.Null(dialog.SavedTemplate);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_CheckedWithoutTitle_ShowsErrorAndInsertsNothing()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Equal("Required to save to the database", dialog.GetError(nameof(dialog.Title)));
+        Assert.Empty(_repository.Inserted);
+        Assert.Empty(_records.Records);
+        Assert.Empty(_closeResults);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_UncheckedAfterTitleError_ClearsTheError()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+        dialog.ConfirmCommand.Execute(null);
+
+        dialog.SaveAsTemplate = false;
+
+        Assert.Equal("", dialog.GetError(nameof(dialog.Title)));
+    }
+
+    [Fact]
+    public void SaveAsTemplate_RecordFails_InsertsClosesAndReportsTheError()
+    {
+        _records.Failure = "Disk is full.";
+        var dialog = CreateWithDatabase();
+        dialog.Title = "Mast MM-30";
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Single(_repository.Inserted);
+        Assert.NotNull(dialog.Saved);
+        Assert.Null(dialog.SavedTemplate);
+        Assert.Equal("Disk is full.", dialog.TemplateSaveError);
+        Assert.Equal([true], _closeResults);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_EditMode_IsNotOffered()
+    {
+        var dialog = CreateEdit();
+
+        dialog.SaveAsTemplate = true;
+
+        Assert.False(dialog.CanSaveAsTemplate);
+        Assert.False(dialog.SaveAsTemplate);
+    }
+
+    // -------------------------------------------------------------------------
     // Edit mode
     // -------------------------------------------------------------------------
 

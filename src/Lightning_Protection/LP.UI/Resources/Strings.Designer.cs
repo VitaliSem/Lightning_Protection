@@ -1514,11 +1514,56 @@ namespace LP.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Not available yet.
+        ///   Looks up a localized string similar to Also adds a record with the title, type, height and description to the database catalog.
         /// </summary>
-        public static string Common_NotAvailableYet {
+        public static string ProtectorDialog_SaveAsTemplateToolTip {
             get {
-                return ResourceManager.GetString("Common_NotAvailableYet", resourceCulture);
+                return ResourceManager.GetString("ProtectorDialog_SaveAsTemplateToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a type to save to the database.
+        /// </summary>
+        public static string ProtectorDialog_SaveAsTemplateNeedsType {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_SaveAsTemplateNeedsType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Required to save to the database.
+        /// </summary>
+        public static string ProtectorDialog_TitleRequiredForTemplate {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_TitleRequiredForTemplate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The record was not saved to the database..
+        /// </summary>
+        public static string ProtectorDialog_TemplateNotSaved {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_TemplateNotSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protector #{0} added to the drawing and saved to the database as “{1}”..
+        /// </summary>
+        public static string Protectors_InsertedAndSaved {
+            get {
+                return ResourceManager.GetString("Protectors_InsertedAndSaved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protector #{0} added to the drawing, but not saved to the database: {1}.
+        /// </summary>
+        public static string Protectors_InsertedNotSaved {
+            get {
+                return ResourceManager.GetString("Protectors_InsertedNotSaved", resourceCulture);
             }
         }
         

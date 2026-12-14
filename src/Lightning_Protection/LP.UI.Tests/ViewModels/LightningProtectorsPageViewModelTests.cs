@@ -307,6 +307,84 @@ public class LightningProtectorsPageViewModelTests
         Assert.Equal("Read failed.", page.StatusMessage);
     }
 
+    [Fact]
+    public void AddCommand_DatabaseConnects_OffersSavingAsTemplate()
+    {
+        UseCatalog();
+        var page = CreateLoaded();
+
+        page.AddCommand.Execute(null);
+
+        var dialog = Assert.Single(_dialogs.Dialogs);
+        dialog.SelectedType = dialog.Types[1];
+        Assert.True(dialog.CanSaveAsTemplate);
+        Assert.Equal([CatalogPath], _records.Opened);
+    }
+
+    [Fact]
+    public void AddCommand_DatabaseDoesNotConnect_DoesNotOfferSavingAsTemplate()
+    {
+        UseCatalog();
+        _database.Results[CatalogPath] = OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.FileNotFound);
+        var page = CreateLoaded();
+
+        page.AddCommand.Execute(null);
+
+        var dialog = Assert.Single(_dialogs.Dialogs);
+        dialog.SelectedType = dialog.Types[1];
+        Assert.False(dialog.CanSaveAsTemplate);
+        Assert.Empty(_records.Opened);
+    }
+
+    [Fact]
+    public void AddCommand_DatabaseFailsToOpen_DoesNotOfferSavingAsTemplate()
+    {
+        UseCatalog();
+        _records.Failure = "Cannot open.";
+        var page = CreateLoaded();
+
+        page.AddCommand.Execute(null);
+
+        var dialog = Assert.Single(_dialogs.Dialogs);
+        dialog.SelectedType = dialog.Types[1];
+        Assert.False(dialog.CanSaveAsTemplate);
+    }
+
+    private static bool FillAndConfirmAsTemplate(LightningProtectorDialogViewModel dialog)
+    {
+        dialog.Title = "Mast MM-30";
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+        return FakeDialogService.FillAndConfirm(dialog);
+    }
+
+    [Fact]
+    public void AddCommand_SavedAsTemplate_ReportsTheRecord()
+    {
+        UseCatalog();
+        _dialogs.OnShow = FillAndConfirmAsTemplate;
+        var page = CreateLoaded();
+
+        page.AddCommand.Execute(null);
+
+        Assert.Single(_records.Repository.Records);
+        Assert.Equal("Lightning protector #1 added to the drawing and saved to the database as “Mast MM-30”.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void AddCommand_TemplateNotSaved_ReportsTheInsertAndTheError()
+    {
+        UseCatalog();
+        _records.Repository.Failure = "Disk is full.";
+        _dialogs.OnShow = FillAndConfirmAsTemplate;
+        var page = CreateLoaded();
+
+        page.AddCommand.Execute(null);
+
+        Assert.Single(_repository.Inserted);
+        Assert.Equal("Lightning protector #1 added to the drawing, but not saved to the database: Disk is full.", page.StatusMessage);
+    }
+
     // -------------------------------------------------------------------------
     // From catalog
     // -------------------------------------------------------------------------

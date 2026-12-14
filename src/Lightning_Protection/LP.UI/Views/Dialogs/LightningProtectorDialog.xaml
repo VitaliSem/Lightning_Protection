@@ -69,7 +69,21 @@
                          Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name"
                          ToolTip="{loc:Loc ProtectorDialog_NameToolTip}" />
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Loc ProtectorDialog_TitleField}" Style="{StaticResource FieldLabel}" />
+                <!-- The title becomes the record name, so it is required while the protector is saved as a template -->
+                <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource FieldLabel}">
+                    <Run Text="{loc:Loc ProtectorDialog_TitleField}" /><Run Foreground="{StaticResource DangerBrush}">
+                        <Run.Style>
+                            <Style TargetType="Run">
+                                <Setter Property="Text" Value="" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTitleRequired}" Value="True">
+                                        <Setter Property="Text" Value=" *" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Run.Style>
+                    </Run>
+                </TextBlock>
                 <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource Input}"
                          Margin="{StaticResource ValidatedFieldMargin}" MaxLength="{Binding MaxTitleLength, Mode=OneTime}"
                          Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Title"
@@ -161,9 +175,11 @@
                       Content="{loc:Loc ProtectorDialog_RemoveAreas}"
                       AutomationProperties.Name="Delete protection areas"
                       Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
-            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SaveAsTemplate, Mode=OneWay}" IsEnabled="{Binding CanSaveAsTemplate}"
-                      Content="{loc:Loc ProtectorDialog_SaveAsTemplate}"
-                      ToolTip="{loc:Loc Common_NotAvailableYet}" ToolTipService.ShowOnDisabled="True" />
+            <!-- A new protector with a type can also be saved as a record of the connected database -->
+            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SaveAsTemplate}" IsEnabled="{Binding CanSaveAsTemplate}"
+                      Content="{loc:Loc ProtectorDialog_SaveAsTemplate}" AutomationProperties.Name="Save to database as a template"
+                      ToolTip="{Binding SaveAsTemplateToolTip}" ToolTipService.ShowOnDisabled="True"
+                      Visibility="{Binding IsAddMode, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Errors shared by several fields (the coordinates) and the outcome of a failed save or pick -->
             <Border Style="{StaticResource ErrorBox}" Margin="0,8,0,0"
