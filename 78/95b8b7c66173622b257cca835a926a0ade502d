@@ -1,0 +1,31 @@
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_7554e566398593::t_6ed1628472b2e2 16,65
+src/Lightning_Protection/LP.Plugin/Commands/UserInterfaceCommands.cs
+  s_7554e566398593::t_7998aecebf179a 7
+  s_7554e566398593::t_26302e1f4eec88 43
+  s_7554e566398593::t_ed9c03d15dfd0f 44
+  s_7554e566398593::t_bd150e9d9cbd87 45
+  s_7554e566398593::t_c7ce374ad9054e 41,53-65
+src/Lightning_Protection/LP.Plugin/Commands/WindowDiagnostics.cs
+  s_7554e566398593::t_6f66662091a543 1-180
+src/Lightning_Protection/LP.Plugin/Hosting/SystemCommandForwarder.cs
+  s_7554e566398593::t_e0f3d049c2d60e 1-87
+src/Lightning_Protection/LP.Plugin/Commands/WindowTestCommands.cs
+  s_7554e566398593::t_2ef18aa363828e 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7895b8b7c66173622b257cca835a926a0ade502d",
+  "prompts": {},
+  "sessions": {
+    "s_7554e566398593": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd4f469d-b3b8-463c-920b-a57e3c5e1e85",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
