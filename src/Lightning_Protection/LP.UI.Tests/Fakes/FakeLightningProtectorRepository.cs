@@ -76,7 +76,7 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
             List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
             var data = new LightningProtectorBlockData(
                 entries.Select(e => e.Data.Number).DefaultIfEmpty(0).Max() + 1,
-                dto.Name, dto.Type, dto.HeightM, true, null, dto.Description);
+                "MP-" + (i + 1), dto.Type, dto.HeightM, true, null, dto.Description, dto.Title);
             entries.Add(new LightningProtectorListEntry(data, new Point3D(i, i)));
             GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
             numbers.Add(data.Number);

@@ -85,15 +85,14 @@ public class LightningProtectorCatalogViewModel : ObservableObject
             if (!SetProperty(ref _selectedRecord, value))
                 return;
 
-            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(HeightText));
             OnPropertyChanged(nameof(TypeText));
             OnPropertyChanged(nameof(Description));
         }
     }
 
-    // The values come from the selected record and cannot be changed here.
-    public string Name => SelectedRecord?.Name ?? "";
+    public string Title => SelectedRecord?.Name ?? "";
 
     public string HeightText => SelectedRecord?.HeightText ?? "";
 
@@ -131,7 +130,7 @@ public class LightningProtectorCatalogViewModel : ObservableObject
 
         OperationResult<IReadOnlyList<int>> inserted = _repository.InsertRepeatedly(new LightningProtectorCatalogInsertDto
         {
-            Name = record.Name,
+            Title = record.Name,
             Type = record.Type,
             HeightM = record.HeightM,
             Description = record.Description,

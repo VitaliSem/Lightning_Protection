@@ -123,7 +123,7 @@ public class LightningProtectorCatalogViewModelTests
         var catalog = Create();
         catalog.SelectedRecord = catalog.Records.Single(r => r.Id == mast.Id);
 
-        Assert.Equal("Mast 35", catalog.Name);
+        Assert.Equal("Mast 35", catalog.Title);
         Assert.Equal("35.50", catalog.HeightText);
         Assert.Equal("Air mast", catalog.TypeText);
         Assert.Equal("Lattice, with guys", catalog.Description);
@@ -137,7 +137,7 @@ public class LightningProtectorCatalogViewModelTests
         var catalog = Create();
         catalog.SearchText = "zzz";
 
-        Assert.Equal("", catalog.Name);
+        Assert.Equal("", catalog.Title);
         Assert.Equal("", catalog.HeightText);
         Assert.Equal("", catalog.TypeText);
         Assert.Equal("", catalog.Description);
@@ -158,7 +158,7 @@ public class LightningProtectorCatalogViewModelTests
     }
 
     [Fact]
-    public void Insert_PlacesTheSelectedRecordAndKeepsTheNumbers()
+    public void Insert_PlacesTheSelectedRecordWithItsNameAsTheTitleAndKeepsTheNumbers()
     {
         _records.Add("Rod 20", heightM: 20, description: "Roof");
         var catalog = Create();
@@ -166,7 +166,7 @@ public class LightningProtectorCatalogViewModelTests
         catalog.Insert();
 
         var dto = Assert.Single(_protectors.CatalogInserted);
-        Assert.Equal("Rod 20", dto.Name);
+        Assert.Equal("Rod 20", dto.Title);
         Assert.Equal("Air rod", dto.Type);
         Assert.Equal(20, dto.HeightM);
         Assert.Equal("Roof", dto.Description);

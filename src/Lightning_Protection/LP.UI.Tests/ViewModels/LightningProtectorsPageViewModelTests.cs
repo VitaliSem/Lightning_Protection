@@ -392,7 +392,7 @@ public class LightningProtectorsPageViewModelTests
         page.FromCatalogCommand.Execute(null);
 
         var dto = Assert.Single(_repository.CatalogInserted);
-        Assert.Equal("Rod 20", dto.Name);
+        Assert.Equal("Rod 20", dto.Title);
         Assert.Equal(20, dto.HeightM);
         Assert.Equal("Roof", dto.Description);
         Assert.Equal(1, _dialogs.PickOnDrawingCount);
