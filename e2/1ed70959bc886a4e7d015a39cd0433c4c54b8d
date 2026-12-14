@@ -1,0 +1,21 @@
+src/Lightning_Protection/LP.UI/MainWindow.xaml.cs
+  s_7554e566398593::t_57f41819fa97a0 3,26-29
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_7554e566398593::t_37571e6013c8ad 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e21ed70959bc886a4e7d015a39cd0433c4c54b8d",
+  "prompts": {},
+  "sessions": {
+    "s_7554e566398593": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd4f469d-b3b8-463c-920b-a57e3c5e1e85",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
