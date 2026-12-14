@@ -1,0 +1,83 @@
+CLAUDE.md
+  s_ba82b9d22a3aaf::t_b8ba25e02456a9 110,117
+design/lightning_protection_ui.html
+  s_ba82b9d22a3aaf::t_4a3195c5326fdd 299,315-317,589-592,598-604,636
+src/Lightning_Protection/Directory.Build.props
+  s_ba82b9d22a3aaf::t_d1778482b9aff0 7
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorCatalogInsertDto.cs
+  s_ba82b9d22a3aaf::t_5ddfa3b4678126 1-10
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_ba82b9d22a3aaf::t_7f76263bf4a19c 72
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_ba82b9d22a3aaf::t_acde5bb27937b8 89-90
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_ba82b9d22a3aaf::t_f07a6983a38ac6 43,64-70
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_ba82b9d22a3aaf::t_10c5b562c57987 2433-2549
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_ba82b9d22a3aaf::t_6d2a7028087ade 829-867
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_ba82b9d22a3aaf::t_1359a3ee53f573 829-867
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorsPageViewModel.cs
+  s_93c3286fbce97f::t_b284562fb4cd99 4,21-23,29,32-33,38-40,43,65,130-141,144-145,165-203
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorCatalogDialog.xaml
+  s_93c3286fbce97f::t_6705d4e426e1ec 1-206
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_ba82b9d22a3aaf::t_50384df1b13a4e 21-26
+src/Lightning_Protection/LP.Plugin/Constants/PromptConstants.cs
+  s_ba82b9d22a3aaf::t_ddeac64086afa7 9-10
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_ba82b9d22a3aaf::t_e4726b33faba47 140-210
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_ba82b9d22a3aaf::t_98ec7cf9634713 94-96
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDialogService.cs
+  s_ba82b9d22a3aaf::t_91727a1a57a4a4 68-82
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_ba82b9d22a3aaf::t_b58410dce1e34d 59-87
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorCatalogViewModelTests.cs
+  s_ba82b9d22a3aaf::t_51fba224204e0a 1-189
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_ba82b9d22a3aaf::t_4764af20223621 1,4,16-18,22,310-431
+src/Lightning_Protection/LP.UI.Tests/Views/LightningProtectorCatalogDialogTests.cs
+  s_ba82b9d22a3aaf::t_e563e77c955cf9 1-126
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_ba82b9d22a3aaf::t_1adafdc924739f 29-37
+src/Lightning_Protection/LP.UI/Services/IDialogService.cs
+  s_ba82b9d22a3aaf::t_3fcf8182b03d06 28-33
+src/Lightning_Protection/LP.UI/Themes/Icons.xaml
+  s_ba82b9d22a3aaf::t_19a7a2ef4d0a9e 18-19
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorCatalogViewModel.cs
+  s_ba82b9d22a3aaf::t_210635129fafc5 1-174
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_ba82b9d22a3aaf::t_6030e1720b60f2 22-24,39-41,113
+src/Lightning_Protection/LP.UI/ViewModels/Settings/LightningProtectorRecordItemViewModel.cs
+  s_ba82b9d22a3aaf::t_173971ed6e3f37 25-28
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorCatalogDialog.xaml.cs
+  s_ba82b9d22a3aaf::t_e912b24e4912cb 1-17
+src/Lightning_Protection/LP.UI/Views/LightningProtectorsPage.xaml
+  s_ba82b9d22a3aaf::t_391f82f055aeb1 44-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "430494bde209fbf9c4e467fa504f2358cfceec14",
+  "prompts": {},
+  "sessions": {
+    "s_93c3286fbce97f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd3d164c-bbd0-4103-9eb8-41241a55a603",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_ba82b9d22a3aaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c0cb58c6-a4f7-42ea-9eea-b91e446ddd48",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
