@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:LightningProtectorCatalogViewModel}"
         Title="{loc:Loc Catalog_WindowTitle}"
         Icon="{DynamicResource AppIcon}"
-        Width="460" SizeToContent="Height"
+        Width="540" SizeToContent="Height"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource WindowBackgroundBrush}"
@@ -86,9 +86,14 @@
             </Border>
 
             <StackPanel Visibility="{Binding HasRecords, Converter={StaticResource BoolToVisibility}}">
-                <!-- Search by name and filter by type -->
-                <DockPanel Margin="0,0,0,8">
-                    <ComboBox DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" Style="{StaticResource Select}"
+                <!-- Search by name and filter by type, half and half; the dialog is wide enough for the longest Russian type name -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox Grid.Column="2" Style="{StaticResource Select}"
                               ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}"
                               AutomationProperties.Name="Type filter" />
                     <Grid>
@@ -110,7 +115,7 @@
                         <Path Style="{StaticResource IconPath}" Data="{StaticResource IconSearch}" Stroke="{StaticResource MutedBrush}"
                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False" />
                     </Grid>
-                </DockPanel>
+                </Grid>
 
                 <!-- Records -->
                 <Border Style="{StaticResource Card}">
