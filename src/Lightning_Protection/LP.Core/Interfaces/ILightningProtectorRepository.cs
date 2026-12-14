@@ -19,6 +19,12 @@ namespace LP.Core.Interfaces
         OperationResult<LightningProtectorBlockData> Insert(LightningProtectorInsertDto dto);
 
         /// <summary>
+        /// Lets the user place copies of a catalog lightning protector one after another, each at a picked position
+        /// with its own base height, until the user cancels; returns the numbers of the inserted protectors.
+        /// </summary>
+        OperationResult<IReadOnlyList<int>> InsertRepeatedly(LightningProtectorCatalogInsertDto dto);
+
+        /// <summary>
         /// Changes the values of the lightning protector with the given number and, on request, deletes the protection areas
         /// it takes part in; returns its new data and how many areas were deleted.
         /// </summary>

@@ -1,0 +1,206 @@
+<Window x:Class="LP.UI.Views.Dialogs.LightningProtectorCatalogDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:LP.UI.Localization"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LP.UI.ViewModels.LightningProtectors"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:LightningProtectorCatalogViewModel}"
+        Title="{loc:Loc Catalog_WindowTitle}"
+        Icon="{DynamicResource AppIcon}"
+        Width="460" SizeToContent="Height"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True"
+        FocusManager.FocusedElement="{Binding ElementName=SearchBox}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+            <!-- One catalog row: thumbnail, name with type and description, height -->
+            <Style x:Key="CatalogItem" TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="8,7" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Row" Background="Transparent" BorderBrush="{StaticResource RowSeparatorBrush}"
+                                    BorderThickness="0,0,0,1" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource RowHoverBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource AccentLightBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0"
+                Padding="12,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Btn}" Content="{loc:Loc Common_Cancel}" MinWidth="76" Margin="0,0,8,0" IsCancel="True"
+                        AutomationProperties.Name="Cancel" />
+                <Button Style="{StaticResource BtnPrimary}" MinWidth="76" IsDefault="True" Command="{Binding InsertCommand}"
+                        AutomationProperties.Name="Insert on drawing">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconPick}" Margin="0,0,5,0" />
+                        <TextBlock Text="{loc:Loc Catalog_Insert}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="12">
+            <!-- No records in the database at all -->
+            <StackPanel HorizontalAlignment="Center" Margin="10,30" AutomationProperties.Name="Empty catalog"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconCatalog}" Width="28" Height="28" Stretch="Uniform"
+                      Stroke="{StaticResource MutedBrush}" StrokeThickness="1" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Loc Catalog_Empty}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                <TextBlock Text="{loc:Loc Catalog_EmptyHint}" Style="{StaticResource HintText}" TextWrapping="Wrap"
+                           TextAlignment="Center" MaxWidth="380" HorizontalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <!-- The records could not be read -->
+            <Border Style="{StaticResource ErrorBox}" Margin="0,0,0,8"
+                    Visibility="{Binding HasLoadError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding LoadError}" TextWrapping="Wrap" FontSize="11.5" AutomationProperties.Name="Catalog error" />
+            </Border>
+
+            <StackPanel Visibility="{Binding HasRecords, Converter={StaticResource BoolToVisibility}}">
+                <!-- Search by name and filter by type -->
+                <DockPanel Margin="0,0,0,8">
+                    <ComboBox DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" Style="{StaticResource Select}"
+                              ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}"
+                              AutomationProperties.Name="Type filter" />
+                    <Grid>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource Input}" Padding="6,0,26,0"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search" />
+                        <TextBlock Text="{loc:Loc Catalog_SearchPlaceholder}" Foreground="{StaticResource MutedBrush}" Margin="9,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource IconSearch}" Stroke="{StaticResource MutedBrush}"
+                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+
+                <!-- Records -->
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <ListBox x:Name="RecordsList" AutomationProperties.Name="Catalog records" MaxHeight="260"
+                                 ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}"
+                                 ItemContainerStyle="{StaticResource CatalogItem}"
+                                 BorderThickness="0" Background="White" Padding="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="34" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Width="34" Height="34" CornerRadius="4" Background="#F1F4F7">
+                                            <Path Stroke="{StaticResource MutedBrush}">
+                                                <Path.Style>
+                                                    <Style TargetType="Path" BasedOn="{StaticResource IconPath}">
+                                                        <Setter Property="Data" Value="{StaticResource IconZone}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSuspensionPoint}" Value="True">
+                                                                <Setter Property="Data" Value="{StaticResource IconFrame}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding TypeText, Mode=OneWay}" /><Run Text="{Binding DescriptionSuffix, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2" FontWeight="SemiBold" VerticalAlignment="Center">
+                                            <Run Text="{Binding HeightText, Mode=OneWay}" /><Run Text=" " /><Run Text="{loc:Loc Common_UnitMeters}" />
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- No record matches the search -->
+                        <TextBlock Text="{loc:Loc Catalog_NoMatches}" Style="{StaticResource HintText}" Margin="10,20"
+                                   HorizontalAlignment="Center" AutomationProperties.Name="No matches"
+                                   Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </Border>
+
+                <!-- Splits the list from the values of the selected record -->
+                <Border Height="1" Background="{StaticResource BorderSoftBrush}" Margin="0,12" />
+
+                <!-- The selected record: its values are inserted as they are -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{loc:Loc DatabaseRecords_ColumnName}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding Name, Mode=OneWay}"
+                                 AutomationProperties.Name="Name" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{loc:Loc Catalog_ProtectorHeight}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Style="{StaticResource UnitInput}" Tag="{loc:Loc Common_UnitMeters}" IsEnabled="False"
+                                 Text="{Binding HeightText, Mode=OneWay}" AutomationProperties.Name="Protector height" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{loc:Loc Protectors_ColumnType}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+                <TextBox Style="{StaticResource Input}" IsEnabled="False" Text="{Binding TypeText, Mode=OneWay}"
+                         AutomationProperties.Name="Type" />
+
+                <TextBlock Text="{loc:Loc ProtectorDialog_DescriptionField}" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+                <!-- A fixed height, so a long description scrolls instead of resizing the window -->
+                <TextBox Style="{StaticResource Input}" IsEnabled="False" Height="44" Padding="6,4" VerticalContentAlignment="Top"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         Text="{Binding Description, Mode=OneWay}" AutomationProperties.Name="Description" />
+
+                <TextBlock Text="{Binding SourceText}" Style="{StaticResource HintText}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Path}" AutomationProperties.Name="Catalog source" />
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -22,4 +22,8 @@ public class LightningProtectorRecordItemViewModel(LightningProtectorRecord reco
     public string Description => Record.Description ?? "";
 
     public bool HasDescription => Description.Length > 0;
+
+    public string DescriptionSuffix => HasDescription ? " · " + Description : "";
+
+    public bool IsSuspensionPoint => string.Equals((Record.Type ?? "").Trim(), "Suspension point", StringComparison.OrdinalIgnoreCase);
 }

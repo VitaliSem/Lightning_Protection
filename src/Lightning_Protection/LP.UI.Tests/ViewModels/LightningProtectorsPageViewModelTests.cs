@@ -1,5 +1,7 @@
+using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.Block;
+using LP.Core.Models.Settings;
 using LP.UI.Tests.Fakes;
 using LP.UI.ViewModels.LightningProtectors;
 using static LP.UI.Tests.Fakes.FakeLightningProtectorRepository;
@@ -11,10 +13,13 @@ public class LightningProtectorsPageViewModelTests
     private readonly FakeLightningProtectorRepository _repository = new();
     private readonly FakeDialogService _dialogs = new();
     private readonly FakeDrawingSettingsRepository _drawingSettings = new();
+    private readonly FakeSettingsStore _settings = new();
+    private readonly FakeDatabaseConnection _database = new();
+    private readonly FakeLightningProtectorRecordRepositoryFactory _records = new();
 
     private LightningProtectorsPageViewModel CreateLoaded()
     {
-        var page = new LightningProtectorsPageViewModel(_repository, _drawingSettings, _dialogs);
+        var page = new LightningProtectorsPageViewModel(_repository, _drawingSettings, _dialogs, _settings, _database, _records);
         page.Refresh();
         return page;
     }
@@ -300,6 +305,128 @@ public class LightningProtectorsPageViewModelTests
         page.AddCommand.Execute(null);
 
         Assert.Equal("Read failed.", page.StatusMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // From catalog
+    // -------------------------------------------------------------------------
+
+    private const string CatalogPath = @"C:\data\catalog.sqlite";
+
+    private void UseCatalog(string path = CatalogPath) =>
+        _settings.LoadResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { DatabasePath = path });
+
+    [Fact]
+    public void FromCatalogCommand_CanExecuteWhileTheDatabaseOfTheSettingsConnects()
+    {
+        UseCatalog();
+
+        var page = CreateLoaded();
+
+        Assert.True(page.FromCatalogCommand.CanExecute(null));
+        Assert.Contains(CatalogPath, _database.Checks);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_CannotExecuteWhenTheDatabaseDoesNotConnect()
+    {
+        UseCatalog();
+        _database.Results[CatalogPath] = OperationResult<DatabaseConnectionState>.Ok(DatabaseConnectionState.FileNotFound);
+
+        var page = CreateLoaded();
+
+        Assert.False(page.FromCatalogCommand.CanExecute(null));
+        Assert.Equal("Connect the database file in the settings", page.FromCatalogToolTip);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_OpensTheCatalogOfTheSavedDatabaseFile()
+    {
+        UseCatalog();
+        _records.Repository.Add("Rod 20", heightM: 20);
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        Assert.Equal([CatalogPath], _records.Opened);
+        var catalog = Assert.Single(_dialogs.CatalogDialogs);
+        Assert.Equal("Rod 20", Assert.Single(catalog.Records).Name);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_OpenFails_ReportsTheErrorWithoutTheCatalog()
+    {
+        UseCatalog();
+        _records.Failure = "Cannot open the file.";
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        Assert.Empty(_dialogs.CatalogDialogs);
+        Assert.Equal("Cannot open the file.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_Cancelled_InsertsNothing()
+    {
+        UseCatalog();
+        _records.Repository.Add("Rod 20");
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        Assert.Empty(_repository.CatalogInserted);
+        Assert.Equal(0, _dialogs.PickOnDrawingCount);
+        Assert.False(page.HasStatus);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_Inserted_ReloadsSelectsTheLastAndReportsTheCount()
+    {
+        UseCatalog();
+        _repository.SetEntries(Entry(1));
+        _records.Repository.Add("Rod 20", heightM: 20, description: "Roof");
+        _dialogs.OnShowCatalog = _ => true;
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        var dto = Assert.Single(_repository.CatalogInserted);
+        Assert.Equal("Rod 20", dto.Name);
+        Assert.Equal(20, dto.HeightM);
+        Assert.Equal("Roof", dto.Description);
+        Assert.Equal(1, _dialogs.PickOnDrawingCount);
+        Assert.Equal([1, 2, 3], page.Items.Select(i => i.Number));
+        Assert.Equal(3, page.SelectedItem?.Number);
+        Assert.Equal("Lightning protectors inserted from the catalog: 2.", page.StatusMessage);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_NothingPlaced_ReportsNothing()
+    {
+        UseCatalog();
+        _records.Repository.Add("Rod 20");
+        _repository.CatalogPlacements = 0;
+        _dialogs.OnShowCatalog = _ => true;
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        Assert.False(page.HasStatus);
+    }
+
+    [Fact]
+    public void FromCatalogCommand_PlacementFails_ReportsTheError()
+    {
+        UseCatalog();
+        _records.Repository.Add("Rod 20");
+        _repository.InsertRepeatedlyResult = OperationResult<IReadOnlyList<int>>.Fail("No drawing is open.");
+        _dialogs.OnShowCatalog = _ => true;
+        var page = CreateLoaded();
+
+        page.FromCatalogCommand.Execute(null);
+
+        Assert.Equal("No drawing is open.", page.StatusMessage);
     }
 
     // -------------------------------------------------------------------------

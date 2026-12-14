@@ -2430,5 +2430,122 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("DatabaseRecords_NotLoaded", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From catalog.
+        /// </summary>
+        public static string Protectors_FromCatalog {
+            get {
+                return ResourceManager.GetString("Protectors_FromCatalog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Insert lightning protectors from the database catalog.
+        /// </summary>
+        public static string Protectors_FromCatalogToolTip {
+            get {
+                return ResourceManager.GetString("Protectors_FromCatalogToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect the database file in the settings.
+        /// </summary>
+        public static string Protectors_CatalogUnavailable {
+            get {
+                return ResourceManager.GetString("Protectors_CatalogUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protectors inserted from the catalog: {0}..
+        /// </summary>
+        public static string Protectors_InsertedFromCatalog {
+            get {
+                return ResourceManager.GetString("Protectors_InsertedFromCatalog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protector catalog.
+        /// </summary>
+        public static string Catalog_WindowTitle {
+            get {
+                return ResourceManager.GetString("Catalog_WindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search by name….
+        /// </summary>
+        public static string Catalog_SearchPlaceholder {
+            get {
+                return ResourceManager.GetString("Catalog_SearchPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All types.
+        /// </summary>
+        public static string Catalog_AllTypes {
+            get {
+                return ResourceManager.GetString("Catalog_AllTypes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The catalog is empty.
+        /// </summary>
+        public static string Catalog_Empty {
+            get {
+                return ResourceManager.GetString("Catalog_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add lightning protectors in Settings → Database → Manage database… before inserting them..
+        /// </summary>
+        public static string Catalog_EmptyHint {
+            get {
+                return ResourceManager.GetString("Catalog_EmptyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No lightning protectors match the search..
+        /// </summary>
+        public static string Catalog_NoMatches {
+            get {
+                return ResourceManager.GetString("Catalog_NoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source: {0} · records: {1}.
+        /// </summary>
+        public static string Catalog_Source {
+            get {
+                return ResourceManager.GetString("Catalog_Source", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Protector height.
+        /// </summary>
+        public static string Catalog_ProtectorHeight {
+            get {
+                return ResourceManager.GetString("Catalog_ProtectorHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Insert on drawing.
+        /// </summary>
+        public static string Catalog_Insert {
+            get {
+                return ResourceManager.GetString("Catalog_Insert", resourceCulture);
+            }
+        }
     }
 }

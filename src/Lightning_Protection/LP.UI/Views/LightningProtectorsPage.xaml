@@ -41,6 +41,16 @@
                         </StackPanel>
                     </Button>
 
+                    <!-- Disabled while the database file of the settings does not connect; the tooltip says why -->
+                    <Button Style="{StaticResource Btn}" Padding="8,0" Margin="3,0,0,0" Command="{Binding FromCatalogCommand}"
+                            AutomationProperties.Name="From catalog"
+                            ToolTip="{Binding FromCatalogToolTip}" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource IconPath}" Data="{StaticResource IconCatalog}" StrokeThickness="1" Margin="0,0,5,0" />
+                            <TextBlock Text="{loc:Loc Protectors_FromCatalog}" />
+                        </StackPanel>
+                    </Button>
+
                     <Rectangle Width="1" Height="20" Fill="{StaticResource BorderSoftBrush}" Margin="5,0" />
 
                     <Button Style="{StaticResource Btn}" Padding="8,0" Margin="0,0,3,0" Command="{Binding EditCommand}" AutomationProperties.Name="Edit"

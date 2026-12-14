@@ -296,7 +296,7 @@ const zones0=[
 let zones=[];
 let S={};
 const base={stab:'general',saved:false,view:'rods',model:'single',rel:1,hx:10,sel:'МП-1',selRow:0,modal:null,open:true,
-       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,clr:0,zoom:null};
+       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,catEmpty:false,clr:0,zoom:null};
 
 const screens=[
  {n:'Молниеприёмники',d:'Главный раздел',set:{view:'rods'},
@@ -312,7 +312,9 @@ const screens=[
  {n:'Изменить МП',d:'Активность доступна',set:{view:'rods',modal:'edit',selRow:1},
   ann:['Положение (X, Y и «Указать») заблокировано — в режиме редактирования меняются только свойства.','Наименование и обозначение редактируемы.','«Активен» доступен.']},
  {n:'Выбор из каталога',d:'Файл БД',set:{view:'rods',modal:'cat'},
-  ann:['В каталоге МП хранятся с <b>наименованием</b>; обозначение присваивается только при вставке на чертёж.','Поле «Наименование» заполняется из выбранной записи и может быть изменено.','«Вставить» → указать точку на чертеже.']},
+  ann:['Записи каталога — молниеприёмники файла БД из настроек; поиск по названию и фильтр по типу.','Поля «Наименование», «Высота молниеприёмника», «Тип» и «Описание» заполняются из выбранной записи и недоступны для изменения.','«Вставить на чертёж» → окно скрывается; в командной строке: точка вставки, затем высота основания (Enter — нет). Вставка повторяется для следующих МП, <b>Esc</b> завершает режим.']},
+ {n:'Каталог пуст',d:'Нет записей в БД',set:{view:'rods',modal:'cat',catEmpty:true},
+  ann:['В файле БД нет молниеприёмников: вместо списка — подсказка перейти к «Управлению молниеприёмниками…» в настройках БД.','«Вставить на чертёж» недоступна.']},
  {n:'Зоны защиты',d:'Список построенных зон',set:{view:'zones'},
   ann:['Вкладка <b>Зоны защиты</b> — между «Молниеприёмниками» и методиками, отделена разделителем.','Таблица: флажок · Handle · Методика · Вид · Надёжность · Hx, м.','Флажок в заголовке — выбрать / снять все (частичный выбор — промежуточное состояние).','Клик по строке переключает её флажок.','Удаление — только здесь, кнопкой внизу; без выбора кнопка неактивна.']},
  {n:'Зоны: выбор',d:'Отмечены 3 зоны',set:{view:'zones',zsel:[1,3,5]},
@@ -584,15 +586,22 @@ function modalHtml(){
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" style="background:var(--danger);border-color:var(--danger)" onclick="closeM()">${icon('del')}Удалить</button>`);
   }
   if(S.modal=='cat'){
+    if(S.catEmpty) return dlg('Каталог молниеприёмников',`
+      <div style="padding:28px 10px;text-align:center;color:var(--muted)">${icon('cat',28)}<div style="margin-top:6px;color:var(--text)">Каталог пуст</div>
+      <div class="hint">Добавьте молниеприёмники в Настройки → База данных → «Управление молниеприёмниками…», чтобы вставлять их на чертёж.</div></div>`,
+     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" disabled>${icon('pick')}Вставить на чертёж</button>`);
     return dlg('Каталог молниеприёмников',`
       <div class="row field"><div class="unit" style="flex:1"><input class="inp" placeholder="Поиск по названию…"><i>${icon('search')}</i></div>
       <select class="sel" style="width:130px"><option>Все типы</option><option>Стержневой</option><option>Мачта</option><option>Опора троса</option></select></div>
       <div class="card catlist" style="max-height:260px;overflow:auto">${catalog.map((c,i)=>`<div class="it ${S.cat==i?'cur':''}" onclick="S.cat=${i};render()">
         <div class="thumb">${icon(c[1]=='Опора троса'?'frame':'zone')}</div><div><b>${c[0]}</b><span>${c[1]} · ${c[3]}</span></div><div style="font-weight:600">${c[2]} м</div></div>`).join('')}</div>
-      <div class="g2"><div><label class="lbl">Наименование</label><input class="inp" value="${catalog[S.cat][0]}"></div>
-      <div><label class="lbl">Количество вставок</label><input class="inp" type="number" value="1"></div></div>
-      <div class="hint">Обозначение (МП-7, МП-8 …) присваивается автоматически при вставке на чертёж. Источник: rods_catalog.sqlite · ${catalog.length} записей</div>`,
-     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${icon('pick')}Вставить на чертёж</button>`,'wide');
+      <div style="height:1px;background:#E8E8E8;margin:12px 0"></div>
+      <div class="g2"><div><label class="lbl">Наименование</label><input class="inp" disabled value="${catalog[S.cat][0]}"></div>
+      <div><label class="lbl">Высота молниеприёмника</label><div class="unit"><input class="inp" disabled value="${catalog[S.cat][2]}"><i>м</i></div></div></div>
+      <div class="field"><label class="lbl">Тип</label><input class="inp" disabled value="${catalog[S.cat][1]}"></div>
+      <div class="field"><label class="lbl">Описание</label><textarea class="inp" disabled rows="2" style="height:44px;padding:5px 8px;resize:none">${catalog[S.cat][3]}</textarea></div>
+      <div class="hint">Источник: rods_catalog.sqlite · записей: ${catalog.length}</div>`,
+     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${icon('pick')}Вставить на чертёж</button>`);
   }
   if(S.modal=='clear'){
     const o=[['Все зоны','Удалить все построенные зоны молниезащиты на чертеже (3 шт.)'],
@@ -624,7 +633,7 @@ function render(){
   const o=$('ovl');o.innerHTML=modalHtml();o.classList.toggle('on',!!S.modal);
   drawRods();
   const cmd={rods:'Выберите молниеприёмник',zones:'Отметьте зоны в таблице для удаления',single:'Выберите молниеприёмник или нажмите ⌖',double:'Укажите первый молниеприёмник:',cable:'Укажите опору подвеса троса A:',multi:'Выберите объекты рамкой (неактивные МП отфильтрованы):'};
-  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Укажите точку вставки:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
+  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Точка вставки <Esc — завершить>:  →  Высота основания, м <нет>:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
 }
 function applyCfg(){if(Object.keys(validate(S.d)).length)return;cfg={...S.d,prec:+S.d.prec};S.d={...cfg};S.saved=true;render()}
 function setView(v){if(v=='settings'&&S.view!='settings'){S.d={...cfg};S.saved=false}S.view=v;if(norms[v])S.rel=Math.min(S.rel,norms[v].rel.length-1);render()}

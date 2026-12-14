@@ -26,6 +26,15 @@ public class DialogService(Window owner) : IDialogService
     public bool ConfirmDeleteAreas(DeleteAreasConfirmationViewModel viewModel) =>
         new DeleteAreasConfirmationDialog(viewModel) { Owner = _owner }.ShowDialog() == true;
 
+    public bool ShowLightningProtectorCatalog(LightningProtectorCatalogViewModel viewModel)
+    {
+        if (new LightningProtectorCatalogDialog(viewModel) { Owner = _owner }.ShowDialog() != true)
+            return false;
+
+        PickOnDrawing(viewModel.Insert);
+        return true;
+    }
+
     public void ShowLightningProtectorRecords(LightningProtectorRecordsViewModel viewModel) =>
         new LightningProtectorRecordsDialog(viewModel) { Owner = _owner }.ShowDialog();
 

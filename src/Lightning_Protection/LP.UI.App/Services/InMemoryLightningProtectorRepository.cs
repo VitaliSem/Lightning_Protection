@@ -91,6 +91,9 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
     public OperationResult<Point3D> PickPosition() =>
         OperationResult<Point3D>.Fail("Not connected to a drawing: enter X and Y instead of picking the position.");
 
+    public OperationResult<IReadOnlyList<int>> InsertRepeatedly(LightningProtectorCatalogInsertDto dto) =>
+        OperationResult<IReadOnlyList<int>>.Fail("Not connected to a drawing: add the lightning protector with Add and enter X and Y instead.");
+
     public OperationResult<int> PickProtector() =>
         OperationResult<int>.Fail("Not connected to a drawing: select the lightning protector from the list instead of picking it.");
 
