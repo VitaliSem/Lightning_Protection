@@ -137,6 +137,77 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         }
     }
 
+    public OperationResult<IReadOnlyList<int>> InsertRepeatedly(LightningProtectorCatalogInsertDto dto)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<IReadOnlyList<int>>.Fail(NoDrawingMessage);
+
+        var check = LightningProtectorBlockService.Create(new LightningProtectorBlockCreateDto
+        {
+            ExistingNumbers = [],
+            Name = dto.Name,
+            Type = dto.Type,
+            HeightM = dto.HeightM,
+            Description = dto.Description,
+        });
+
+        if (!check.IsSuccess)
+            return OperationResult<IReadOnlyList<int>>.Fail(check.Message, check.Exception);
+
+        var inserted = new List<int>();
+
+        try
+        {
+            AcUtils.SetFocusToDwgView();
+
+            while (true)
+            {
+                Point3d point;
+                double? baseHeight;
+
+                using (doc.LockDocument())
+                {
+                    if (!PromptHelper.TryGetPoint(doc.Editor, PromptConstants.LightningProtectors.CatalogInsertionPoint, out point)
+                        || !PromptHelper.TryGetOptionalDouble(doc.Editor, PromptConstants.LightningProtectors.BaseHeight, out baseHeight))
+                        return OperationResult<IReadOnlyList<int>>.Ok(inserted);
+                }
+
+                var insertDto = new LightningProtectorInsertDto
+                {
+                    Position = new Point3D(point.X, point.Y, point.Z),
+                    Name = dto.Name,
+                    Type = dto.Type,
+                    HeightM = dto.HeightM,
+                    BaseHeightM = baseHeight,
+                    Description = dto.Description,
+                };
+
+                var result = DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, insertDto));
+
+                if (!result.IsSuccess)
+                    return OperationResult<IReadOnlyList<int>>.Fail(WithInsertedCount(result.Message, inserted.Count), result.Exception);
+
+                inserted.Add(result.Result.Number);
+                doc.Editor.WriteMessage(string.Format(PromptConstants.LightningProtectors.Inserted, result.Result.Number));
+            }
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<IReadOnlyList<int>>.Fail(WithInsertedCount(
+                $"AutoCAD error while inserting the lightning protector: {ex.ErrorStatus} - {ex.Message}", inserted.Count), ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<IReadOnlyList<int>>.Fail(WithInsertedCount(
+                "Error while inserting the lightning protector: " + ex.Message, inserted.Count), ex);
+        }
+    }
+
+    private static string WithInsertedCount(string message, int count) =>
+        count == 0 ? message : $"{message} Lightning protectors inserted before the error: {count}.";
+
     public OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

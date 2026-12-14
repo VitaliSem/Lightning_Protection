@@ -826,4 +826,43 @@
   <data name="DatabaseRecords_NotLoaded" xml:space="preserve">
     <value>The records cannot be read.</value>
   </data>
+  <data name="Protectors_FromCatalog" xml:space="preserve">
+    <value>From catalog</value>
+  </data>
+  <data name="Protectors_FromCatalogToolTip" xml:space="preserve">
+    <value>Insert lightning protectors from the database catalog</value>
+  </data>
+  <data name="Protectors_CatalogUnavailable" xml:space="preserve">
+    <value>Connect the database file in the settings</value>
+  </data>
+  <data name="Protectors_InsertedFromCatalog" xml:space="preserve">
+    <value>Lightning protectors inserted from the catalog: {0}.</value>
+  </data>
+  <data name="Catalog_WindowTitle" xml:space="preserve">
+    <value>Lightning protector catalog</value>
+  </data>
+  <data name="Catalog_SearchPlaceholder" xml:space="preserve">
+    <value>Search by name…</value>
+  </data>
+  <data name="Catalog_AllTypes" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="Catalog_Empty" xml:space="preserve">
+    <value>The catalog is empty</value>
+  </data>
+  <data name="Catalog_EmptyHint" xml:space="preserve">
+    <value>Add lightning protectors in Settings → Database → Manage database… before inserting them.</value>
+  </data>
+  <data name="Catalog_NoMatches" xml:space="preserve">
+    <value>No lightning protectors match the search.</value>
+  </data>
+  <data name="Catalog_Source" xml:space="preserve">
+    <value>Source: {0} · records: {1}</value>
+  </data>
+  <data name="Catalog_ProtectorHeight" xml:space="preserve">
+    <value>Protector height</value>
+  </data>
+  <data name="Catalog_Insert" xml:space="preserve">
+    <value>Insert on drawing</value>
+  </data>
 </root>

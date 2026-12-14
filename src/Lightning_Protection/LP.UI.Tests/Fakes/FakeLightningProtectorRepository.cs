@@ -56,6 +56,35 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         return OperationResult<LightningProtectorBlockData>.Ok(data);
     }
 
+    public OperationResult<IReadOnlyList<int>>? InsertRepeatedlyResult { get; set; }
+
+    public List<LightningProtectorCatalogInsertDto> CatalogInserted { get; } = [];
+
+    public int CatalogPlacements { get; set; } = 2;
+
+    public OperationResult<IReadOnlyList<int>> InsertRepeatedly(LightningProtectorCatalogInsertDto dto)
+    {
+        CatalogInserted.Add(dto);
+
+        if (InsertRepeatedlyResult is not null)
+            return InsertRepeatedlyResult;
+
+        var numbers = new List<int>();
+
+        for (var i = 0; i < CatalogPlacements; i++)
+        {
+            List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
+            var data = new LightningProtectorBlockData(
+                entries.Select(e => e.Data.Number).DefaultIfEmpty(0).Max() + 1,
+                dto.Name, dto.Type, dto.HeightM, true, null, dto.Description);
+            entries.Add(new LightningProtectorListEntry(data, new Point3D(i, i)));
+            GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
+            numbers.Add(data.Number);
+        }
+
+        return OperationResult<IReadOnlyList<int>>.Ok(numbers);
+    }
+
     public OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas)
     {
         Updated.Add((number, dto, removeProtectionAreas));

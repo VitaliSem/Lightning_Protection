@@ -86,7 +86,8 @@ public class CalculationMethodPageViewModelTests
     [Fact]
     public void ProtectorsPage_HasNoSection()
     {
-        var page = new LightningProtectorsPageViewModel(_protectors, new FakeDrawingSettingsRepository(), _dialogService);
+        var page = new LightningProtectorsPageViewModel(_protectors, new FakeDrawingSettingsRepository(), _dialogService,
+            new FakeSettingsStore(), new FakeDatabaseConnection(), new FakeLightningProtectorRecordRepositoryFactory());
 
         Assert.Equal("", page.Section);
     }

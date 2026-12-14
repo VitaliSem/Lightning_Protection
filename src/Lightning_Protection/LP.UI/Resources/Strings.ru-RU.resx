@@ -826,4 +826,43 @@
   <data name="DatabaseRecords_NotLoaded" xml:space="preserve">
     <value>Записи не удалось прочитать.</value>
   </data>
+  <data name="Protectors_FromCatalog" xml:space="preserve">
+    <value>Из каталога</value>
+  </data>
+  <data name="Protectors_FromCatalogToolTip" xml:space="preserve">
+    <value>Вставить молниеприёмники из каталога базы данных</value>
+  </data>
+  <data name="Protectors_CatalogUnavailable" xml:space="preserve">
+    <value>Подключите файл БД в настройках</value>
+  </data>
+  <data name="Protectors_InsertedFromCatalog" xml:space="preserve">
+    <value>Вставлено молниеприёмников из каталога: {0}.</value>
+  </data>
+  <data name="Catalog_WindowTitle" xml:space="preserve">
+    <value>Каталог молниеприёмников</value>
+  </data>
+  <data name="Catalog_SearchPlaceholder" xml:space="preserve">
+    <value>Поиск по названию…</value>
+  </data>
+  <data name="Catalog_AllTypes" xml:space="preserve">
+    <value>Все типы</value>
+  </data>
+  <data name="Catalog_Empty" xml:space="preserve">
+    <value>Каталог пуст</value>
+  </data>
+  <data name="Catalog_EmptyHint" xml:space="preserve">
+    <value>Добавьте молниеприёмники в Настройки → База данных → Управление БД…, чтобы вставлять их на чертёж.</value>
+  </data>
+  <data name="Catalog_NoMatches" xml:space="preserve">
+    <value>Нет молниеприёмников, подходящих под поиск.</value>
+  </data>
+  <data name="Catalog_Source" xml:space="preserve">
+    <value>Источник: {0} · записей: {1}</value>
+  </data>
+  <data name="Catalog_ProtectorHeight" xml:space="preserve">
+    <value>Высота молниеприёмника</value>
+  </data>
+  <data name="Catalog_Insert" xml:space="preserve">
+    <value>Вставить на чертёж</value>
+  </data>
 </root>

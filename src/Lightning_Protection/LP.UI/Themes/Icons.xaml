@@ -15,6 +15,8 @@
     <Geometry x:Key="IconZonesMast">M8,2 V9</Geometry>
     <Geometry x:Key="IconFrame">M2,2 H14 V14 H2 Z M8,5.5 V10.5 M5.5,8 H10.5</Geometry>
     <Geometry x:Key="IconClear">M4,4 L12,12 M12,4 L4,12</Geometry>
+    <Geometry x:Key="IconCatalog">M2.5,4 A1.5,1.5 0 0 1 4,2.5 H12 A1.5,1.5 0 0 1 13.5,4 V12 A1.5,1.5 0 0 1 12,13.5 H4 A1.5,1.5 0 0 1 2.5,12 Z M5,6 H11 M5,8.5 H11 M5,11 H9</Geometry>
+    <Geometry x:Key="IconSearch">M2.5,7 A4.5,4.5 0 1 1 11.5,7 A4.5,4.5 0 1 1 2.5,7 M10.3,10.3 L14,14</Geometry>
     <Geometry x:Key="IconSelectAll">M2.5,2.5 H13.5 V13.5 H2.5 Z M5,8 L7,10.5 L11,5.5</Geometry>
 
     <!-- Calculation model glyphs: a 26×22 box, the mast and its dashed protection cone drawn as two paths -->

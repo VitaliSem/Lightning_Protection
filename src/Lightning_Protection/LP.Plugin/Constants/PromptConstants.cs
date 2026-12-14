@@ -6,6 +6,8 @@ public static class PromptConstants
     {
         public const string InsertionPoint = "\nInsertion point: ";
 
+        public const string CatalogInsertionPoint = "\nInsertion point <Esc to finish>: ";
+
         public const string BaseHeight = "\nBase height, m <none>: ";
 
         public const string Number = "\nLightning protector number: ";

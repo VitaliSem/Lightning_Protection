@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
+using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
@@ -17,20 +18,29 @@ public class LightningProtectorsPageViewModel : PageViewModel
     private readonly ILightningProtectorRepository _repository;
     private readonly IDrawingSettingsRepository _drawingSettings;
     private readonly IDialogService _dialogService;
+    private readonly ISettingsStore _settingsStore;
+    private readonly IDatabaseConnection _database;
+    private readonly ILightningProtectorRecordRepositoryFactory _records;
 
     private LightningProtectorItemViewModel? _selectedItem;
     private string _statusMessage = "";
     private bool _isStatusLoadError;
     private int _coordinateDecimals = DrawingPrecision.Max;
+    private bool _isCatalogAvailable;
 
     public LightningProtectorsPageViewModel(
-        ILightningProtectorRepository repository, IDrawingSettingsRepository drawingSettings, IDialogService dialogService)
+        ILightningProtectorRepository repository, IDrawingSettingsRepository drawingSettings, IDialogService dialogService,
+        ISettingsStore settingsStore, IDatabaseConnection database, ILightningProtectorRecordRepositoryFactory records)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _drawingSettings = drawingSettings ?? throw new ArgumentNullException(nameof(drawingSettings));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
+        _database = database ?? throw new ArgumentNullException(nameof(database));
+        _records = records ?? throw new ArgumentNullException(nameof(records));
 
         AddCommand = new RelayCommand(Add);
+        FromCatalogCommand = new RelayCommand(FromCatalog, () => IsCatalogAvailable);
         EditCommand = new RelayCommand(Edit, () => SelectedItem is not null);
         DeleteCommand = new RelayCommand(Delete, () => SelectedItem is not null);
         ToggleActiveCommand = new RelayCommand(ToggleActive, () => SelectedItem is not null);
@@ -52,6 +62,7 @@ public class LightningProtectorsPageViewModel : PageViewModel
         int? selectedNumber = SelectedItem?.Number;
 
         _coordinateDecimals = LoadCoordinateDecimals();
+        IsCatalogAvailable = CheckCatalog();
 
         OperationResult<IReadOnlyList<LightningProtectorListEntry>> loaded = _repository.GetAll();
 
@@ -116,7 +127,21 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
     public bool HasStatus => StatusMessage.Length > 0;
 
+    public bool IsCatalogAvailable
+    {
+        get => _isCatalogAvailable;
+        private set
+        {
+            if (SetProperty(ref _isCatalogAvailable, value))
+                OnPropertyChanged(nameof(FromCatalogToolTip));
+        }
+    }
+
+    public string FromCatalogToolTip => IsCatalogAvailable ? Strings.Protectors_FromCatalogToolTip : Strings.Protectors_CatalogUnavailable;
+
     public ICommand AddCommand { get; }
+
+    public ICommand FromCatalogCommand { get; }
 
     public ICommand EditCommand { get; }
 
@@ -135,6 +160,45 @@ public class LightningProtectorsPageViewModel : PageViewModel
 
         if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
             ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Inserted);
+    }
+
+    private void FromCatalog()
+    {
+        var path = GetDatabasePath();
+        var opened = _records.Open(path);
+
+        if (!opened.IsSuccess)
+        {
+            SetStatus(opened.Message ?? Strings.Protectors_CatalogUnavailable, isLoadError: false);
+            return;
+        }
+
+        var catalog = new LightningProtectorCatalogViewModel(opened.Result, _repository, path);
+
+        if (!_dialogService.ShowLightningProtectorCatalog(catalog))
+            return;
+
+        Refresh();
+
+        if (catalog.Inserted.Count > 0)
+            SelectedItem = Items.FirstOrDefault(i => i.Number == catalog.Inserted[catalog.Inserted.Count - 1]);
+
+        if (_isStatusLoadError)
+            return;
+
+        if (catalog.ErrorMessage.Length > 0)
+            SetStatus(catalog.ErrorMessage, isLoadError: false);
+        else if (catalog.Inserted.Count > 0)
+            SetStatus(string.Format(CultureInfo.InvariantCulture, Strings.Protectors_InsertedFromCatalog, catalog.Inserted.Count), isLoadError: false);
+    }
+
+    private string GetDatabasePath() => DatabasePathHelper.Resolve(_settingsStore.Load().Result);
+
+    private bool CheckCatalog()
+    {
+        var checkedState = _database.Check(GetDatabasePath());
+
+        return checkedState.IsSuccess && checkedState.Result == DatabaseConnectionState.Connected;
     }
 
     private void Edit()
