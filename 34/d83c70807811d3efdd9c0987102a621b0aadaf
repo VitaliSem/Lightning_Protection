@@ -1,0 +1,40 @@
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_ba82b9d22a3aaf::t_f95ae8055db32d 69
+  s_7554e566398593::t_37571e6013c8ad 21
+src/Lightning_Protection/LP.UI/MainWindow.xaml.cs
+  s_7554e566398593::t_57f41819fa97a0 3,26-29
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorCatalogDialog.xaml
+  s_93c3286fbce97f::t_6705d4e426e1ec 12,89-96,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34d83c70807811d3efdd9c0987102a621b0aadaf",
+  "prompts": {},
+  "sessions": {
+    "s_7554e566398593": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd4f469d-b3b8-463c-920b-a57e3c5e1e85",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_93c3286fbce97f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bd3d164c-bbd0-4103-9eb8-41241a55a603",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_ba82b9d22a3aaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c0cb58c6-a4f7-42ea-9eea-b91e446ddd48",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
