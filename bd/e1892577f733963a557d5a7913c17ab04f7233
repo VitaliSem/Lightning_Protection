@@ -1,0 +1,63 @@
+CLAUDE.md
+  s_effc8f6b0ed9ac::t_bfc25cb117548c 116-117
+src/Lightning_Protection/Directory.Build.props
+  s_effc8f6b0ed9ac::t_7ae56a3c5c7bc3 7
+src/Lightning_Protection/LP.Core.Tests/Services/SO_153_34_21_122/LightningProtectionServiceTests.cs
+  s_cb6595fe501297::t_a28ac3d6addc36 1-107
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_effc8f6b0ed9ac::t_8bea5a858259a6 17,42,76,95
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_effc8f6b0ed9ac::t_aac33363e6eeb8 51
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_effc8f6b0ed9ac::t_49a396c8674271 25,67,127,130,189
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_effc8f6b0ed9ac::t_863953cdc36714 643-651
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_cb6595fe501297::t_20b06d15e40ff9 231-239
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_cb6595fe501297::t_026764fd792e1a 230-238
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectionServiceFactoryTests.cs
+  s_effc8f6b0ed9ac::t_5ef51484e17882 18-26
+src/Lightning_Protection/LP.Core/Enums/CalculationMethod.cs
+  s_effc8f6b0ed9ac::t_1d1222e91ccb8c 6-7
+src/Lightning_Protection/LP.Core/Models/Calculation/CalculationMethodOption.cs
+  s_effc8f6b0ed9ac::t_58442b8a0846a2 15-22
+src/Lightning_Protection/LP.Core/Services/LightningProtectionServiceFactory.cs
+  s_effc8f6b0ed9ac::t_f47f67c4bd1e15 15-16
+src/Lightning_Protection/LP.UI.Tests/Localization/ResourcesTests.cs
+  s_effc8f6b0ed9ac::t_1cc2632930f91a 105-115
+src/Lightning_Protection/LP.UI.Tests/Services/MethodologyDocumentationTests.cs
+  s_effc8f6b0ed9ac::t_678ff61f0e82fa 44-79
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_effc8f6b0ed9ac::t_8cf148acde5070 2,29-40
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_effc8f6b0ed9ac::t_3b5f77a12403c8 1,42-43
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_effc8f6b0ed9ac::t_31568c0e5fe4c1 258-270
+src/Lightning_Protection/LP.UI/Services/MethodologyDocumentation.cs
+  s_effc8f6b0ed9ac::t_39246466136c5a 60-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bde1892577f733963a557d5a7913c17ab04f7233",
+  "prompts": {},
+  "sessions": {
+    "s_cb6595fe501297": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e46dfa27-4b80-4767-aaf1-9d9915cee35f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_effc8f6b0ed9ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8037c224-7a38-47e8-83d4-842148e1b2c2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
