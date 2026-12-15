@@ -591,6 +591,27 @@
   <data name="Main_WindowTitle" xml:space="preserve">
     <value>Молниезащита v{0}</value>
   </data>
+  <data name="Main_StatusDrawing" xml:space="preserve">
+    <value>Чертёж: {0}</value>
+  </data>
+  <data name="Main_StatusNoDrawing" xml:space="preserve">
+    <value>Чертёж не открыт</value>
+  </data>
+  <data name="Main_StatusDatabase" xml:space="preserve">
+    <value>БД: {0}</value>
+  </data>
+  <data name="Main_StatusDrawingSettings" xml:space="preserve">
+    <value>{0} · {1} · {2} зн.</value>
+  </data>
+  <data name="Main_StatusUnit_mm" xml:space="preserve">
+    <value>мм</value>
+  </data>
+  <data name="Main_StatusUnit_cm" xml:space="preserve">
+    <value>см</value>
+  </data>
+  <data name="Main_StatusUnit_m" xml:space="preserve">
+    <value>м</value>
+  </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Настройки</value>
   </data>

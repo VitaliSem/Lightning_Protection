@@ -36,6 +36,8 @@ public static class DisplayTexts
 
     public static string DrawingUnitName(DrawingUnitOption unit) => Get("Settings_Unit_" + unit.Code) ?? unit.Name;
 
+    public static string DrawingUnitShortName(DrawingUnitOption unit) => Get("Main_StatusUnit_" + unit.Code) ?? unit.Code;
+
     public static string DrawingUnitDescription(DrawingUnitOption unit) =>
         Get("Settings_Unit_" + unit.Code + "_Description") ?? "1 unit = 1 " + unit.Code;
 

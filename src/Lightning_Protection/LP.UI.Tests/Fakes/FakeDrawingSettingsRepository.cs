@@ -6,6 +6,8 @@ namespace LP.UI.Tests.Fakes;
 
 internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 {
+    public string DrawingName { get; set; } = "Fake.dwg";
+
     public List<string> Names { get; set; } = ["1:1", "1:50", "1:100", "1:500"];
 
     public string Current { get; set; } = "1:100";
@@ -46,6 +48,9 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
     public Queue<OperationResult<IReadOnlyList<LayerRename>>> RenameResults { get; } = new();
 
     public List<List<LayerRename>> RenameCalls { get; } = [];
+
+    public OperationResult<string> GetDrawingName() =>
+        GetFailure is not null ? OperationResult<string>.Fail(GetFailure) : OperationResult<string>.Ok(DrawingName);
 
     public OperationResult<DrawingScaleList> GetScales() =>
         GetFailure is not null

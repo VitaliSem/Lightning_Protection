@@ -149,6 +149,9 @@ public class SettingsPageViewModel : PageViewModel
     // Raised after a saved change of the language.
     public event EventHandler? LanguageApplied;
 
+    // Raised after every Apply, also a failed one: a part of the settings may already be saved or written to the drawing.
+    public event EventHandler? Applied;
+
     // The active drawing may have been switched or its scale or units changed in AutoCAD.
     public override void Refresh()
     {
@@ -199,6 +202,12 @@ public class SettingsPageViewModel : PageViewModel
         if (HasError)
             return;
 
+        ApplyChanges();
+        Applied?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ApplyChanges()
+    {
         var languageChanged = false;
 
         if (IsApplicationDirty && !ApplyApplication(out languageChanged))

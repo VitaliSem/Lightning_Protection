@@ -12,6 +12,8 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
     private DrawingUnitOption _units = DrawingUnitOption.Find(DrawingUnitOption.MillimetersCode)!;
     private int _precision = 2;
 
+    public OperationResult<string> GetDrawingName() => OperationResult<string>.Ok("Sample.dwg");
+
     public OperationResult<DrawingScaleList> GetScales() =>
         OperationResult<DrawingScaleList>.Ok(new DrawingScaleList { Names = [.. _scales], Current = _current });
 

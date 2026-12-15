@@ -29,16 +29,6 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
     private const string NoProtectorPickedMessage = "No lightning protector was picked on the drawing.";
     private const string NoProtectorsSelectedMessage = "No lightning protectors were selected on the drawing.";
 
-    public string SourceName
-    {
-        get
-        {
-            Document? doc = AcApp.DocumentManager.MdiActiveDocument;
-
-            return doc is null ? NoDrawingMessage : "Drawing: " + System.IO.Path.GetFileName(doc.Name);
-        }
-    }
-
     public OperationResult<IReadOnlyList<LightningProtectorListEntry>> GetAll()
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

@@ -9,8 +9,6 @@ namespace LP.Core.Interfaces
     /// <summary>Source of the lightning protectors shown in the UI.</summary>
     public interface ILightningProtectorRepository
     {
-        string SourceName { get; }
-
         /// <summary>Returns the lightning protectors of the source, ordered by number.</summary>
         OperationResult<IReadOnlyList<LightningProtectorListEntry>> GetAll();
 

@@ -591,6 +591,27 @@
   <data name="Main_WindowTitle" xml:space="preserve">
     <value>Lightning Protection v{0}</value>
   </data>
+  <data name="Main_StatusDrawing" xml:space="preserve">
+    <value>Drawing: {0}</value>
+  </data>
+  <data name="Main_StatusNoDrawing" xml:space="preserve">
+    <value>No drawing is open</value>
+  </data>
+  <data name="Main_StatusDatabase" xml:space="preserve">
+    <value>DB: {0}</value>
+  </data>
+  <data name="Main_StatusDrawingSettings" xml:space="preserve">
+    <value>{0} · {1} · {2} decimals</value>
+  </data>
+  <data name="Main_StatusUnit_mm" xml:space="preserve">
+    <value>mm</value>
+  </data>
+  <data name="Main_StatusUnit_cm" xml:space="preserve">
+    <value>cm</value>
+  </data>
+  <data name="Main_StatusUnit_m" xml:space="preserve">
+    <value>m</value>
+  </data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>

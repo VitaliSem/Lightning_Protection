@@ -18,6 +18,15 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
     private const string NoDrawingMessage = "No drawing is open.";
     private const string UnitlessName = "Unitless";
 
+    public OperationResult<string> GetDrawingName()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        return doc is null
+            ? OperationResult<string>.Fail(NoDrawingMessage)
+            : OperationResult<string>.Ok(System.IO.Path.GetFileName(doc.Name));
+    }
+
     public OperationResult<DrawingScaleList> GetScales()
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

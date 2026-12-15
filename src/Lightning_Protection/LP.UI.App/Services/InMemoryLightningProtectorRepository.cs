@@ -20,8 +20,6 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
 
     public Func<int, int>? RemoveAreas { get; set; }
 
-    public string SourceName => "Not connected to a drawing";
-
     public OperationResult<IReadOnlyList<LightningProtectorListEntry>> GetAll() =>
         OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(_entries);
 
