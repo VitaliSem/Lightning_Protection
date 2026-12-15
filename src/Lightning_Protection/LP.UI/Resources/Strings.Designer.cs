@@ -2592,5 +2592,104 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Catalog_Insert", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update the database record.
+        /// </summary>
+        public static string ProtectorDialog_UpdateRecord {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_UpdateRecord", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other lightning protectors inserted from this record will also be updated..
+        /// </summary>
+        public static string ProtectorDialog_UpdateRecordHint {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_UpdateRecordHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The lightning protector was not inserted from the database catalog.
+        /// </summary>
+        public static string ProtectorDialog_UpdateRecordNotLinked {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_UpdateRecordNotLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a type to update the database record.
+        /// </summary>
+        public static string ProtectorDialog_UpdateRecordNeedsType {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_UpdateRecordNeedsType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The database record was not updated..
+        /// </summary>
+        public static string ProtectorDialog_RecordNotUpdated {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_RecordNotUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other lightning protectors of the record were not updated..
+        /// </summary>
+        public static string ProtectorDialog_LinkedNotUpdated {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_LinkedNotUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The lightning protector was not linked to the record..
+        /// </summary>
+        public static string ProtectorDialog_TemplateNotLinked {
+            get {
+                return ResourceManager.GetString("ProtectorDialog_TemplateNotLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  It was not linked to the record: {0}.
+        /// </summary>
+        public static string Protectors_NotLinked {
+            get {
+                return ResourceManager.GetString("Protectors_NotLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  The database record was not updated: {0}.
+        /// </summary>
+        public static string Protectors_RecordNotUpdated {
+            get {
+                return ResourceManager.GetString("Protectors_RecordNotUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  Database record “{0}” updated; other lightning protectors of the record updated: {1}..
+        /// </summary>
+        public static string Protectors_RecordUpdated {
+            get {
+                return ResourceManager.GetString("Protectors_RecordUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  Database record “{0}” updated, but the other lightning protectors of the record were not: {1}.
+        /// </summary>
+        public static string Protectors_RecordUpdatedLinkedNot {
+            get {
+                return ResourceManager.GetString("Protectors_RecordUpdatedLinkedNot", resourceCulture);
+            }
+        }
     }
 }

@@ -880,4 +880,37 @@
   <data name="Catalog_Insert" xml:space="preserve">
     <value>Вставить на чертёж</value>
   </data>
+  <data name="ProtectorDialog_UpdateRecord" xml:space="preserve">
+    <value>Обновить запись в базе данных</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordHint" xml:space="preserve">
+    <value>Другие молниеприёмники, вставленные из этой записи, также будут обновлены.</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordNotLinked" xml:space="preserve">
+    <value>Молниеприёмник вставлен не из каталога базы данных</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordNeedsType" xml:space="preserve">
+    <value>Выберите тип для обновления записи в базе</value>
+  </data>
+  <data name="ProtectorDialog_RecordNotUpdated" xml:space="preserve">
+    <value>Запись в базе данных не обновлена.</value>
+  </data>
+  <data name="ProtectorDialog_LinkedNotUpdated" xml:space="preserve">
+    <value>Другие молниеприёмники этой записи не обновлены.</value>
+  </data>
+  <data name="ProtectorDialog_TemplateNotLinked" xml:space="preserve">
+    <value>Молниеприёмник не связан с записью.</value>
+  </data>
+  <data name="Protectors_NotLinked" xml:space="preserve">
+    <value> Связь с записью не сохранена: {0}</value>
+  </data>
+  <data name="Protectors_RecordNotUpdated" xml:space="preserve">
+    <value> Запись в базе данных не обновлена: {0}</value>
+  </data>
+  <data name="Protectors_RecordUpdated" xml:space="preserve">
+    <value> Запись «{0}» в базе данных обновлена; обновлено других молниеприёмников этой записи: {1}.</value>
+  </data>
+  <data name="Protectors_RecordUpdatedLinkedNot" xml:space="preserve">
+    <value> Запись «{0}» в базе данных обновлена, но другие молниеприёмники этой записи не обновлены: {1}</value>
+  </data>
 </root>

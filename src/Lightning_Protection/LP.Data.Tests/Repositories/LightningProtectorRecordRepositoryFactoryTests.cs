@@ -21,7 +21,7 @@ public class LightningProtectorRecordRepositoryFactoryTests : IDisposable
         var opened = CreateFactory().Open(path);
 
         Assert.True(opened.IsSuccess, opened.Message);
-        var created = opened.Result.Create(new LightningProtectorRecordDto { Name = "Rod 1", Type = "Air rod", HeightM = 30 });
+        var created = opened.Result.Create(new LightningProtectorRecordDto { Title = "Rod 1", Type = "Air rod", HeightM = 30 });
         Assert.True(created.IsSuccess, created.Message);
         Assert.Equal(1, CreateFactory().Open(path).Result.Count().Result);
     }

@@ -3,6 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 using LP.Plugin.Acad;
@@ -186,6 +187,7 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
                     HeightM = dto.HeightM,
                     BaseHeightM = baseHeight,
                     Description = dto.Description,
+                    DbIdentifier = dto.DbIdentifier,
                 };
 
                 var result = DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, insertDto));
@@ -232,6 +234,54 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
         {
             return OperationResult<LightningProtectorUpdateResult>.Fail(
                 "Error while updating the lightning protector: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<bool> Link(int number, Guid recordId)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<bool>.Fail(NoDrawingMessage);
+
+        try
+        {
+            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorRecordLink.Link(tr, doc.Database, number, recordId));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<bool>.Fail(
+                $"AutoCAD error while linking the lightning protector to its database record: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<bool>.Fail(
+                "Error while linking the lightning protector to its database record: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<LightningProtectorRecordSyncResult> UpdateFromRecord(LightningProtectorRecord record, int exceptNumber,
+        bool removeProtectionAreas)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<LightningProtectorRecordSyncResult>.Fail(NoDrawingMessage);
+
+        try
+        {
+            return DocumentHelper.ChangeDrawing(doc, tr =>
+                LightningProtectorRecordLink.UpdateFromRecord(tr, doc.Database, record, exceptNumber, removeProtectionAreas));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<LightningProtectorRecordSyncResult>.Fail(
+                $"AutoCAD error while updating the lightning protectors of the database record: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (System.Exception ex)
+        {
+            return OperationResult<LightningProtectorRecordSyncResult>.Fail(
+                "Error while updating the lightning protectors of the database record: " + ex.Message, ex);
         }
     }
 

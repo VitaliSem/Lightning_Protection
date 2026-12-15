@@ -32,7 +32,7 @@ internal class FakeLightningProtectorRecordRepository : ILightningProtectorRecor
             return OperationResult<LightningProtectorRecord>.Fail(validated.Message);
 
         var values = validated.Result;
-        return OperationResult<LightningProtectorRecord>.Ok(Add(values.Name, values.Type, values.HeightM, values.Description));
+        return OperationResult<LightningProtectorRecord>.Ok(Add(values.Title, values.Type, values.HeightM, values.Description));
     }
 
     public OperationResult<LightningProtectorRecord> Update(Guid id, LightningProtectorRecordDto dto)
@@ -51,7 +51,7 @@ internal class FakeLightningProtectorRecordRepository : ILightningProtectorRecor
             return OperationResult<LightningProtectorRecord>.Fail("Not found.");
 
         var values = validated.Result;
-        var updated = new LightningProtectorRecord(id, values.Name, values.Type, values.HeightM, values.Description, Records[index].CreatedAt);
+        var updated = new LightningProtectorRecord(id, values.Title, values.Type, values.HeightM, values.Description, Records[index].CreatedAt);
         Records[index] = updated;
 
         return OperationResult<LightningProtectorRecord>.Ok(updated);

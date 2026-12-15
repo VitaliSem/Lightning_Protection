@@ -87,7 +87,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
         private set => SetProperty(ref _types, value);
     }
 
-    public int MaxNameLength => LightningProtectorRecordService.MaxNameLength;
+    public int MaxNameLength => LightningProtectorRecordService.MaxTitleLength;
 
     public int MaxDescriptionLength => LightningProtectorRecordService.MaxDescriptionLength;
 
@@ -143,7 +143,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
         }
 
         Load(created.Result.Id);
-        SetStatus(string.Format(CultureInfo.InvariantCulture, Strings.DatabaseRecords_Added, created.Result.Name), false);
+        SetStatus(string.Format(CultureInfo.InvariantCulture, Strings.DatabaseRecords_Added, created.Result.Title), false);
     }
 
     private void Update()
@@ -160,7 +160,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
         }
 
         Load(updated.Result.Id);
-        SetStatus(string.Format(CultureInfo.InvariantCulture, Strings.DatabaseRecords_Updated, updated.Result.Name), false);
+        SetStatus(string.Format(CultureInfo.InvariantCulture, Strings.DatabaseRecords_Updated, updated.Result.Title), false);
     }
 
     private void Delete()
@@ -222,7 +222,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
             Types = _knownTypes;
         }
 
-        SetProperty(ref _name, record?.Name ?? "", nameof(Name));
+        SetProperty(ref _name, record?.Title ?? "", nameof(Name));
         SetProperty(ref _selectedType, known ?? _knownTypes[0], nameof(SelectedType));
         SetProperty(ref _heightText, record is null ? "" : LightningProtectorItemViewModel.FormatMeters(record.HeightM), nameof(HeightText));
         SetProperty(ref _description, record?.Description ?? "", nameof(Description));
@@ -230,7 +230,7 @@ public class LightningProtectorRecordsViewModel : ValidatableViewModel
 
     private LightningProtectorRecordDto CreateDto() => new()
     {
-        Name = Name,
+        Title = Name,
         Type = SelectedType.Name,
         HeightM = LightningProtectorDialogViewModel.TryParseNumber(HeightText, out var height) ? height : 0,
         Description = Description,

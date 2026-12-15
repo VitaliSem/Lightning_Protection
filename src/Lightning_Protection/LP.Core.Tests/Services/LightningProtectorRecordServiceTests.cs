@@ -5,9 +5,9 @@ namespace LP.Core.Tests.Services;
 
 public class LightningProtectorRecordServiceTests
 {
-    private static LightningProtectorRecordDto CreateDto(string? name = "Rod 1", string? type = "Air rod", string? description = null,
+    private static LightningProtectorRecordDto CreateDto(string? title = "Rod 1", string? type = "Air rod", string? description = null,
         double heightM = 30) =>
-        new LightningProtectorRecordDto { Name = name!, Type = type!, HeightM = heightM, Description = description! };
+        new LightningProtectorRecordDto { Title = title!, Type = type!, HeightM = heightM, Description = description! };
 
     [Theory]
     [InlineData(0.01)]
@@ -40,7 +40,7 @@ public class LightningProtectorRecordServiceTests
         var result = LightningProtectorRecordService.Validate(CreateDto("  Rod 1 ", " Air rod ", " On the roof "));
 
         Assert.True(result.IsSuccess, result.Message);
-        Assert.Equal("Rod 1", result.Result.Name);
+        Assert.Equal("Rod 1", result.Result.Title);
         Assert.Equal("Air rod", result.Result.Type);
         Assert.Equal("On the roof", result.Result.Description);
     }
@@ -61,12 +61,12 @@ public class LightningProtectorRecordServiceTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Validate_BlankName_Fails(string? name)
+    public void Validate_BlankTitle_Fails(string? title)
     {
-        var result = LightningProtectorRecordService.Validate(CreateDto(name: name));
+        var result = LightningProtectorRecordService.Validate(CreateDto(title: title));
 
         Assert.False(result.IsSuccess);
-        Assert.Contains("Name", result.Message);
+        Assert.Contains("Title", result.Message);
     }
 
     [Theory]
@@ -82,20 +82,20 @@ public class LightningProtectorRecordServiceTests
     }
 
     [Fact]
-    public void Validate_NameAtMaxLength_Succeeds()
+    public void Validate_TitleAtMaxLength_Succeeds()
     {
-        var result = LightningProtectorRecordService.Validate(CreateDto(name: new string('a', LightningProtectorRecordService.MaxNameLength)));
+        var result = LightningProtectorRecordService.Validate(CreateDto(title: new string('a', LightningProtectorRecordService.MaxTitleLength)));
 
         Assert.True(result.IsSuccess, result.Message);
     }
 
     [Fact]
-    public void Validate_NameTooLong_Fails()
+    public void Validate_TitleTooLong_Fails()
     {
-        var result = LightningProtectorRecordService.Validate(CreateDto(name: new string('a', LightningProtectorRecordService.MaxNameLength + 1)));
+        var result = LightningProtectorRecordService.Validate(CreateDto(title: new string('a', LightningProtectorRecordService.MaxTitleLength + 1)));
 
         Assert.False(result.IsSuccess);
-        Assert.Contains("Name", result.Message);
+        Assert.Contains("Title", result.Message);
     }
 
     [Fact]

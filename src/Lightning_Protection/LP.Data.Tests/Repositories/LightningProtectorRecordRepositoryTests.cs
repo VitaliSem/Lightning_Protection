@@ -31,9 +31,9 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
         SqliteConnection.ClearAllPools();
     }
 
-    private static LightningProtectorRecordDto CreateDto(string name = "Rod 1", string type = "Air rod", string? description = null,
+    private static LightningProtectorRecordDto CreateDto(string title = "Rod 1", string type = "Air rod", string? description = null,
         double heightM = 30) =>
-        new LightningProtectorRecordDto { Name = name, Type = type, HeightM = heightM, Description = description! };
+        new LightningProtectorRecordDto { Title = title, Type = type, HeightM = heightM, Description = description! };
 
     [Fact]
     public void Create_ValidValues_StoresRecord()
@@ -44,12 +44,12 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.NotEqual(Guid.Empty, result.Result.Id);
-        Assert.Equal("Rod 1", result.Result.Name);
+        Assert.Equal("Rod 1", result.Result.Title);
         Assert.InRange(result.Result.CreatedAt, before, DateTime.UtcNow);
 
         var stored = Assert.Single(CreateRepository().GetAll().Result);
         Assert.Equal(result.Result.Id, stored.Id);
-        Assert.Equal("Rod 1", stored.Name);
+        Assert.Equal("Rod 1", stored.Title);
         Assert.Equal("Air rod", stored.Type);
         Assert.Equal(42.75, stored.HeightM);
         Assert.Equal("On the roof", stored.Description);
@@ -62,7 +62,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
     {
         var repository = CreateRepository();
 
-        var result = repository.Create(CreateDto(name: new string('a', LightningProtectorRecordService.MaxNameLength + 1)));
+        var result = repository.Create(CreateDto(title: new string('a', LightningProtectorRecordService.MaxTitleLength + 1)));
 
         Assert.False(result.IsSuccess);
         Assert.Equal(0, repository.Count().Result);
@@ -78,7 +78,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.NotEqual(first.Id, result.Result.Id);
-        Assert.Equal(2, repository.GetAll().Result.Count(r => r.Name == "Rod 1"));
+        Assert.Equal(2, repository.GetAll().Result.Count(r => r.Title == "Rod 1"));
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
         var stored = Assert.Single(repository.GetAll().Result);
         Assert.Equal(created.Id, stored.Id);
         Assert.Equal(created.CreatedAt, stored.CreatedAt);
-        Assert.Equal("Mast 2", stored.Name);
+        Assert.Equal("Mast 2", stored.Title);
         Assert.Equal("Air mast", stored.Type);
         Assert.Equal(60, stored.HeightM);
         Assert.Null(stored.Description);
@@ -164,7 +164,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
         var result = repository.GetAll();
 
         Assert.True(result.IsSuccess, result.Message);
-        Assert.Equal(new[] { "B", "A", "C" }, result.Result.Select(r => r.Name));
+        Assert.Equal(new[] { "B", "A", "C" }, result.Result.Select(r => r.Title));
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
         Assert.True(result.IsSuccess, result.Message);
         var stored = Assert.Single(repository.GetAll().Result);
         Assert.Equal(id, stored.Id);
-        Assert.Equal("Mast 2", stored.Name);
+        Assert.Equal("Mast 2", stored.Title);
         Assert.Equal(new DateTime(2026, 3, 4, 5, 6, 7, DateTimeKind.Utc).AddTicks(1234567), stored.CreatedAt);
         Assert.Equal(DateTimeKind.Utc, stored.CreatedAt.Kind);
         Assert.True(repository.Delete(id).IsSuccess);

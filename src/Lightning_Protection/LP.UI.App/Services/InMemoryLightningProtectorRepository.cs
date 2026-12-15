@@ -1,6 +1,7 @@
 using System.Globalization;
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 
@@ -38,6 +39,7 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
             HeightM = dto.HeightM,
             BaseHeightM = dto.BaseHeightM,
             Description = dto.Description,
+            DbIdentifier = dto.DbIdentifier,
         });
 
         if (result.IsSuccess)
@@ -66,6 +68,43 @@ public class InMemoryLightningProtectorRepository : ILightningProtectorRepositor
             Data = result.Result,
             DeletedAreaCount = removeProtectionAreas ? RemoveAreas?.Invoke(number) ?? 0 : 0,
         });
+    }
+
+    public OperationResult<bool> Link(int number, Guid recordId)
+    {
+        LightningProtectorListEntry? entry = _entries.Find(e => e.Data.Number == number);
+
+        if (entry is null)
+            return OperationResult<bool>.Fail($"Lightning protector #{number} not found.");
+
+        entry.Data.DbIdentifier = recordId.ToString();
+
+        return OperationResult<bool>.Ok(true);
+    }
+
+    public OperationResult<LightningProtectorRecordSyncResult> UpdateFromRecord(LightningProtectorRecord record, int exceptNumber,
+        bool removeProtectionAreas)
+    {
+        var result = new LightningProtectorRecordSyncResult();
+
+        for (var i = 0; i < _entries.Count; i++)
+        {
+            LightningProtectorListEntry entry = _entries[i];
+
+            if (entry.Data.Number == exceptNumber || !LightningProtectorBlockService.IsLinkedTo(entry.Data, record.Id))
+                continue;
+
+            var updated = LightningProtectorBlockService.ApplyRecord(entry.Data, record);
+
+            if (!updated.IsSuccess)
+                return OperationResult<LightningProtectorRecordSyncResult>.Fail(updated.Message, updated.Exception);
+
+            _entries[i] = new LightningProtectorListEntry(updated.Result, entry.Position, entry.LayoutName);
+            result.UpdatedCount++;
+            result.DeletedAreaCount += removeProtectionAreas ? RemoveAreas?.Invoke(entry.Data.Number) ?? 0 : 0;
+        }
+
+        return OperationResult<LightningProtectorRecordSyncResult>.Ok(result);
     }
 
     public OperationResult<int> Delete(int number)

@@ -4,6 +4,7 @@ using System.Globalization;
 using LP.Core.Constants;
 using LP.Core.Helpers;
 using LP.Core.Models.Base;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 
 namespace LP.Core.Services
@@ -50,7 +51,8 @@ namespace LP.Core.Services
                     true,
                     dto.BaseHeightM,
                     AttributeValueHelper.Clean(dto.Description),
-                    AttributeValueHelper.Clean(dto.Title));
+                    AttributeValueHelper.Clean(dto.Title),
+                    AttributeValueHelper.Clean(dto.DbIdentifier));
 
                 string error = Validate(data);
 
@@ -83,7 +85,8 @@ namespace LP.Core.Services
                     dto.IsActive,
                     dto.BaseHeightM,
                     AttributeValueHelper.Clean(dto.Description),
-                    AttributeValueHelper.Clean(dto.Title));
+                    AttributeValueHelper.Clean(dto.Title),
+                    current.DbIdentifier);
 
                 string error = Validate(data);
 
@@ -96,6 +99,34 @@ namespace LP.Core.Services
                 return OperationResult<LightningProtectorBlockData>.Fail("An unexpected error occurred while updating the protector data.", ex);
             }
         }
+
+        /// <summary>
+        /// Builds the data of a lightning protector linked to a database record with the values of that record,
+        /// keeping the values that belong to the protector itself.
+        /// </summary>
+        public static OperationResult<LightningProtectorBlockData> ApplyRecord(LightningProtectorBlockData current, LightningProtectorRecord record)
+        {
+            if (current == null)
+                return OperationResult<LightningProtectorBlockData>.Fail("Current protector data cannot be null.");
+
+            if (record == null)
+                return OperationResult<LightningProtectorBlockData>.Fail("The database record cannot be null.");
+
+            return Update(current, new LightningProtectorBlockUpdateDto
+            {
+                Name = current.Name,
+                Title = record.Title,
+                Type = record.Type,
+                HeightM = record.HeightM,
+                BaseHeightM = current.BaseHeightM,
+                Description = record.Description,
+                IsActive = current.IsActive,
+            });
+        }
+
+        /// <summary>Tells whether the protector is linked to the database record with the given id.</summary>
+        public static bool IsLinkedTo(LightningProtectorBlockData data, Guid recordId) =>
+            data != null && Guid.TryParse(data.DbIdentifier, out var id) && id == recordId;
 
         /// <summary>Restores the protector data from the attribute values of a block reference.</summary>
         public static OperationResult<LightningProtectorBlockData> FromAttributeValues(IDictionary<string, string> values)
@@ -128,7 +159,8 @@ namespace LP.Core.Services
                     isActive,
                     baseHeightM,
                     AttributeValueHelper.GetValue(lookup, LightningProtectorAttributes.Description),
-                    AttributeValueHelper.GetValue(lookup, LightningProtectorAttributes.Title));
+                    AttributeValueHelper.GetValue(lookup, LightningProtectorAttributes.Title),
+                    AttributeValueHelper.GetValue(lookup, LightningProtectorAttributes.DbIdentifier));
 
                 return OperationResult<LightningProtectorBlockData>.Ok(data);
             }
@@ -245,7 +277,8 @@ namespace LP.Core.Services
                     ? LightningProtectorAttributes.BaseHeightPrefix + data.BaseHeightM.Value.ToString("0.##", CultureInfo.InvariantCulture)
                     : string.Empty },
                 { LightningProtectorAttributes.Description, data.Description ?? string.Empty },
-                { LightningProtectorAttributes.IsActive, FormatIsActive(data.IsActive) }
+                { LightningProtectorAttributes.IsActive, FormatIsActive(data.IsActive) },
+                { LightningProtectorAttributes.DbIdentifier, data.DbIdentifier ?? string.Empty }
             };
         }
     }

@@ -162,7 +162,9 @@ public class LightningProtectorsPageViewModel : PageViewModel
             return;
 
         if (dialog.SavedTemplate is not null)
-            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_InsertedAndSaved, dialog.SavedTemplate.Name);
+            ReloadAndShow(dialog.Saved.Number,
+                Format(Strings.Protectors_InsertedAndSaved, dialog.Saved.Number, dialog.SavedTemplate.Title)
+                + (dialog.TemplateLinkError.Length > 0 ? Format(Strings.Protectors_NotLinked, dialog.TemplateLinkError) : ""));
         else if (dialog.TemplateSaveError.Length > 0)
             ReloadAndReport(dialog.Saved.Number, Strings.Protectors_InsertedNotSaved, dialog.TemplateSaveError);
         else
@@ -223,11 +225,30 @@ public class LightningProtectorsPageViewModel : PageViewModel
         if (SelectedItem is null)
             return;
 
-        var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry, _coordinateDecimals);
+        var dialog = new LightningProtectorDialogViewModel(_repository, SelectedItem.Entry, _coordinateDecimals, OpenRecords());
 
-        if (_dialogService.ShowLightningProtectorDialog(dialog) && dialog.Saved is not null)
-            ReloadAndReport(dialog.Saved.Number, Strings.Protectors_Updated + FormatAreasDeleted(dialog.DeletedAreaCount));
+        if (!_dialogService.ShowLightningProtectorDialog(dialog) || dialog.Saved is null)
+            return;
+
+        ReloadAndShow(dialog.Saved.Number,
+            Format(Strings.Protectors_Updated, dialog.Saved.Number) + FormatAreasDeleted(dialog.DeletedAreaCount) + FormatRecordUpdate(dialog));
     }
+
+    private static string FormatRecordUpdate(LightningProtectorDialogViewModel dialog)
+    {
+        if (dialog.RecordUpdateError.Length > 0)
+            return Format(Strings.Protectors_RecordNotUpdated, dialog.RecordUpdateError);
+
+        if (dialog.UpdatedRecord is null)
+            return "";
+
+        return dialog.LinkedUpdateError.Length > 0
+            ? Format(Strings.Protectors_RecordUpdatedLinkedNot, dialog.UpdatedRecord.Title, dialog.LinkedUpdateError)
+            : Format(Strings.Protectors_RecordUpdated, dialog.UpdatedRecord.Title, dialog.LinkedUpdatedCount);
+    }
+
+    private static string Format(string format, params object[] args) =>
+        string.Format(CultureInfo.InvariantCulture, format, args);
 
     private void Delete()
     {
@@ -278,13 +299,16 @@ public class LightningProtectorsPageViewModel : PageViewModel
                 : toggled.Message ?? "", isLoadError: false);
     }
 
-    private void ReloadAndReport(int number, string message, string detail = "")
+    private void ReloadAndReport(int number, string message, string detail = "") =>
+        ReloadAndShow(number, Format(message, number, detail));
+
+    private void ReloadAndShow(int number, string status)
     {
         Refresh();
         SelectedItem = Items.FirstOrDefault(i => i.Number == number);
 
         if (!_isStatusLoadError)
-            SetStatus(string.Format(CultureInfo.InvariantCulture, message, number, detail), isLoadError: false);
+            SetStatus(status, isLoadError: false);
     }
 
     private void Focus(LightningProtectorItemViewModel item)

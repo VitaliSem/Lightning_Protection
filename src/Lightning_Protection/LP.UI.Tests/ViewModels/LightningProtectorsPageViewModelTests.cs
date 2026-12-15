@@ -602,6 +602,70 @@ public class LightningProtectorsPageViewModelTests
         Assert.Equal("Lightning protector #1 updated. Protection areas deleted: 2.", page.StatusMessage);
     }
 
+    private static LightningProtectorListEntry LinkedEntry(int number, Guid recordId) =>
+        new(new LightningProtectorBlockData(number, "MP-" + number, "Air rod", 20, true, dbIdentifier: recordId.ToString()),
+            new Point3D(0, 0));
+
+    private static bool ConfirmWithRecordUpdate(LightningProtectorDialogViewModel dialog)
+    {
+        var closed = false;
+        dialog.CloseRequested += (_, result) => closed = result;
+        dialog.Title = "Rod 25";
+        dialog.UpdateRecord = true;
+        dialog.ConfirmCommand.Execute(null);
+        return closed;
+    }
+
+    [Fact]
+    public void EditCommand_DatabaseConnects_OffersUpdatingTheRecordOfALinkedProtector()
+    {
+        UseCatalog();
+        _repository.SetEntries(LinkedEntry(1, Guid.NewGuid()));
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.EditCommand.Execute(null);
+
+        Assert.True(Assert.Single(_dialogs.Dialogs).CanUpdateRecord);
+        Assert.Equal([CatalogPath], _records.Opened);
+    }
+
+    [Fact]
+    public void EditCommand_RecordUpdated_ReportsTheRecordAndTheOtherProtectors()
+    {
+        UseCatalog();
+        var record = _records.Repository.Add("Rod 20", heightM: 20);
+        _repository.SetEntries(LinkedEntry(1, record.Id));
+        _repository.UpdateFromRecordResult = OperationResult<LightningProtectorRecordSyncResult>.Ok(
+            new LightningProtectorRecordSyncResult { UpdatedCount = 3 });
+        _dialogs.OnShow = ConfirmWithRecordUpdate;
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.EditCommand.Execute(null);
+
+        Assert.Equal("Rod 25", Assert.Single(_records.Repository.Records).Title);
+        Assert.Equal("Lightning protector #1 updated. Database record “Rod 25” updated; other lightning protectors of the record updated: 3.",
+            page.StatusMessage);
+    }
+
+    [Fact]
+    public void EditCommand_RecordNotUpdated_ReportsTheEditAndTheError()
+    {
+        UseCatalog();
+        _records.Repository.Add("Rod 20", heightM: 20);
+        _records.Repository.Failure = "Disk is full.";
+        _repository.SetEntries(LinkedEntry(1, Guid.NewGuid()));
+        _dialogs.OnShow = ConfirmWithRecordUpdate;
+        var page = CreateLoaded();
+        page.SelectedItem = page.Items[0];
+
+        page.EditCommand.Execute(null);
+
+        Assert.Single(_repository.Updated);
+        Assert.Equal("Lightning protector #1 updated. The database record was not updated: Disk is full.", page.StatusMessage);
+    }
+
     // -------------------------------------------------------------------------
     // Delete
     // -------------------------------------------------------------------------

@@ -11,5 +11,6 @@ namespace LP.Core.Models.LightningProtectors.Block
         public double HeightM { get; set; }
         public double? BaseHeightM { get; set; }
         public string Description { get; set; }
+        public string DbIdentifier { get; set; }
     }
 }

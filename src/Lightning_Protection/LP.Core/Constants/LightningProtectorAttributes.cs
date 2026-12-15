@@ -12,6 +12,7 @@ namespace LP.Core.Constants
         public const string BaseHeightM = "BASE_HEIGHT_M";
         public const string Description = "DESCRIPTION";
         public const string IsActive = "IS_ACTIVE";
+        public const string DbIdentifier = "DB_IDENTIFIER";
 
         public const string HeightPrefix = "h=";
         public const string BaseHeightPrefix = "h0=";

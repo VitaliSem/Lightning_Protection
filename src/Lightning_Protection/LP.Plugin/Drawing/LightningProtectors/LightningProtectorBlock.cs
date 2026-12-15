@@ -53,6 +53,8 @@ public static class LightningProtectorBlock
                 { Tag = LightningProtectorAttributes.Description, Prompt = "Description", Invisible = true }),
             NewAttribute(db, -6, new AttributeDefinitionDto
                 { Tag = LightningProtectorAttributes.IsActive, Prompt = "Is active", Invisible = true, DefaultValue = "true" }),
+            NewAttribute(db, -7, new AttributeDefinitionDto
+                { Tag = LightningProtectorAttributes.DbIdentifier, Prompt = "Database identifier", Invisible = true }),
         ];
 
         foreach (Entity e in geometry)

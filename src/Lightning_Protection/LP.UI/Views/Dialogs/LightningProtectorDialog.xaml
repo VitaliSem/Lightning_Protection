@@ -175,6 +175,14 @@
                       Content="{loc:Loc ProtectorDialog_RemoveAreas}"
                       AutomationProperties.Name="Delete protection areas"
                       Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
+            <!-- An edited protector inserted from the database catalog can also update its record and the other protectors
+                 linked to it; the hint tells about them instead of a confirmation -->
+            <CheckBox Style="{StaticResource Check}" Margin="0" IsChecked="{Binding UpdateRecord}" IsEnabled="{Binding CanUpdateRecord}"
+                      Content="{loc:Loc ProtectorDialog_UpdateRecord}" AutomationProperties.Name="Update the database record"
+                      ToolTip="{Binding UpdateRecordToolTip}" ToolTipService.ShowOnDisabled="True"
+                      Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{loc:Loc ProtectorDialog_UpdateRecordHint}" Style="{StaticResource HintText}" TextWrapping="Wrap"
+                       Margin="20,0,0,6" Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVisibility}}" />
             <!-- A new protector with a type can also be saved as a record of the connected database -->
             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SaveAsTemplate}" IsEnabled="{Binding CanSaveAsTemplate}"
                       Content="{loc:Loc ProtectorDialog_SaveAsTemplate}" AutomationProperties.Name="Save to database as a template"
