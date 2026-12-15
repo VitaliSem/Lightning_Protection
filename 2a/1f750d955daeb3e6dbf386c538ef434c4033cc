@@ -1,0 +1,28 @@
+docs/methodologies/SN_4.04.03-2020/SN_4.04.03-2020_calculation_test_cases.md
+  h_aad0f873e1dc77 32,91-92,97,680-682,684,686-687,697-700,730,732,734,736-737,747-750,938-947,954-963,1002-1004,1006-1007,1009,1018-1027,1040-1042,1055
+docs/methodologies/SN_4.04.03-2020/SN_4.04.03-2020_section_10.1_protection_zone.md
+  h_aad0f873e1dc77 159,162,165,252,255-256
+docs/methodologies/SO_153-34.21.122-2003/SO_153-34.21.122-2003_calculation_test_cases.md
+  h_aad0f873e1dc77 1-1096
+docs/methodologies/SO_153-34.21.122-2003/SO_153-34.21.122-2003_section_3.3.2_protection_zone.md
+  h_aad0f873e1dc77 1-427
+src/Lightning_Protection/Directory.Build.props
+  h_aad0f873e1dc77 7
+src/Lightning_Protection/LP.Core.Tests/Services/SN_4_04_03/DoubleRodProtectionServiceTests.cs
+  h_aad0f873e1dc77 550,552,592,594
+src/Lightning_Protection/LP.Core/AGENTS.md
+  h_aad0f873e1dc77 72
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/DoubleRodProtectionService.cs
+  h_aad0f873e1dc77 284,289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a1f750d955daeb3e6dbf386c538ef434c4033cc",
+  "prompts": {},
+  "humans": {
+    "h_aad0f873e1dc77": {
+      "author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
