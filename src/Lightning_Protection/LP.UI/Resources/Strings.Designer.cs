@@ -641,6 +641,15 @@ namespace LP.UI.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Section 3.3.2 of SO 153-34.21.122-2003: standard protection zones of rod and wire lightning protectors up to 150 m..
+        /// </summary>
+        public static string Method_SO_153_34_21_122_Description {
+            get {
+                return ResourceManager.GetString("Method_SO_153_34_21_122_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The lightning protectors could not be loaded..
         /// </summary>
         public static string Model_LoadFailed {

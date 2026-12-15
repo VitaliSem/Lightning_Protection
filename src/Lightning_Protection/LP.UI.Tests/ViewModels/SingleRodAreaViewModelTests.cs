@@ -256,6 +256,19 @@ public class SingleRodAreaViewModelTests
     }
 
     [Fact]
+    public void Build_SoMethod_PassesItsMethod()
+    {
+        var panel = new SingleRodAreaViewModel(
+            CalculationMethodOption.All.First(o => o.Method == CalculationMethod.SO_153_34_21_122),
+            _protectors, _areas, _dialogService);
+        panel.SelectedProtector = Option(panel, 4);
+
+        panel.BuildCommand.Execute(null);
+
+        Assert.Equal(CalculationMethod.SO_153_34_21_122, Assert.Single(_areas.Built).Method);
+    }
+
+    [Fact]
     public void Build_Succeeded_EnablesReplace()
     {
         var panel = Create();

@@ -102,4 +102,15 @@ public class ResourcesTests
         Assert.Equal("SN 4.04.03-2020", DisplayTexts.MethodName(method));
         Assert.Equal("СН 4.04.03", Strings.ResourceManager.GetString("Method_SN_4_04_03_Code", Russian));
     }
+
+    [Fact]
+    public void DisplayTexts_SoMethod_HasTheCodeAndName()
+    {
+        var method = CalculationMethodOption.All.First(o => o.Method == CalculationMethod.SO_153_34_21_122);
+
+        Assert.Equal("SO 153-34.21.122", DisplayTexts.MethodCode(method));
+        Assert.Equal("SO 153-34.21.122-2003", DisplayTexts.MethodName(method));
+        Assert.Equal("СО 153-34.21.122", Strings.ResourceManager.GetString("Method_SO_153_34_21_122_Code", Russian));
+        Assert.Equal("СО 153-34.21.122-2003", Strings.ResourceManager.GetString("Method_SO_153_34_21_122_Name", Russian));
+    }
 }
