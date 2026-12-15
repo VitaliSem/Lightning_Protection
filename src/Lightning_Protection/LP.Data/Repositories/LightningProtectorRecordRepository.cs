@@ -21,7 +21,7 @@ public class LightningProtectorRecordRepository(string path, bool createIfMissin
         {
             var values = validated.Result;
             var record = new LightningProtectorRecord(
-                Guid.NewGuid(), values.Name, values.Type, values.HeightM, values.Description, DateTime.UtcNow);
+                Guid.NewGuid(), values.Title, values.Type, values.HeightM, values.Description, DateTime.UtcNow);
 
             using var command = CreateCommand(connection, SqlConstants.LightningProtectors.Insert);
             AddId(command, record.Id);
@@ -55,7 +55,7 @@ public class LightningProtectorRecordRepository(string path, bool createIfMissin
             command.ExecuteNonQuery();
 
             return OperationResult<LightningProtectorRecord>.Ok(new LightningProtectorRecord(
-                existing.Id, values.Name, values.Type, values.HeightM, values.Description, existing.CreatedAt));
+                existing.Id, values.Title, values.Type, values.HeightM, values.Description, existing.CreatedAt));
         });
     }
 
@@ -139,7 +139,7 @@ public class LightningProtectorRecordRepository(string path, bool createIfMissin
 
     private static void AddValues(SqliteCommand command, LightningProtectorRecordDto values)
     {
-        command.Parameters.AddWithValue("@name", values.Name);
+        command.Parameters.AddWithValue("@name", values.Title);
         command.Parameters.AddWithValue("@type", values.Type);
         command.Parameters.AddWithValue("@height", values.HeightM);
         command.Parameters.AddWithValue("@description", (object?)values.Description ?? DBNull.Value);

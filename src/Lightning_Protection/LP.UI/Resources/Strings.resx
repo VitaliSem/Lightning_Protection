@@ -880,4 +880,37 @@
   <data name="Catalog_Insert" xml:space="preserve">
     <value>Insert on drawing</value>
   </data>
+  <data name="ProtectorDialog_UpdateRecord" xml:space="preserve">
+    <value>Update the database record</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordHint" xml:space="preserve">
+    <value>The other lightning protectors inserted from this record will also be updated.</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordNotLinked" xml:space="preserve">
+    <value>The lightning protector was not inserted from the database catalog</value>
+  </data>
+  <data name="ProtectorDialog_UpdateRecordNeedsType" xml:space="preserve">
+    <value>Choose a type to update the database record</value>
+  </data>
+  <data name="ProtectorDialog_RecordNotUpdated" xml:space="preserve">
+    <value>The database record was not updated.</value>
+  </data>
+  <data name="ProtectorDialog_LinkedNotUpdated" xml:space="preserve">
+    <value>The other lightning protectors of the record were not updated.</value>
+  </data>
+  <data name="ProtectorDialog_TemplateNotLinked" xml:space="preserve">
+    <value>The lightning protector was not linked to the record.</value>
+  </data>
+  <data name="Protectors_NotLinked" xml:space="preserve">
+    <value> It was not linked to the record: {0}</value>
+  </data>
+  <data name="Protectors_RecordNotUpdated" xml:space="preserve">
+    <value> The database record was not updated: {0}</value>
+  </data>
+  <data name="Protectors_RecordUpdated" xml:space="preserve">
+    <value> Database record “{0}” updated; other lightning protectors of the record updated: {1}.</value>
+  </data>
+  <data name="Protectors_RecordUpdatedLinkedNot" xml:space="preserve">
+    <value> Database record “{0}” updated, but the other lightning protectors of the record were not: {1}</value>
+  </data>
 </root>

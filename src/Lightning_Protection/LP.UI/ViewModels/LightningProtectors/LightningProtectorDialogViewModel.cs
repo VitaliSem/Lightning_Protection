@@ -15,7 +15,8 @@ namespace LP.UI.ViewModels.LightningProtectors;
 
 /// <summary>
 /// The add and edit dialog: collects the protector values, validates them and inserts a new protector
-/// or updates the edited one through the repository; a new protector can also be saved as a database record.
+/// or updates the edited one through the repository; a new protector can also be saved as a database record,
+/// and an edited one linked to a record can update that record together with the other protectors linked to it.
 /// </summary>
 public class LightningProtectorDialogViewModel : ValidatableViewModel
 {
@@ -25,6 +26,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private readonly ILightningProtectorRepository _repository;
     private readonly ILightningProtectorRecordRepository? _records;
     private readonly int? _editedNumber;
+    private readonly Guid? _recordId;
     private readonly int _coordinateDecimals;
     private Point3D? _pickedPosition;
 
@@ -39,6 +41,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private bool _isActive = true;
     private bool _removeProtectionAreas;
     private bool _saveAsTemplate;
+    private bool _updateRecord;
 
     // Shown together in the box at the bottom of the form: the error shared by several fields
     // (the coordinates) and the outcome of a failed save or pick.
@@ -65,15 +68,20 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         PickCommand = new RelayCommand(RequestPick, () => IsAddMode);
     }
 
-    /// <summary>Opens the dialog in edit mode, filled with the current values of the protector.</summary>
+    /// <summary>
+    /// Opens the dialog in edit mode, filled with the current values of the protector; with the records of a connected
+    /// database, a protector linked to a record can also update that record and the other protectors linked to it.
+    /// </summary>
     public LightningProtectorDialogViewModel(
-        ILightningProtectorRepository repository, LightningProtectorListEntry entry, int coordinateDecimals = DrawingPrecision.Max)
-        : this(repository, (entry ?? throw new ArgumentNullException(nameof(entry))).Data.Number, coordinateDecimals)
+        ILightningProtectorRepository repository, LightningProtectorListEntry entry, int coordinateDecimals = DrawingPrecision.Max,
+        ILightningProtectorRecordRepository? records = null)
+        : this(repository, (entry ?? throw new ArgumentNullException(nameof(entry))).Data.Number, coordinateDecimals, records)
     {
         LightningProtectorBlockData data = entry.Data;
         var numberText = "#" + data.Number.ToString(CultureInfo.InvariantCulture);
 
         _editedNumber = data.Number;
+        _recordId = Guid.TryParse(data.DbIdentifier, out var recordId) ? recordId : null;
         WindowTitle = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_EditTitle,
             string.IsNullOrWhiteSpace(data.Name) ? numberText : $"{numberText} {data.Name}");
         NumberHintText = string.Format(CultureInfo.InvariantCulture, Strings.ProtectorDialog_EditNumberHint, data.Number);
@@ -158,12 +166,17 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
             if (value is null || !SetProperty(ref _selectedType, value))
                 return;
 
-            // A record needs a type, so None takes the template option away.
+            // A record needs a type, so None takes the template and record options away.
             if (value == NoType)
+            {
                 SetSaveAsTemplate(false);
+                SetUpdateRecord(false);
+            }
 
             OnPropertyChanged(nameof(CanSaveAsTemplate));
             OnPropertyChanged(nameof(SaveAsTemplateToolTip));
+            OnPropertyChanged(nameof(CanUpdateRecord));
+            OnPropertyChanged(nameof(UpdateRecordToolTip));
         }
     }
 
@@ -210,8 +223,19 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         }
     }
 
+    // Only an edited protector linked to a record can update it, with a type and only while the database connects.
+    public bool UpdateRecord
+    {
+        get => _updateRecord;
+        set
+        {
+            if (!value || CanUpdateRecord)
+                SetUpdateRecord(value);
+        }
+    }
+
     // The title becomes the name of the record.
-    public bool IsTitleRequired => SaveAsTemplate;
+    public bool IsTitleRequired => SaveAsTemplate || UpdateRecord;
 
     public bool CanSaveAsTemplate => IsAddMode && _records is not null && SelectedType != NoType;
 
@@ -219,6 +243,15 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
         _records is null ? Strings.Protectors_CatalogUnavailable
         : SelectedType == NoType ? Strings.ProtectorDialog_SaveAsTemplateNeedsType
         : Strings.ProtectorDialog_SaveAsTemplateToolTip;
+
+    public bool CanUpdateRecord => IsEditMode && _recordId.HasValue && _records is not null && SelectedType != NoType;
+
+    // Only says why the checkbox is disabled; the hint under it describes what it does.
+    public string? UpdateRecordToolTip =>
+        !_recordId.HasValue ? Strings.ProtectorDialog_UpdateRecordNotLinked
+        : _records is null ? Strings.Protectors_CatalogUnavailable
+        : SelectedType == NoType ? Strings.ProtectorDialog_UpdateRecordNeedsType
+        : null;
 
     public string ErrorMessage =>
         string.Join("\n", new[] { _formError, _outcomeMessage }.Where(m => m.Length > 0));
@@ -235,6 +268,19 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
     // Why the record was not saved while the protector itself was inserted; empty otherwise.
     public string TemplateSaveError { get; private set; } = "";
+
+    // Why the inserted protector was not linked to its saved record; empty otherwise.
+    public string TemplateLinkError { get; private set; } = "";
+
+    public LightningProtectorRecord? UpdatedRecord { get; private set; }
+
+    // Why the record was not updated while the protector itself was; empty otherwise.
+    public string RecordUpdateError { get; private set; } = "";
+
+    public int LinkedUpdatedCount { get; private set; }
+
+    // Why the other protectors of the updated record were not updated; empty otherwise.
+    public string LinkedUpdateError { get; private set; } = "";
 
     public ICommand ConfirmCommand { get; }
 
@@ -292,26 +338,66 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
 
         // The protector is already on the drawing, so a record that fails is reported without keeping the dialog open.
         if (IsAddMode && SaveAsTemplate)
-            SaveTemplate();
+            SaveTemplate(saved.Number);
+        else if (IsEditMode && UpdateRecord)
+            UpdateLinkedRecord(saved.Number);
 
         CloseRequested?.Invoke(this, true);
     }
 
-    private void SaveTemplate()
+    private void SaveTemplate(int number)
     {
-        OperationResult<LightningProtectorRecord> created = _records!.Create(new LightningProtectorRecordDto
-        {
-            Name = Title,
-            Type = SelectedTypeName,
-            HeightM = ParseNumber(HeightText),
-            Description = Description,
-        });
+        OperationResult<LightningProtectorRecord> created = _records!.Create(CreateRecordDto());
 
-        if (created.IsSuccess && created.Result is not null)
-            SavedTemplate = created.Result;
-        else
+        if (!created.IsSuccess || created.Result is null)
+        {
             TemplateSaveError = created.Message ?? Strings.ProtectorDialog_TemplateNotSaved;
+            return;
+        }
+
+        SavedTemplate = created.Result;
+
+        var linked = _repository.Link(number, created.Result.Id);
+
+        if (!linked.IsSuccess)
+            TemplateLinkError = linked.Message ?? Strings.ProtectorDialog_TemplateNotLinked;
     }
+
+    /// <summary>
+    /// Writes the values of the edited protector to its database record and then gives the other protectors linked to
+    /// that record the same values, deleting their protection areas when the user chose so for the edited one.
+    /// </summary>
+    private void UpdateLinkedRecord(int number)
+    {
+        var updated = _records!.Update(_recordId!.Value, CreateRecordDto());
+
+        if (!updated.IsSuccess || updated.Result is null)
+        {
+            RecordUpdateError = updated.Message ?? Strings.ProtectorDialog_RecordNotUpdated;
+            return;
+        }
+
+        UpdatedRecord = updated.Result;
+
+        var synced = _repository.UpdateFromRecord(updated.Result, number, RemoveProtectionAreas);
+
+        if (!synced.IsSuccess || synced.Result is null)
+        {
+            LinkedUpdateError = synced.Message ?? Strings.ProtectorDialog_LinkedNotUpdated;
+            return;
+        }
+
+        LinkedUpdatedCount = synced.Result.UpdatedCount;
+        DeletedAreaCount += synced.Result.DeletedAreaCount;
+    }
+
+    private LightningProtectorRecordDto CreateRecordDto() => new()
+    {
+        Title = Title,
+        Type = SelectedTypeName,
+        HeightM = ParseNumber(HeightText),
+        Description = Description,
+    };
 
     private (LightningProtectorBlockData? Saved, string Message) Insert()
     {
@@ -367,7 +453,7 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     {
         SetError(nameof(Name), ValidateTextLength(Name, MaxNameLength, Strings.ProtectorDialog_NameField));
         SetError(nameof(Title), ValidateTextLength(Title, MaxTitleLength, Strings.ProtectorDialog_TitleField)
-            ?? (SaveAsTemplate && string.IsNullOrWhiteSpace(Title) ? Strings.ProtectorDialog_TitleRequiredForTemplate : null));
+            ?? (IsTitleRequired && string.IsNullOrWhiteSpace(Title) ? Strings.ProtectorDialog_TitleRequiredForTemplate : null));
         SetError(nameof(Description), ValidateTextLength(Description, MaxDescriptionLength, Strings.ProtectorDialog_DescriptionField));
         SetError(nameof(HeightText), ValidateHeight(HeightText));
         SetError(nameof(BaseHeightText), ValidateOptionalNumber(BaseHeightText, Strings.ProtectorDialog_BaseHeightNotNumber));
@@ -425,6 +511,17 @@ public class LightningProtectorDialogViewModel : ValidatableViewModel
     private void SetSaveAsTemplate(bool value)
     {
         if (!SetProperty(ref _saveAsTemplate, value, nameof(SaveAsTemplate)))
+            return;
+
+        OnPropertyChanged(nameof(IsTitleRequired));
+
+        if (_showErrors)
+            Validate();
+    }
+
+    private void SetUpdateRecord(bool value)
+    {
+        if (!SetProperty(ref _updateRecord, value, nameof(UpdateRecord)))
             return;
 
         OnPropertyChanged(nameof(IsTitleRequired));

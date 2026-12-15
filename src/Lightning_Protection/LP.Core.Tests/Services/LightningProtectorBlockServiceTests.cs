@@ -1,4 +1,5 @@
 using LP.Core.Constants;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 using LP.Core.Services;
 
@@ -203,11 +204,12 @@ public class LightningProtectorBlockServiceTests
     [Fact]
     public void ToAttributeValues_ContainsAllAttributes()
     {
-        var data = new LightningProtectorBlockData(3, "Rod A", "mast", 25.5, true, 120.257, "roof", "Main rod");
+        var data = new LightningProtectorBlockData(3, "Rod A", "mast", 25.5, true, 120.257, "roof", "Main rod", "record-id");
 
         var values = LightningProtectorBlockService.ToAttributeValues(data);
 
-        Assert.Equal(8, values.Count);
+        Assert.Equal(9, values.Count);
+        Assert.Equal("record-id", values[LightningProtectorAttributes.DbIdentifier]);
         Assert.Equal("3", values[LightningProtectorAttributes.Number]);
         Assert.Equal("Rod A", values[LightningProtectorAttributes.Name]);
         Assert.Equal("Main rod", values[LightningProtectorAttributes.Title]);
@@ -228,6 +230,7 @@ public class LightningProtectorBlockServiceTests
         Assert.Equal(string.Empty, values[LightningProtectorAttributes.BaseHeightM]);
         Assert.Equal(string.Empty, values[LightningProtectorAttributes.Description]);
         Assert.Equal(string.Empty, values[LightningProtectorAttributes.Title]);
+        Assert.Equal(string.Empty, values[LightningProtectorAttributes.DbIdentifier]);
     }
 
     [Fact]
@@ -268,11 +271,12 @@ public class LightningProtectorBlockServiceTests
     [Fact]
     public void FromAttributeValues_RoundTripsToAttributeValues()
     {
-        var data = new LightningProtectorBlockData(3, "Rod A", "mast", 25.5, false, -1.25, "roof", "Main rod");
+        var data = new LightningProtectorBlockData(3, "Rod A", "mast", 25.5, false, -1.25, "roof", "Main rod", "record-id");
 
         var result = LightningProtectorBlockService.FromAttributeValues(LightningProtectorBlockService.ToAttributeValues(data));
 
         Assert.True(result.IsSuccess);
+        Assert.Equal("record-id", result.Result.DbIdentifier);
         Assert.Equal(3, result.Result.Number);
         Assert.Equal("Rod A", result.Result.Name);
         Assert.Equal("Main rod", result.Result.Title);
@@ -550,7 +554,87 @@ public class LightningProtectorBlockServiceTests
     {
         Assert.Equal(7, LightningProtectorAttributes.EditableTags.Count);
         Assert.DoesNotContain(LightningProtectorAttributes.Number, LightningProtectorAttributes.EditableTags);
+        Assert.DoesNotContain(LightningProtectorAttributes.DbIdentifier, LightningProtectorAttributes.EditableTags);
         Assert.Contains(LightningProtectorAttributes.Type, LightningProtectorAttributes.EditableTags);
+    }
+
+    // -------------------------------------------------------------------------
+    // Database record link
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void FromAttributeValues_WithoutDbIdentifierTag_IsNotLinked()
+    {
+        var values = LightningProtectorBlockService.ToAttributeValues(new LightningProtectorBlockData(1, "", "", 10, true));
+        values.Remove(LightningProtectorAttributes.DbIdentifier);
+
+        var result = LightningProtectorBlockService.FromAttributeValues(values);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(string.Empty, result.Result.DbIdentifier);
+        Assert.False(LightningProtectorBlockService.IsLinkedTo(result.Result, Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void Create_KeepsTheTrimmedDbIdentifier()
+    {
+        var dto = MakeDto([], "Rod", "mast", 20);
+        dto.DbIdentifier = " record-id ";
+
+        var result = LightningProtectorBlockService.Create(dto);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("record-id", result.Result.DbIdentifier);
+    }
+
+    [Fact]
+    public void Update_KeepsTheDbIdentifier()
+    {
+        var current = new LightningProtectorBlockData(7, "Rod A", "mast", 25, true, 3, "roof", "Main rod", "record-id");
+
+        var result = LightningProtectorBlockService.Update(current, MakeUpdate(40, name: "Rod B"));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("record-id", result.Result.DbIdentifier);
+    }
+
+    [Fact]
+    public void IsLinkedTo_ComparesTheRecordIdIgnoringCase()
+    {
+        var id = Guid.NewGuid();
+        var data = new LightningProtectorBlockData(1, "", "", 10, true, dbIdentifier: id.ToString().ToUpperInvariant());
+
+        Assert.True(LightningProtectorBlockService.IsLinkedTo(data, id));
+        Assert.False(LightningProtectorBlockService.IsLinkedTo(data, Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void ApplyRecord_TakesTheRecordValuesAndKeepsTheProtectorOwnValues()
+    {
+        var id = Guid.NewGuid();
+        var current = new LightningProtectorBlockData(7, "MP-7", "Air rod", 25, false, 3, "roof", "Rod 25", id.ToString());
+        var record = new LightningProtectorRecord(id, "Mast 40", "Air mast", 40, null!, DateTime.UtcNow);
+
+        var result = LightningProtectorBlockService.ApplyRecord(current, record);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(7, result.Result.Number);
+        Assert.Equal("MP-7", result.Result.Name);
+        Assert.Equal("Mast 40", result.Result.Title);
+        Assert.Equal("Air mast", result.Result.Type);
+        Assert.Equal(40, result.Result.HeightM);
+        Assert.Equal(3, result.Result.BaseHeightM);
+        Assert.Equal(string.Empty, result.Result.Description);
+        Assert.False(result.Result.IsActive);
+        Assert.Equal(id.ToString(), result.Result.DbIdentifier);
+    }
+
+    [Fact]
+    public void ApplyRecord_NullRecord_ReturnsFail()
+    {
+        var result = LightningProtectorBlockService.ApplyRecord(Current, null!);
+
+        Assert.False(result.IsSuccess);
     }
 
     [Theory]

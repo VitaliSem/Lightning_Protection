@@ -9,7 +9,7 @@ namespace LP.Core.Services
     /// </summary>
     public static class LightningProtectorRecordService
     {
-        public const int MaxNameLength = LightningProtectorBlockService.MaxNameLength;
+        public const int MaxTitleLength = LightningProtectorBlockService.MaxTitleLength;
         public const int MaxTypeLength = LightningProtectorBlockService.MaxTypeLength;
         public const int MaxDescriptionLength = LightningProtectorBlockService.MaxDescriptionLength;
         public const double MaxHeightM = LightningProtectorBlockService.MaxProtectorHeight;
@@ -26,14 +26,14 @@ namespace LP.Core.Services
 
                 var normalized = new LightningProtectorRecordDto
                 {
-                    Name = (dto.Name ?? string.Empty).Trim(),
+                    Title = (dto.Title ?? string.Empty).Trim(),
                     Type = (dto.Type ?? string.Empty).Trim(),
                     HeightM = dto.HeightM,
                     Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim()
                 };
 
-                if (normalized.Name.Length == 0)
-                    return OperationResult<LightningProtectorRecordDto>.Fail("Name must not be empty.");
+                if (normalized.Title.Length == 0)
+                    return OperationResult<LightningProtectorRecordDto>.Fail("Title must not be empty.");
 
                 if (normalized.Type.Length == 0)
                     return OperationResult<LightningProtectorRecordDto>.Fail("Type must not be empty.");
@@ -47,7 +47,7 @@ namespace LP.Core.Services
                 if (normalized.HeightM > MaxHeightM)
                     return OperationResult<LightningProtectorRecordDto>.Fail("Protector height exceeds maximum supported value of 150 m.");
 
-                var error = LightningProtectorBlockService.ValidateTextLength(normalized.Name, MaxNameLength, "Name")
+                var error = LightningProtectorBlockService.ValidateTextLength(normalized.Title, MaxTitleLength, "Title")
                     ?? LightningProtectorBlockService.ValidateTextLength(normalized.Type, MaxTypeLength, "Type")
                     ?? LightningProtectorBlockService.ValidateTextLength(normalized.Description, MaxDescriptionLength, "Description");
 

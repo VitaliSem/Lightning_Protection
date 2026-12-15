@@ -32,6 +32,7 @@ public static class LightningProtectorInsert
                 HeightM = dto.HeightM,
                 BaseHeightM = dto.BaseHeightM,
                 Description = dto.Description,
+                DbIdentifier = dto.DbIdentifier,
             });
 
         if (!result.IsSuccess)

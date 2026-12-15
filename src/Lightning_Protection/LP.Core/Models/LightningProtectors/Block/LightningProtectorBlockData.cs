@@ -10,9 +10,10 @@ namespace LP.Core.Models.LightningProtectors.Block
         public double? BaseHeightM { get; set; }
         public string Description { get; set; }
         public bool IsActive { get; set; }
+        public string DbIdentifier { get; set; }
 
         public LightningProtectorBlockData(int number, string name, string type, double heightM, bool isActive,
-            double? baseHeightM = null, string description = null, string title = null)
+            double? baseHeightM = null, string description = null, string title = null, string dbIdentifier = null)
         {
             Number = number;
             Name = name;
@@ -22,6 +23,7 @@ namespace LP.Core.Models.LightningProtectors.Block
             BaseHeightM = baseHeightM;
             Description = description;
             Title = title;
+            DbIdentifier = dbIdentifier;
         }
     }
 }

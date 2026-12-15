@@ -100,7 +100,7 @@ public class LightningProtectorRecordsViewModelTests
         records.AddCommand.Execute(null);
 
         var stored = Assert.Single(_repository.Records);
-        Assert.Equal("Mast 30", stored.Name);
+        Assert.Equal("Mast 30", stored.Title);
         Assert.Equal(records.Types[1].Name, stored.Type);
         Assert.Equal(30.5, stored.HeightM);
         Assert.Equal("New mast", stored.Description);
@@ -138,7 +138,7 @@ public class LightningProtectorRecordsViewModelTests
         records.AddCommand.Execute(null);
 
         Assert.False(records.HasErrors);
-        Assert.Equal(2, _repository.Records.Count(r => r.Name == "Rod 1"));
+        Assert.Equal(2, _repository.Records.Count(r => r.Title == "Rod 1"));
         Assert.Equal(2, records.Records.Count);
     }
 
@@ -182,7 +182,7 @@ public class LightningProtectorRecordsViewModelTests
 
         var stored = Assert.Single(_repository.Records);
         Assert.Equal(record.Id, stored.Id);
-        Assert.Equal("rod 1", stored.Name);
+        Assert.Equal("rod 1", stored.Title);
         Assert.Equal(35, stored.HeightM);
         Assert.Equal(record.Id, records.SelectedRecord?.Id);
         Assert.Equal("35.00", records.Records[0].HeightText);
@@ -201,7 +201,7 @@ public class LightningProtectorRecordsViewModelTests
         records.UpdateCommand.Execute(null);
 
         Assert.False(records.HasErrors);
-        Assert.Equal("Rod 1", _repository.Records[1].Name);
+        Assert.Equal("Rod 1", _repository.Records[1].Title);
     }
 
     [Fact]

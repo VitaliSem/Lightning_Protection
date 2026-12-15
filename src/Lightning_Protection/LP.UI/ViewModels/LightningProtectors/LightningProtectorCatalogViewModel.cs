@@ -130,10 +130,11 @@ public class LightningProtectorCatalogViewModel : ObservableObject
 
         OperationResult<IReadOnlyList<int>> inserted = _repository.InsertRepeatedly(new LightningProtectorCatalogInsertDto
         {
-            Title = record.Name,
+            Title = record.Title,
             Type = record.Type,
             HeightM = record.HeightM,
             Description = record.Description,
+            DbIdentifier = record.Id.ToString(),
         });
 
         Inserted = inserted.IsSuccess ? inserted.Result ?? [] : [];

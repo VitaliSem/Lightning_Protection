@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using LP.Core.Models.Base;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 
 namespace LP.Core.Interfaces
@@ -29,6 +31,16 @@ namespace LP.Core.Interfaces
         /// it takes part in; returns its new data and how many areas were deleted.
         /// </summary>
         OperationResult<LightningProtectorUpdateResult> Update(int number, LightningProtectorBlockUpdateDto dto, bool removeProtectionAreas);
+
+        /// <summary>Links the lightning protector with the given number to the database record with the given id.</summary>
+        OperationResult<bool> Link(int number, Guid recordId);
+
+        /// <summary>
+        /// Gives every lightning protector linked to the database record, except the one with the given number, the values
+        /// of that record and, on request, deletes the protection areas they take part in; returns how many protectors
+        /// were updated and how many areas were deleted.
+        /// </summary>
+        OperationResult<LightningProtectorRecordSyncResult> UpdateFromRecord(LightningProtectorRecord record, int exceptNumber, bool removeProtectionAreas);
 
         /// <summary>Deletes the lightning protector with the given number and the protection areas it takes part in; returns how many areas were deleted.</summary>
         OperationResult<int> Delete(int number);

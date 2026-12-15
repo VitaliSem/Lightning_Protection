@@ -1,5 +1,6 @@
 using LP.Core.Interfaces;
 using LP.Core.Models.Base;
+using LP.Core.Models.Database;
 using LP.Core.Models.LightningProtectors.Block;
 
 namespace LP.UI.Tests.Fakes;
@@ -49,7 +50,7 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
         List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
         var data = new LightningProtectorBlockData(
             entries.Select(e => e.Data.Number).DefaultIfEmpty(0).Max() + 1,
-            dto.Name, dto.Type, dto.HeightM, true, dto.BaseHeightM, dto.Description, dto.Title);
+            dto.Name, dto.Type, dto.HeightM, true, dto.BaseHeightM, dto.Description, dto.Title, dto.DbIdentifier);
         entries.Add(new LightningProtectorListEntry(data, dto.Position));
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
@@ -76,7 +77,7 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
             List<LightningProtectorListEntry> entries = [.. GetAllResult.Result ?? []];
             var data = new LightningProtectorBlockData(
                 entries.Select(e => e.Data.Number).DefaultIfEmpty(0).Max() + 1,
-                "MP-" + (i + 1), dto.Type, dto.HeightM, true, null, dto.Description, dto.Title);
+                "MP-" + (i + 1), dto.Type, dto.HeightM, true, null, dto.Description, dto.Title, dto.DbIdentifier);
             entries.Add(new LightningProtectorListEntry(data, new Point3D(i, i)));
             GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
             numbers.Add(data.Number);
@@ -99,12 +100,35 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
             return OperationResult<LightningProtectorUpdateResult>.Fail($"Lightning protector #{number} not found.");
 
         var data = new LightningProtectorBlockData(
-            number, dto.Name, dto.Type, dto.HeightM, dto.IsActive, dto.BaseHeightM, dto.Description, dto.Title);
+            number, dto.Name, dto.Type, dto.HeightM, dto.IsActive, dto.BaseHeightM, dto.Description, dto.Title,
+            entries[index].Data.DbIdentifier);
         entries[index] = new LightningProtectorListEntry(data, entries[index].Position, entries[index].LayoutName);
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 
         return OperationResult<LightningProtectorUpdateResult>.Ok(
             new LightningProtectorUpdateResult { Data = data, DeletedAreaCount = removeProtectionAreas ? AreaCount : 0 });
+    }
+
+    public OperationResult<bool> LinkResult { get; set; } = OperationResult<bool>.Ok(true);
+
+    public List<(int Number, Guid RecordId)> Linked { get; } = [];
+
+    public OperationResult<bool> Link(int number, Guid recordId)
+    {
+        Linked.Add((number, recordId));
+        return LinkResult;
+    }
+
+    public OperationResult<LightningProtectorRecordSyncResult> UpdateFromRecordResult { get; set; } =
+        OperationResult<LightningProtectorRecordSyncResult>.Ok(new LightningProtectorRecordSyncResult());
+
+    public List<(LightningProtectorRecord Record, int ExceptNumber, bool RemoveProtectionAreas)> UpdatedFromRecord { get; } = [];
+
+    public OperationResult<LightningProtectorRecordSyncResult> UpdateFromRecord(LightningProtectorRecord record, int exceptNumber,
+        bool removeProtectionAreas)
+    {
+        UpdatedFromRecord.Add((record, exceptNumber, removeProtectionAreas));
+        return UpdateFromRecordResult;
     }
 
     public OperationResult<int> Delete(int number)
@@ -139,7 +163,7 @@ internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 
         LightningProtectorBlockData old = entries[index].Data;
         var data = new LightningProtectorBlockData(
-            number, old.Name, old.Type, old.HeightM, !old.IsActive, old.BaseHeightM, old.Description, old.Title);
+            number, old.Name, old.Type, old.HeightM, !old.IsActive, old.BaseHeightM, old.Description, old.Title, old.DbIdentifier);
         entries[index] = new LightningProtectorListEntry(data, entries[index].Position, entries[index].LayoutName);
         GetAllResult = OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok(entries);
 

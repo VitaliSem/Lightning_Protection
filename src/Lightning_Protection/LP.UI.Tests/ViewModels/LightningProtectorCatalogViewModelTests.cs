@@ -160,12 +160,13 @@ public class LightningProtectorCatalogViewModelTests
     [Fact]
     public void Insert_PlacesTheSelectedRecordWithItsNameAsTheTitleAndKeepsTheNumbers()
     {
-        _records.Add("Rod 20", heightM: 20, description: "Roof");
+        var record = _records.Add("Rod 20", heightM: 20, description: "Roof");
         var catalog = Create();
 
         catalog.Insert();
 
         var dto = Assert.Single(_protectors.CatalogInserted);
+        Assert.Equal(record.Id.ToString(), dto.DbIdentifier);
         Assert.Equal("Rod 20", dto.Title);
         Assert.Equal("Air rod", dto.Type);
         Assert.Equal(20, dto.HeightM);

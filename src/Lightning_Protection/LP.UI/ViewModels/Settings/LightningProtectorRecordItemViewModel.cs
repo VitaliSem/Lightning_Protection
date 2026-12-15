@@ -11,7 +11,7 @@ public class LightningProtectorRecordItemViewModel(LightningProtectorRecord reco
 
     public Guid Id => Record.Id;
 
-    public string Name => Record.Name ?? "";
+    public string Name => Record.Title ?? "";
 
     public string TypeText => DisplayTexts.ProtectorType(Record.Type);
 

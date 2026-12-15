@@ -534,12 +534,30 @@ public class LightningProtectorDialogViewModelTests
 
         Assert.Single(_repository.Inserted);
         var record = Assert.Single(_records.Records);
-        Assert.Equal("Mast MM-30", record.Name);
+        Assert.Equal("Mast MM-30", record.Title);
         Assert.Equal("Air mast", record.Type);
         Assert.Equal(25, record.HeightM);
         Assert.Equal("On the roof", record.Description);
         Assert.Same(record, dialog.SavedTemplate);
         Assert.Equal("", dialog.TemplateSaveError);
+        Assert.Equal([true], _closeResults);
+        Assert.Equal((dialog.Saved!.Number, record.Id), Assert.Single(_repository.Linked));
+        Assert.Equal("", dialog.TemplateLinkError);
+    }
+
+    [Fact]
+    public void SaveAsTemplate_LinkFails_KeepsTheRecordAndReportsTheLinkError()
+    {
+        _repository.LinkResult = OperationResult<bool>.Fail("Drawing is read-only.");
+        var dialog = CreateWithDatabase();
+        dialog.Title = "Mast MM-30";
+        dialog.SelectedType = dialog.Types[2];
+        dialog.SaveAsTemplate = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.NotNull(dialog.SavedTemplate);
+        Assert.Equal("Drawing is read-only.", dialog.TemplateLinkError);
         Assert.Equal([true], _closeResults);
     }
 
@@ -862,5 +880,170 @@ public class LightningProtectorDialogViewModelTests
         dialog.ConfirmCommand.Execute(null);
 
         Assert.Equal("The lightning protector was not updated.", dialog.ErrorMessage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Update the database record
+    // -------------------------------------------------------------------------
+
+    private LightningProtectorDialogViewModel CreateLinkedEdit(string? dbIdentifier, bool withDatabase = true)
+    {
+        var entry = new LightningProtectorListEntry(
+            new LightningProtectorBlockData(4, "MP-4", "Air mast", 32.5, true, 1.25, "On the roof", "Mast MM-30", dbIdentifier),
+            new Point3D(0, 0));
+        _repository.SetEntries(entry);
+
+        var dialog = new LightningProtectorDialogViewModel(_repository, entry, 3, withDatabase ? _records : null);
+        dialog.CloseRequested += (_, result) => _closeResults.Add(result);
+        return dialog;
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-a-guid")]
+    public void UpdateRecord_NotLinked_CannotBeChecked(string? dbIdentifier)
+    {
+        var dialog = CreateLinkedEdit(dbIdentifier);
+
+        dialog.UpdateRecord = true;
+
+        Assert.False(dialog.CanUpdateRecord);
+        Assert.False(dialog.UpdateRecord);
+        Assert.Equal("The lightning protector was not inserted from the database catalog", dialog.UpdateRecordToolTip);
+    }
+
+    [Fact]
+    public void UpdateRecord_WithoutDatabase_CannotBeChecked()
+    {
+        var dialog = CreateLinkedEdit(Guid.NewGuid().ToString(), withDatabase: false);
+
+        dialog.UpdateRecord = true;
+
+        Assert.False(dialog.UpdateRecord);
+        Assert.Equal("Connect the database file in the settings", dialog.UpdateRecordToolTip);
+    }
+
+    [Fact]
+    public void UpdateRecord_TypeChangedToNone_IsUncheckedAndCannotBeChecked()
+    {
+        var dialog = CreateLinkedEdit(Guid.NewGuid().ToString());
+        dialog.UpdateRecord = true;
+
+        dialog.SelectedType = LightningProtectorDialogViewModel.NoType;
+
+        Assert.False(dialog.UpdateRecord);
+        Assert.False(dialog.CanUpdateRecord);
+        Assert.Equal("Choose a type to update the database record", dialog.UpdateRecordToolTip);
+    }
+
+    [Fact]
+    public void UpdateRecord_AddMode_IsNotOffered()
+    {
+        var dialog = CreateWithDatabase();
+        dialog.SelectedType = dialog.Types[2];
+
+        dialog.UpdateRecord = true;
+
+        Assert.False(dialog.CanUpdateRecord);
+        Assert.False(dialog.UpdateRecord);
+    }
+
+    [Fact]
+    public void UpdateRecord_Linked_CanBeCheckedAndRequiresTheTitle()
+    {
+        var dialog = CreateLinkedEdit(Guid.NewGuid().ToString());
+
+        dialog.UpdateRecord = true;
+        dialog.Title = " ";
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.True(dialog.UpdateRecord);
+        Assert.Null(dialog.UpdateRecordToolTip);
+        Assert.True(dialog.IsTitleRequired);
+        Assert.Equal("Required to save to the database", dialog.GetError(nameof(dialog.Title)));
+        Assert.Empty(_repository.Updated);
+        Assert.Empty(_closeResults);
+    }
+
+    [Fact]
+    public void UpdateRecord_Checked_UpdatesTheProtectorTheRecordAndTheOtherLinkedProtectors()
+    {
+        var record = _records.Add("Mast MM-30", "Air mast", 32.5, "On the roof");
+        _repository.AreaCount = 1;
+        _repository.UpdateFromRecordResult = OperationResult<LightningProtectorRecordSyncResult>.Ok(
+            new LightningProtectorRecordSyncResult { UpdatedCount = 2, DeletedAreaCount = 3 });
+        var dialog = CreateLinkedEdit(record.Id.ToString().ToUpperInvariant());
+        dialog.Name = "MP-40";
+        dialog.Title = "Mast MM-40";
+        dialog.HeightText = "40";
+        dialog.Description = "";
+        dialog.RemoveProtectionAreas = true;
+        dialog.UpdateRecord = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Equal(4, Assert.Single(_repository.Updated).Number);
+        var updated = Assert.Single(_records.Records);
+        Assert.Equal(record.Id, updated.Id);
+        Assert.Equal("Mast MM-40", updated.Title);
+        Assert.Equal("Air mast", updated.Type);
+        Assert.Equal(40, updated.HeightM);
+        Assert.Null(updated.Description);
+        var (synced, exceptNumber, removeAreas) = Assert.Single(_repository.UpdatedFromRecord);
+        Assert.Same(updated, synced);
+        Assert.Equal(4, exceptNumber);
+        Assert.True(removeAreas);
+        Assert.Same(updated, dialog.UpdatedRecord);
+        Assert.Equal(2, dialog.LinkedUpdatedCount);
+        Assert.Equal(4, dialog.DeletedAreaCount);
+        Assert.Equal("", dialog.RecordUpdateError);
+        Assert.Equal([true], _closeResults);
+    }
+
+    [Fact]
+    public void UpdateRecord_Unchecked_UpdatesOnlyTheProtector()
+    {
+        var record = _records.Add("Mast MM-30", "Air mast", 32.5, "On the roof");
+        var dialog = CreateLinkedEdit(record.Id.ToString());
+        dialog.Title = "Mast MM-40";
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Single(_repository.Updated);
+        Assert.Equal("Mast MM-30", Assert.Single(_records.Records).Title);
+        Assert.Empty(_repository.UpdatedFromRecord);
+        Assert.Null(dialog.UpdatedRecord);
+    }
+
+    [Fact]
+    public void UpdateRecord_RecordFails_KeepsTheProtectorEditAndReportsTheError()
+    {
+        var dialog = CreateLinkedEdit(Guid.NewGuid().ToString());
+        dialog.UpdateRecord = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.Single(_repository.Updated);
+        Assert.NotNull(dialog.Saved);
+        Assert.Equal("Not found.", dialog.RecordUpdateError);
+        Assert.Null(dialog.UpdatedRecord);
+        Assert.Empty(_repository.UpdatedFromRecord);
+        Assert.Equal([true], _closeResults);
+    }
+
+    [Fact]
+    public void UpdateRecord_LinkedProtectorsFail_KeepsTheRecordAndReportsTheError()
+    {
+        var record = _records.Add("Mast MM-30", "Air mast", 32.5, "On the roof");
+        _repository.UpdateFromRecordResult = OperationResult<LightningProtectorRecordSyncResult>.Fail("Layer LP_ZONES is locked.");
+        var dialog = CreateLinkedEdit(record.Id.ToString());
+        dialog.UpdateRecord = true;
+
+        dialog.ConfirmCommand.Execute(null);
+
+        Assert.NotNull(dialog.UpdatedRecord);
+        Assert.Equal("Layer LP_ZONES is locked.", dialog.LinkedUpdateError);
+        Assert.Equal([true], _closeResults);
     }
 }
