@@ -547,9 +547,9 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_Lc_P0990_H60()
     {
-        // h=60 (30 < h <= 100): Lc = (2.25 - 1.007e-2*(60-30))*60
+        // h=60 (30 < h <= 100): Lc = (2.25 - 1.07e-2*(60-30))*60
         double h = 60;
-        double expected = (2.25 - 1.007e-2 * (h - 30)) * h;
+        double expected = (2.25 - 1.07e-2 * (h - 30)) * h;
 
         var result = DoubleRodProtectionService.Calculate(
             MakeSymmetricProtector(h, 10), LightningProtectionReliability.P0_990, 0);
@@ -589,9 +589,9 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_Lc_P0999_H60()
     {
-        // h=60 (30 < h <= 100): Lc = (2.25 - 1.007e-2*(60-30))*60
+        // h=60 (30 < h <= 100): Lc = (2.25 - 1.07e-2*(60-30))*60
         double h = 60;
-        double expected = (2.25 - 1.007e-2 * (h - 30)) * h;
+        double expected = (2.25 - 1.07e-2 * (h - 30)) * h;
 
         var result = DoubleRodProtectionService.Calculate(
             MakeSymmetricProtector(h, 10), LightningProtectionReliability.P0_999, 0);
