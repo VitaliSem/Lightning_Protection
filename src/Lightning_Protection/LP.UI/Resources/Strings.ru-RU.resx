@@ -228,6 +228,15 @@
   <data name="Method_SN_4_04_03_Description" xml:space="preserve">
     <value>Раздел 10.1 СН 4.04.03-2020: зоны защиты стержневых и тросовых молниеприёмников высотой до 150 м.</value>
   </data>
+  <data name="Method_SO_153_34_21_122_Code" xml:space="preserve">
+    <value>СО 153-34.21.122</value>
+  </data>
+  <data name="Method_SO_153_34_21_122_Name" xml:space="preserve">
+    <value>СО 153-34.21.122-2003</value>
+  </data>
+  <data name="Method_SO_153_34_21_122_Description" xml:space="preserve">
+    <value>Раздел 3.3.2 СО 153-34.21.122-2003: типовые зоны защиты стержневых и тросовых молниеприёмников высотой до 150 м.</value>
+  </data>
   <data name="Model_LoadFailed" xml:space="preserve">
     <value>Не удалось загрузить молниеприёмники.</value>
   </data>

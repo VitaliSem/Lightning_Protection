@@ -16,6 +16,15 @@ public class LightningProtectionServiceFactoryTests
     }
 
     [Fact]
+    public void Create_SO_153_34_21_122_ReturnsTheSnService()
+    {
+        var result = LightningProtectionServiceFactory.Create(CalculationMethod.SO_153_34_21_122);
+
+        Assert.True(result.IsSuccess);
+        Assert.IsType<LP.Core.Services.SN_4_04_03.LightningProtectionService>(result.Result);
+    }
+
+    [Fact]
     public void Create_UnknownMethod_ReturnsFail()
     {
         var result = LightningProtectionServiceFactory.Create((CalculationMethod)999);

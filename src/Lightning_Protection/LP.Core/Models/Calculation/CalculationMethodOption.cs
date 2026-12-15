@@ -15,6 +15,14 @@ namespace LP.Core.Models.Calculation
                     LightningProtectionReliability.P0_990,
                     LightningProtectionReliability.P0_999
                 }),
+            new CalculationMethodOption(CalculationMethod.SO_153_34_21_122, "SO 153-34.21.122", "SO 153-34.21.122-2003", "RU", 2003,
+                "Section 3.3.2 of SO 153-34.21.122-2003: standard protection zones of rod and wire lightning protectors up to 150 m.",
+                new[]
+                {
+                    LightningProtectionReliability.P0_900,
+                    LightningProtectionReliability.P0_990,
+                    LightningProtectionReliability.P0_999
+                }),
         };
 
         public CalculationMethod Method { get; }

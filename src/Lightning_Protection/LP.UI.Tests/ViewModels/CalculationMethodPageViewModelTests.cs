@@ -1,4 +1,5 @@
 using System.IO;
+using LP.Core.Enums;
 using LP.Core.Models.Calculation;
 using LP.UI.Tests.Fakes;
 using LP.UI.ViewModels.LightningProtectors;
@@ -22,6 +23,18 @@ public class CalculationMethodPageViewModelTests
 
         Assert.Equal("SN 4.04.03", page.Title);
         Assert.Equal("BY · 2020", page.Subtitle);
+        Assert.Equal("CALCULATION METHODS", page.SectionCaption);
+    }
+
+    [Fact]
+    public void Sidebar_SoMethod_ShowsItsCodeThenCountryAndYear()
+    {
+        var page = new CalculationMethodPageViewModel(
+            CalculationMethodOption.All.First(o => o.Method == CalculationMethod.SO_153_34_21_122),
+            _protectors, _areas, _dialogService);
+
+        Assert.Equal("SO 153-34.21.122", page.Title);
+        Assert.Equal("RU · 2003", page.Subtitle);
         Assert.Equal("CALCULATION METHODS", page.SectionCaption);
     }
 

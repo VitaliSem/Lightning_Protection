@@ -42,6 +42,42 @@ public class MethodologyDocumentationTests
     }
 
     [Fact]
+    public void SO_153_34_21_122_HasDocumentationNamedAfterItsFolder()
+    {
+        Assert.True(MethodologyDocumentation.IsAvailable(CalculationMethod.SO_153_34_21_122));
+        Assert.Equal("SO_153-34.21.122-2003.zip",
+            MethodologyDocumentation.ArchiveFileName(CalculationMethod.SO_153_34_21_122));
+    }
+
+    [Fact]
+    public void Save_SO_153_34_21_122_WritesItsDocumentsOnly()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".zip");
+
+        try
+        {
+            var saved = MethodologyDocumentation.Save(CalculationMethod.SO_153_34_21_122, path);
+
+            Assert.True(saved.IsSuccess, saved.Message);
+
+            using var archive = ZipFile.OpenRead(path);
+            Assert.Equal(
+                [
+                    "SO_153-34.21.122-2003_calculation_test_cases.md",
+                    "SO_153-34.21.122-2003_section_3.3.2_protection_zone.md",
+                    "images/fig_3_1.png", "images/fig_3_2.png", "images/fig_3_3.png", "images/fig_3_4.png",
+                    "images/fig_3_5.png"
+                ],
+                archive.Entries.Select(e => e.FullName).OrderBy(n => n, StringComparer.Ordinal));
+            Assert.All(archive.Entries, e => Assert.True(e.Length > 0, e.FullName));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Save_FolderMissing_Fails()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "docs.zip");

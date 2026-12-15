@@ -1,3 +1,4 @@
+using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.UI.Tests.Fakes;
@@ -38,7 +39,8 @@ public class MainViewModelTests
 
         Assert.IsType<LightningProtectorsPageViewModel>(main.Pages[0]);
         Assert.IsType<ProtectionAreasPageViewModel>(main.Pages[1]);
-        Assert.IsType<CalculationMethodPageViewModel>(main.Pages[2]);
+        Assert.Equal([CalculationMethod.SN_4_04_03, CalculationMethod.SO_153_34_21_122],
+            main.Pages.Skip(2).Select(p => Assert.IsType<CalculationMethodPageViewModel>(p).Method.Method));
         Assert.Same(main.Pages[0], main.SelectedPage);
     }
 
