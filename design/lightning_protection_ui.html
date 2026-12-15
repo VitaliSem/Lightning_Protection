@@ -296,7 +296,7 @@ const zones0=[
 let zones=[];
 let S={};
 const base={stab:'general',saved:false,view:'rods',model:'single',rel:1,hx:10,sel:'МП-1',selRow:0,modal:null,open:true,
-       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,catEmpty:false,clr:0,zoom:null};
+       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,catEmpty:false,clr:0,zoom:null,dwg:'Объект_А.dwg'};
 
 const screens=[
  {n:'Молниеприёмники',d:'Главный раздел',set:{view:'rods'},
@@ -629,7 +629,7 @@ function render(){
   const za=document.getElementById('zall');if(za){za.indeterminate=S.zsel.length>0&&S.zsel.length<zones.length}
   $('foot').innerHTML=footer();
   document.getElementById('cadscale').textContent=scaleStr(cfg);
-  $('status').innerHTML=`<span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>${S.dbOk?'БД: rods_catalog.sqlite':'БД не подключена'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span><span>RU</span><span style="margin-left:auto">Зон на чертеже: ${zones.length}</span>`;
+  $('status').innerHTML=`<span>Чертёж: ${S.dwg}</span><span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>БД: ${S.dbOk?'rods_catalog.sqlite':'rods.sqlite'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span>`;
   const o=$('ovl');o.innerHTML=modalHtml();o.classList.toggle('on',!!S.modal);
   drawRods();
   const cmd={rods:'Выберите молниеприёмник',zones:'Отметьте зоны в таблице для удаления',single:'Выберите молниеприёмник или нажмите ⌖',double:'Укажите первый молниеприёмник:',cable:'Укажите опору подвеса троса A:',multi:'Выберите объекты рамкой (неактивные МП отфильтрованы):'};

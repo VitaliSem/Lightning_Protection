@@ -7,6 +7,9 @@ namespace LP.Core.Interfaces
     /// <summary>Settings that belong to the active drawing, kept in the drawing itself and never in the settings files.</summary>
     public interface IDrawingSettingsRepository
     {
+        /// <summary>Returns the file name of the drawing.</summary>
+        OperationResult<string> GetDrawingName();
+
         /// <summary>Returns the annotation scales of the drawing and the current one.</summary>
         OperationResult<DrawingScaleList> GetScales();
 

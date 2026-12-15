@@ -157,6 +157,42 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void StatusBar_ShowsTheDrawingTheDatabaseAndTheDrawingSettings()
+    {
+        _drawingSettings.DrawingName = "Plant.dwg";
+
+        var status = Create().StatusBar;
+
+        Assert.Equal("Drawing: Plant.dwg", status.DrawingText);
+        Assert.StartsWith("DB: ", status.DatabaseText);
+        Assert.True(status.IsDatabaseConnected);
+        Assert.Equal("1:100 · mm · 2 decimals", status.DrawingSettingsText);
+    }
+
+    [Fact]
+    public void Refresh_RefreshesTheStatusBar()
+    {
+        var main = Create();
+        _drawingSettings.DrawingName = "Other.dwg";
+
+        main.Refresh();
+
+        Assert.Equal("Drawing: Other.dwg", main.StatusBar.DrawingText);
+    }
+
+    [Fact]
+    public void ApplyingDrawingSettings_RefreshesTheStatusBar()
+    {
+        var main = Create();
+        main.IsSettingsSelected = true;
+        main.SettingsPage.Drawing.SelectedScale = "1:500";
+
+        main.SettingsPage.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500 · mm · 2 decimals", main.StatusBar.DrawingSettingsText);
+    }
+
+    [Fact]
     public void ApplyingALanguage_SetsItAndMakesThePagesAgain()
     {
         var main = Create();

@@ -24,7 +24,6 @@ public class MainViewModel : ObservableObject
     private readonly ILightningProtectorRecordRepositoryFactory _records;
 
     private PageViewModel _selectedPage;
-    private string _sourceName;
 
     public MainViewModel(ILightningProtectorRepository repository, IProtectionAreaRepository areaRepository, IDialogService dialogService,
         IDrawingSettingsRepository drawingSettings, ISettingsStore settingsStore, IDatabaseConnection database,
@@ -39,11 +38,14 @@ public class MainViewModel : ObservableObject
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
         _database = database ?? throw new ArgumentNullException(nameof(database));
         _records = records ?? throw new ArgumentNullException(nameof(records));
-        _sourceName = repository.SourceName;
 
         SettingsPage = new SettingsPageViewModel(settingsStore, _drawingSettings, _dialogService, database, records);
         SettingsPage.LanguageApplied += (_, _) => OnLanguageApplied();
         _languageSwitcher.SetLanguage(SettingsPage.Language);
+
+        // Read after the language is set, so its texts are in that language.
+        StatusBar = new StatusBarViewModel(_drawingSettings, settingsStore, database);
+        SettingsPage.Applied += (_, _) => StatusBar.Refresh();
 
         Pages = [];
         AddPages();
@@ -54,7 +56,7 @@ public class MainViewModel : ObservableObject
     public string WindowTitle =>
         string.Format(CultureInfo.InvariantCulture, Strings.Main_WindowTitle, typeof(MainViewModel).Assembly.GetName().Version?.ToString(3));
 
-    public string SourceName { get => _sourceName; private set => SetProperty(ref _sourceName, value); }
+    public StatusBarViewModel StatusBar { get; }
 
     // The sidebar pages; the settings page is apart from them, at the bottom of the sidebar.
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -98,12 +100,11 @@ public class MainViewModel : ObservableObject
 
     public void Refresh()
     {
-        SourceName = _repository.SourceName;
-
         foreach (PageViewModel page in Pages)
             page.Refresh();
 
         SettingsPage.Refresh();
+        StatusBar.Refresh();
     }
 
     private void AddPages()
@@ -135,6 +136,7 @@ public class MainViewModel : ObservableObject
             page.Refresh();
 
         SettingsPage.OnLanguageChanged();
+        StatusBar.Refresh();
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(SelectedNavPage));
     }

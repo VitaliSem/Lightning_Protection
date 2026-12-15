@@ -1728,7 +1728,70 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Main_WindowTitle", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drawing: {0}.
+        /// </summary>
+        public static string Main_StatusDrawing {
+            get {
+                return ResourceManager.GetString("Main_StatusDrawing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No drawing is open.
+        /// </summary>
+        public static string Main_StatusNoDrawing {
+            get {
+                return ResourceManager.GetString("Main_StatusNoDrawing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to DB: {0}.
+        /// </summary>
+        public static string Main_StatusDatabase {
+            get {
+                return ResourceManager.GetString("Main_StatusDatabase", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} · {1} · {2} decimals.
+        /// </summary>
+        public static string Main_StatusDrawingSettings {
+            get {
+                return ResourceManager.GetString("Main_StatusDrawingSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to mm.
+        /// </summary>
+        public static string Main_StatusUnit_mm {
+            get {
+                return ResourceManager.GetString("Main_StatusUnit_mm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to cm.
+        /// </summary>
+        public static string Main_StatusUnit_cm {
+            get {
+                return ResourceManager.GetString("Main_StatusUnit_cm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to m.
+        /// </summary>
+        public static string Main_StatusUnit_m {
+            get {
+                return ResourceManager.GetString("Main_StatusUnit_m", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>

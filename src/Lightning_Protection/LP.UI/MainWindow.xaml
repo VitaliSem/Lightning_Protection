@@ -22,6 +22,8 @@
                 <ResourceDictionary Source="/LP.UI;component/Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
             <DataTemplate DataType="{x:Type protectors:LightningProtectorsPageViewModel}">
                 <views:LightningProtectorsPage />
             </DataTemplate>
@@ -58,8 +60,26 @@
         <!-- Status bar -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource StatusBarBrush}"
                 BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="10,4">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding SourceName}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+            <StackPanel Orientation="Horizontal" DataContext="{Binding StatusBar}" TextElement.FontSize="11"
+                        TextElement.Foreground="{StaticResource MutedBrush}">
+                <TextBlock Text="{Binding DrawingText}" AutomationProperties.Name="Drawing" />
+                <StackPanel Orientation="Horizontal" Margin="12,0,0,0">
+                    <Ellipse Width="7" Height="7" Margin="0,1,4,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDatabaseConnected}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource OkBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding DatabaseText}" AutomationProperties.Name="Database" />
+                </StackPanel>
+                <TextBlock Text="{Binding DrawingSettingsText}" Margin="12,0,0,0" AutomationProperties.Name="Drawing settings"
+                           Visibility="{Binding HasDrawingSettings, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </Border>
 

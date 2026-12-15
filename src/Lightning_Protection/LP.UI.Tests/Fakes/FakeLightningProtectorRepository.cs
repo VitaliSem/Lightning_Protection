@@ -7,8 +7,6 @@ namespace LP.UI.Tests.Fakes;
 
 internal class FakeLightningProtectorRepository : ILightningProtectorRepository
 {
-    public string SourceName { get; set; } = "Fake";
-
     public OperationResult<IReadOnlyList<LightningProtectorListEntry>> GetAllResult { get; set; } =
         OperationResult<IReadOnlyList<LightningProtectorListEntry>>.Ok([]);
 
