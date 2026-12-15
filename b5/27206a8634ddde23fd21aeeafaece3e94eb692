@@ -1,0 +1,57 @@
+src/Lightning_Protection/Directory.Build.props
+  s_2dea559ee4d9be::t_9562a7dc93ee44 7
+CLAUDE.md
+  s_2dea559ee4d9be::t_4f8840a6cfd8cc 117
+design/lightning_protection_ui.html
+  s_2dea559ee4d9be::t_e9ef45ceffab4c 299,632
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_2dea559ee4d9be::t_da4dee8acbc5e0 86,90
+src/Lightning_Protection/LP.Core/Interfaces/IDrawingSettingsRepository.cs
+  s_2dea559ee4d9be::t_e3feb40a1eb5e1 10-12
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_2dea559ee4d9be::t_963b878a5329f3 26
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/AcadDrawingSettingsRepository.cs
+  s_2dea559ee4d9be::t_9c58b1575c9a6e 21-29
+src/Lightning_Protection/LP.UI.App/Services/InMemoryDrawingSettingsRepository.cs
+  s_2dea559ee4d9be::t_aa3d4d0c5f3833 15-16
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDrawingSettingsRepository.cs
+  s_2dea559ee4d9be::t_e08ea1339d8446 9-10,52-54
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_2dea559ee4d9be::t_c9ce29267813d1 159-194
+src/Lightning_Protection/LP.UI.Tests/ViewModels/StatusBarViewModelTests.cs
+  s_2dea559ee4d9be::t_1963c5834eb077 1-119
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_2dea559ee4d9be::t_8505890d9ca0c9 32,56-64,189
+src/Lightning_Protection/LP.UI/Localization/DisplayTexts.cs
+  s_2dea559ee4d9be::t_674790744dc85e 39-40
+src/Lightning_Protection/LP.UI/MainWindow.xaml
+  s_2dea559ee4d9be::t_bc92eaac9814c3 25-26,63-82
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_2dea559ee4d9be::t_213b3bb67198aa 1731-1794
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_2dea559ee4d9be::t_e91530be2ed9c2 594-614
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_2dea559ee4d9be::t_8c18a96adcaccd 594-614
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_2dea559ee4d9be::t_f09b85253c772b 46-49,59,107,139
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_2dea559ee4d9be::t_d99f12971adb6d 152-154,205-210
+src/Lightning_Protection/LP.UI/ViewModels/StatusBarViewModel.cs
+  s_2dea559ee4d9be::t_6517769c515726 1-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b527206a8634ddde23fd21aeeafaece3e94eb692",
+  "prompts": {},
+  "sessions": {
+    "s_2dea559ee4d9be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ee58adef-2ef5-4d50-883a-f0c7716323a7",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
