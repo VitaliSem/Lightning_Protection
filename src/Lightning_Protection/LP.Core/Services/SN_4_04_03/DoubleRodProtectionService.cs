@@ -281,12 +281,12 @@ namespace LP.Core.Services.SN_4_04_03
 
                 case LightningProtectionReliability.P0_990:
                     if (h <= 30) return 2.25 * h;
-                    if (h <= 100) return (2.25 - 1.007e-2 * (h - 30)) * h;
+                    if (h <= 100) return (2.25 - 1.07e-2 * (h - 30)) * h;
                     return 1.5 * h;
 
                 case LightningProtectionReliability.P0_999:
                     if (h <= 30) return 2.25 * h;
-                    if (h <= 100) return (2.25 - 1.007e-2 * (h - 30)) * h;
+                    if (h <= 100) return (2.25 - 1.07e-2 * (h - 30)) * h;
                     return 1.5 * h;
 
                 default:
