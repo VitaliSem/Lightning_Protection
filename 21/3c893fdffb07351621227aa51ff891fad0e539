@@ -1,0 +1,99 @@
+src/Lightning_Protection/Directory.Build.props
+  s_adb467c3a58213::t_7ee7343fc69dd9 7
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectorRecordServiceTests.cs
+  s_adb467c3a58213::t_f6042749ba7399 8,10,43,64,66,69,85,87,93,95,98
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_adb467c3a58213::t_5c04b43fea6718 39,45,81,86
+src/Lightning_Protection/LP.Core/Models/Database/LightningProtectorRecord.cs
+  s_adb467c3a58213::t_0cc900cf0da85f 8,14,17
+src/Lightning_Protection/LP.Core/Models/Database/LightningProtectorRecordDto.cs
+  s_adb467c3a58213::t_6c40a2c8ec9e4e 5
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorRecordSyncResult.cs
+  s_adb467c3a58213::t_ba5b3c195fbe0f 1-8
+src/Lightning_Protection/LP.Core/Services/LightningProtectorRecordService.cs
+  s_adb467c3a58213::t_af60e6e4fe6090 12,29,35-36,50
+src/Lightning_Protection/LP.Data.Tests/Repositories/LightningProtectorRecordRepositoryFactoryTests.cs
+  s_adb467c3a58213::t_3d8ef7b86f0b81 24
+src/Lightning_Protection/LP.Data.Tests/Repositories/LightningProtectorRecordRepositoryTests.cs
+  s_adb467c3a58213::t_39f7e3dd4c4d19 34,36,47,52,65,81,96,167,209
+src/Lightning_Protection/LP.Data/Repositories/LightningProtectorRecordRepository.cs
+  s_adb467c3a58213::t_59d2840a2ea05b 24,58,142
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorRecordLink.cs
+  s_adb467c3a58213::t_664cdfd6fe66d4 1-89
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRecordRepository.cs
+  s_adb467c3a58213::t_38f934f93229b4 35,54
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeLightningProtectorRepository.cs
+  s_adb467c3a58213::t_06a904e57cbe1e 3,53,80,103-104,112-133,166
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorRecordsViewModelTests.cs
+  s_adb467c3a58213::t_547be959e5232a 103,141,185,204
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorsPageViewModelTests.cs
+  s_adb467c3a58213::t_f39f433aaea1b5 605-668
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_adb467c3a58213::t_a212752f9a16df 70,76,95-96
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorCatalogViewModel.cs
+  s_adb467c3a58213::t_ac8da54798202a 133,137
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorsPageViewModel.cs
+  s_adb467c3a58213::t_d5c83e22ade76a 165-167,228,230-247,250-252,302-305,311
+src/Lightning_Protection/LP.UI/ViewModels/Settings/LightningProtectorRecordItemViewModel.cs
+  s_adb467c3a58213::t_17fd8ab343b41c 14
+src/Lightning_Protection/LP.UI/ViewModels/Settings/LightningProtectorRecordsViewModel.cs
+  s_adb467c3a58213::t_4b286be1089b34 90,146,163,225,233
+CLAUDE.md
+  s_adb467c3a58213::t_d4125028d2e211 110,117
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectorBlockServiceTests.cs
+  s_adb467c3a58213::t_158bc797d5ee07 2,207,211-212,233,274,279,557,561-639
+src/Lightning_Protection/LP.Core/Constants/LightningProtectorAttributes.cs
+  s_adb467c3a58213::t_81940caae9c550 15
+src/Lightning_Protection/LP.Core/Interfaces/ILightningProtectorRepository.cs
+  s_adb467c3a58213::t_c300eaf363a7d1 1,4,35-44
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorBlockCreateDto.cs
+  s_adb467c3a58213::t_8f02874e9bb1b0 14
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorBlockData.cs
+  s_adb467c3a58213::t_83e3d7b8669003 13,16,26
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorCatalogInsertDto.cs
+  s_adb467c3a58213::t_c1fbf98e85ba4d 9
+src/Lightning_Protection/LP.Core/Models/LightningProtectors/Block/LightningProtectorInsertDto.cs
+  s_adb467c3a58213::t_e4b93c8f989cc6 14
+src/Lightning_Protection/LP.Core/Services/LightningProtectorBlockService.cs
+  s_adb467c3a58213::t_8348ff4cb038eb 7,54-55,88-89,103-130,162-163,280-281
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_adb467c3a58213::t_2a056c6a87004a 40,72,78
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_adb467c3a58213::t_23b9603535dfae 6,190,240-287
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorBlock.cs
+  s_adb467c3a58213::t_c183cba71abe3d 56-57
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorInsert.cs
+  s_adb467c3a58213::t_5f88b51b05aa67 35
+src/Lightning_Protection/LP.UI.App/Services/InMemoryLightningProtectorRepository.cs
+  s_adb467c3a58213::t_dc04f9b4bcd060 4,42,73-109
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorCatalogViewModelTests.cs
+  s_adb467c3a58213::t_a1602765cd230d 163,169
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorDialogViewModelTests.cs
+  s_adb467c3a58213::t_6001d3ca774f2f 537,544-561,884-1048
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_adb467c3a58213::t_aeaa2349bcd125 2595-2693
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_adb467c3a58213::t_7c19268b62a085 883-915
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_adb467c3a58213::t_d11df8ef6cdde2 883-915
+src/Lightning_Protection/LP.UI/ViewModels/LightningProtectors/LightningProtectorDialogViewModel.cs
+  s_adb467c3a58213::t_ec50c3457a841f 18-19,29,44,71-74,76-78,84,169,171,173-174,178-179,226-236,238,247-255,272-284,341-343,348,350,352-353,355-391,394-401,456,522-532
+src/Lightning_Protection/LP.UI/Views/Dialogs/LightningProtectorDialog.xaml
+  s_adb467c3a58213::t_fabb528feefdbe 178-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "213c893fdffb07351621227aa51ff891fad0e539",
+  "prompts": {},
+  "sessions": {
+    "s_adb467c3a58213": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "069c304f-bc4d-4db1-a6bc-445335cce526",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
