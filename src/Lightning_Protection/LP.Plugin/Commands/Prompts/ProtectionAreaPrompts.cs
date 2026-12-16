@@ -33,15 +33,16 @@ public static class ProtectionAreaPrompts
         CalculationMethodOption.All.Select(o => ToMethodKeyword(o.Method)).ToList(),
         ToMethodKeyword(CalculationMethodOption.All[0].Method));
 
-    public static KeywordPromptDto Reliability(CalculationMethodOption method) => CommonPrompts.KeywordPrompt("\nProtection reliability",
-        method.Reliabilities.Select(ToReliabilityKeyword).ToList(),
-        ToReliabilityKeyword(method.Reliabilities.Contains(DefaultReliability) ? DefaultReliability : method.Reliabilities[0]));
+    public static KeywordPromptDto Reliability(CalculationMethodOption method) => CommonPrompts.KeywordPrompt(
+        method.SelectsZone ? "\nProtection zone" : "\nProtection reliability",
+        method.Reliabilities.Select(r => ToReliabilityKeyword(method, r)).ToList(),
+        ToReliabilityKeyword(method, method.Reliabilities.Contains(DefaultReliability) ? DefaultReliability : method.Reliabilities[0]));
 
     public static CalculationMethodOption MethodFromKeyword(string? keyword) =>
         CalculationMethodOption.All.First(o => string.Equals(ToMethodKeyword(o.Method), keyword, StringComparison.OrdinalIgnoreCase));
 
     public static LightningProtectionReliability ReliabilityFromKeyword(CalculationMethodOption method, string? keyword) =>
-        method.Reliabilities.First(r => string.Equals(ToReliabilityKeyword(r), keyword, StringComparison.OrdinalIgnoreCase));
+        method.Reliabilities.First(r => string.Equals(ToReliabilityKeyword(method, r), keyword, StringComparison.OrdinalIgnoreCase));
 
     public static KeywordPromptDto ConfirmRemove(int number, IReadOnlyList<ProtectionAreaReferenceDto> areas)
     {
@@ -141,6 +142,7 @@ public static class ProtectionAreaPrompts
     private static string ToMethodKeyword(CalculationMethod method) => method.ToString();
 
     // P900, P990, P999: AutoCAD keywords cannot contain a decimal point
-    private static string ToReliabilityKeyword(LightningProtectionReliability reliability) =>
-        "P" + Math.Round(ReliabilityHelper.ToValue(reliability) * 1000).ToString(CultureInfo.InvariantCulture);
+    private static string ToReliabilityKeyword(CalculationMethodOption method, LightningProtectionReliability reliability) => method.SelectsZone
+        ? ProtectionZoneHelper.FromReliability(reliability).ToString()
+        : "P" + Math.Round(ReliabilityHelper.ToValue(reliability) * 1000).ToString(CultureInfo.InvariantCulture);
 }

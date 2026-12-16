@@ -3,7 +3,6 @@ using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.DoubleRod;
 using LP.Core.Models.LightningProtectors.SingleRod;
 using LP.Core.Services.RD_34_21_122;
-using SnDoubleRodProtectionService = LP.Core.Services.SN_4_04_03.DoubleRodProtectionService;
 
 namespace LP.Core.Tests.Services.RD_34_21_122;
 
@@ -22,22 +21,22 @@ public class DoubleRodProtectionServiceTests
     // -----------------------------------------------------------------------
 
     [Theory]
-    [InlineData(0.0, 0.0, 30.0, 25.0, 0.0, 30.0, ProtectionZoneType.B, 10.0,
+    [InlineData(0.0, 0.0, 30.0, 25.0, 0.0, 30.0, LightningProtectionReliability.P0_950, 10.0,
         28.6957, 28.6957, 25.0, 180.0, 27.6, 45.0, 28.6957, 12.5, 12.5)]                // DR-1
-    [InlineData(0.0, 0.0, 30.0, 50.0, 0.0, 30.0, ProtectionZoneType.A, 10.0,
+    [InlineData(0.0, 0.0, 30.0, 50.0, 0.0, 30.0, LightningProtectionReliability.P0_995, 10.0,
         18.9647, 18.9647, 50.0, 120.0, 21.92, 31.2, 16.9664, 25.0, 25.0)]               // DR-2
-    [InlineData(0.0, 0.0, 40.0, 120.0, 90.0, 33.5 - 1.5, ProtectionZoneType.B, 12.0,
+    [InlineData(0.0, 0.0, 40.0, 120.0, 90.0, 33.5 - 1.5, LightningProtectionReliability.P0_950, 12.0,
         40.4348, 28.4348, 150.0, 192.0, 17.16, 54.0, 16.2378, 75.0, 75.0)]              // DR-3
-    [InlineData(200.0, 300.0, 60.0, 200.0, 450.0, 60.0, ProtectionZoneType.A, 36.0,
+    [InlineData(200.0, 300.0, 60.0, 200.0, 450.0, 60.0, LightningProtectionReliability.P0_995, 36.0,
         17.2941, 17.2941, 150.0, 240.0, 34.08, 52.92, 0.0, 66.4894, 66.4894)]           // DR-4
-    [InlineData(0.0, 0.0, 101.5 - 1.5, 200.0, 0.0, 120.0, ProtectionZoneType.B, 25.0,
+    [InlineData(0.0, 0.0, 101.5 - 1.5, 200.0, 0.0, 120.0, LightningProtectionReliability.P0_950, 25.0,
         109.2391, 139.2391, 200.0, 600.0, 88.6, 165.0, 118.4424, 100.0, 100.0)]         // DR-5
     public void Calculate_ControlCase_ReturnsDocumentedValues(
-        double x1, double y1, double h1, double x2, double y2, double h2, ProtectionZoneType zone, double hx,
+        double x1, double y1, double h1, double x2, double y2, double h2, LightningProtectionReliability reliability, double hx,
         double expectedRx1, double expectedRx2, double expectedL, double expectedLmax, double expectedHc,
         double expectedRc, double expectedRcx, double expectedLx1, double expectedLx2)
     {
-        var result = DoubleRodProtectionService.Calculate(new DoubleRodLightningProtector(Rod(x1, y1, h1), Rod(x2, y2, h2)), zone, hx);
+        var result = DoubleRodProtectionService.Calculate(new DoubleRodLightningProtector(Rod(x1, y1, h1), Rod(x2, y2, h2)), reliability, hx);
 
         Assert.True(result.IsSuccess, result.Message);
         var area = result.Result;
@@ -54,16 +53,16 @@ public class DoubleRodProtectionServiceTests
     }
 
     [Theory]
-    [InlineData(40.0, 150.0, ProtectionZoneType.B, 21.4)]  // DR-3, hc1
-    [InlineData(32.0, 150.0, ProtectionZoneType.B, 12.92)] // DR-3, hc2
-    [InlineData(100.0, 200.0, ProtectionZoneType.B, 78.0)] // DR-5, hc1
-    [InlineData(120.0, 200.0, ProtectionZoneType.B, 99.2)] // DR-5, hc2
-    [InlineData(30.0, 50.0, ProtectionZoneType.A, 21.92)]  // DR-2
-    [InlineData(30.0, 25.0, ProtectionZoneType.B, 27.6)]   // DR-1, L <= h: hc = h0
+    [InlineData(40.0, 150.0, LightningProtectionReliability.P0_950, 21.4)]  // DR-3, hc1
+    [InlineData(32.0, 150.0, LightningProtectionReliability.P0_950, 12.92)] // DR-3, hc2
+    [InlineData(100.0, 200.0, LightningProtectionReliability.P0_950, 78.0)] // DR-5, hc1
+    [InlineData(120.0, 200.0, LightningProtectionReliability.P0_950, 99.2)] // DR-5, hc2
+    [InlineData(30.0, 50.0, LightningProtectionReliability.P0_995, 21.92)]  // DR-2
+    [InlineData(30.0, 25.0, LightningProtectionReliability.P0_950, 27.6)]   // DR-1, L <= h: hc = h0
     public void CalculateIntermediateHeight_ControlCase_ReturnsDocumentedValue(
-        double h, double l, ProtectionZoneType zone, double expected)
+        double h, double l, LightningProtectionReliability reliability, double expected)
     {
-        Assert.Equal(expected, DoubleRodProtectionService.CalculateIntermediateHeight(h, l, zone), Tolerance);
+        Assert.Equal(expected, DoubleRodProtectionService.CalculateIntermediateHeight(h, l, reliability), Tolerance);
     }
 
     [Fact]
@@ -71,7 +70,7 @@ public class DoubleRodProtectionServiceTests
     {
         // DR-3: h0 = (36.8 + 29.44) / 2, r0 = (60 + 48) / 2
         var result = DoubleRodProtectionService.Calculate(
-            new DoubleRodLightningProtector(Rod(0, 0, 40), Rod(120, 90, 32)), ProtectionZoneType.B, 12);
+            new DoubleRodLightningProtector(Rod(0, 0, 40), Rod(120, 90, 32)), LightningProtectionReliability.P0_950, 12);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(33.12, result.Result.H0, Tolerance);
@@ -87,7 +86,7 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_DistanceEqualToHeight_KeepsTheConeOfASingleRod()
     {
         // h = 30, zone A: hc = h0 = 25.5, rc = r0 = 31.2, rcx = rx
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 30), ProtectionZoneType.A, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 30), LightningProtectionReliability.P0_995, 10);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(25.5, result.Result.Hc, Tolerance);
@@ -98,7 +97,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_ZoneADistanceEqualToTwiceHeight_DoesNotReduceRc()
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 60), ProtectionZoneType.A, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 60), LightningProtectionReliability.P0_995, 10);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(31.2, result.Result.Rc, Tolerance);
@@ -108,7 +107,7 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_ZoneADistanceAboveTwiceHeight_ReducesRc()
     {
         // rc = 31.2 * (1 - 0.2 * (61 - 60) / 30)
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 61), ProtectionZoneType.A, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 61), LightningProtectionReliability.P0_995, 10);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(31.2 * (1 - 0.2 / 30), result.Result.Rc, Tolerance);
@@ -117,7 +116,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_ZoneBDistanceAboveTwiceHeight_KeepsRc()
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 100), ProtectionZoneType.B, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 100), LightningProtectionReliability.P0_950, 10);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(45, result.Result.Rc, Tolerance);
@@ -128,13 +127,13 @@ public class DoubleRodProtectionServiceTests
     // -----------------------------------------------------------------------
 
     [Theory]
-    [InlineData(ProtectionZoneType.A, 120.0, true)]
-    [InlineData(ProtectionZoneType.A, 120.01, false)]
-    [InlineData(ProtectionZoneType.B, 180.0, true)]
-    [InlineData(ProtectionZoneType.B, 180.01, false)]
-    public void Calculate_DistanceAroundLmax_CombinesOnlyUpToLmax(ProtectionZoneType zone, double distance, bool expected)
+    [InlineData(LightningProtectionReliability.P0_995, 120.0, true)]
+    [InlineData(LightningProtectionReliability.P0_995, 120.01, false)]
+    [InlineData(LightningProtectionReliability.P0_950, 180.0, true)]
+    [InlineData(LightningProtectionReliability.P0_950, 180.01, false)]
+    public void Calculate_DistanceAroundLmax_CombinesOnlyUpToLmax(LightningProtectionReliability reliability, double distance, bool expected)
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, distance), zone, 5);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, distance), reliability, 5);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(expected, result.Result.IsCombined);
@@ -144,7 +143,7 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_N4_BeyondLmax_ReturnsSingleRods()
     {
         // h = 30, zone A: Lmax = 120 < L = 130
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 130), ProtectionZoneType.A, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 130), LightningProtectionReliability.P0_995, 10);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.False(result.Result.IsCombined);
@@ -160,7 +159,7 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_UnequalHeights_LmaxFollowsTheLowerRod(double distance, bool expected)
     {
         // h = 30 and 40, zone A: Lmax = 4 * 30
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 40, distance), ProtectionZoneType.A, 5);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 40, distance), LightningProtectionReliability.P0_995, 5);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(expected, result.Result.IsCombined);
@@ -174,9 +173,9 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_HxJustBelowHc_GivesOneCommonSection()
     {
-        var hc = DoubleRodProtectionService.CalculateIntermediateHeight(30, 50, ProtectionZoneType.A);
+        var hc = DoubleRodProtectionService.CalculateIntermediateHeight(30, 50, LightningProtectionReliability.P0_995);
 
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), ProtectionZoneType.A, hc - 0.01);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), LightningProtectionReliability.P0_995, hc - 0.01);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.True(result.Result.Rcx > 0);
@@ -186,9 +185,9 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_HxEqualToHc_GivesSeparateSections()
     {
-        var hc = DoubleRodProtectionService.CalculateIntermediateHeight(30, 50, ProtectionZoneType.A);
+        var hc = DoubleRodProtectionService.CalculateIntermediateHeight(30, 50, LightningProtectionReliability.P0_995);
 
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), ProtectionZoneType.A, hc);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), LightningProtectionReliability.P0_995, hc);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(0, result.Result.Rcx);
@@ -204,7 +203,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_N3_RodAbove150m_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(160, 140, 100), ProtectionZoneType.A, 10);
+        var result = DoubleRodProtectionService.Calculate(Pair(160, 140, 100), LightningProtectionReliability.P0_995, 10);
 
         Assert.False(result.IsSuccess);
         Assert.Contains("150", result.Message);
@@ -213,7 +212,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_NullProtector_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.Calculate(null!, ProtectionZoneType.A, 0);
+        var result = DoubleRodProtectionService.Calculate(null!, LightningProtectionReliability.P0_995, 0);
 
         Assert.False(result.IsSuccess);
     }
@@ -221,7 +220,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_SamePosition_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 0), ProtectionZoneType.A, 5);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 0), LightningProtectionReliability.P0_995, 5);
 
         Assert.False(result.IsSuccess);
     }
@@ -229,7 +228,7 @@ public class DoubleRodProtectionServiceTests
     [Fact]
     public void Calculate_HxNotBelowLowerRod_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 40, 50), ProtectionZoneType.A, 30);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 40, 50), LightningProtectionReliability.P0_995, 30);
 
         Assert.False(result.IsSuccess);
     }
@@ -238,15 +237,17 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_HxAboveBothConeHeights_ReturnsFail()
     {
         // h0 = 25.5 for both rods
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), ProtectionZoneType.A, 26);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), LightningProtectionReliability.P0_995, 26);
 
         Assert.False(result.IsSuccess);
     }
 
-    [Fact]
-    public void Calculate_ZoneNotSpecified_ReturnsFail()
+    [Theory]
+    [InlineData(LightningProtectionReliability.NotSpecified)]
+    [InlineData(LightningProtectionReliability.P0_990)]
+    public void Calculate_ReliabilityWithoutZone_ReturnsFail(LightningProtectionReliability reliability)
     {
-        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), ProtectionZoneType.NotSpecified, 5);
+        var result = DoubleRodProtectionService.Calculate(Pair(30, 30, 50), reliability, 5);
 
         Assert.False(result.IsSuccess);
     }
@@ -261,9 +262,9 @@ public class DoubleRodProtectionServiceTests
     public void Calculate_Result_IsAcceptedBySnOutlineBuilder(double distance, double hx)
     {
         var h = distance == 50 ? 30 : 60;
-        var calculation = DoubleRodProtectionService.Calculate(Pair(h, h, distance), ProtectionZoneType.A, hx);
+        var calculation = DoubleRodProtectionService.Calculate(Pair(h, h, distance), LightningProtectionReliability.P0_995, hx);
 
-        var outline = SnDoubleRodProtectionService.GetProtectionArea(calculation.Result);
+        var outline = LP.Core.Services.ProtectionAreaService.GetDoubleRodProtectionArea(calculation.Result);
 
         Assert.True(outline.IsSuccess, outline.Message);
         Assert.NotEmpty(outline.Result.Points);

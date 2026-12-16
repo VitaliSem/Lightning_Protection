@@ -59,6 +59,19 @@ public class ProtectionAreasPageViewModelTests
     }
 
     [Fact]
+    public void Item_RdArea_ShowsTheMethodAndTheReliabilityOfTheZone()
+    {
+        var area = Area("a1");
+        area.Method = CalculationMethod.RD_34_21_122;
+        area.Reliability = LightningProtectionReliability.P0_995;
+
+        var item = CreateLoaded(area).Items.Single();
+
+        Assert.Equal("RD 34.21.122-87", item.MethodText);
+        Assert.Equal("0.995", item.ReliabilityText);
+    }
+
+    [Fact]
     public void Refresh_KeepsTheChecksOfTheAreasStillThere()
     {
         var page = CreateLoaded(Area("a1"), Area("a2"), Area("a3"));

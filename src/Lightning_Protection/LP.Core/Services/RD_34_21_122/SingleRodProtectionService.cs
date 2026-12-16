@@ -13,7 +13,7 @@ namespace LP.Core.Services.RD_34_21_122
         /// </summary>
         public static OperationResult<SingleRodProtectionArea> Calculate(
             SingleRodLightningProtector protector,
-            ProtectionZoneType zone,
+            LightningProtectionReliability reliability,
             double hx)
         {
             try
@@ -35,15 +35,15 @@ namespace LP.Core.Services.RD_34_21_122
                 if (hx >= h)
                     return OperationResult<SingleRodProtectionArea>.Fail("Calculation height hx must be less than the protector height.");
 
-                var h0 = CalculateConeHeight(h, zone);
+                var h0 = CalculateConeHeight(h, reliability);
 
                 if (hx >= h0)
                     return OperationResult<SingleRodProtectionArea>.Ok(new SingleRodProtectionArea(protector.Position, 0));
 
-                var r0 = CalculateConeBaseRadius(h, zone);
+                var r0 = CalculateConeBaseRadius(h, reliability);
 
                 // zone A above 150 m: item 1.2 as printed, its first factor is h0 instead of r0, so rx = h0 - hx
-                var rx = zone == ProtectionZoneType.A && h > 150
+                var rx = reliability == LightningProtectionReliability.P0_995 && h > 150
                     ? h0 - hx
                     : r0 * (h0 - hx) / h0;
 
@@ -55,45 +55,45 @@ namespace LP.Core.Services.RD_34_21_122
             }
         }
 
-        public static double CalculateConeHeight(double h, ProtectionZoneType zone)
+        public static double CalculateConeHeight(double h, LightningProtectionReliability reliability)
         {
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     if (h <= 150)
                         return 0.85 * h;
                     // 150 < h < 600
                     return (0.85 - 1.7e-3 * (h - 150)) * h;
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     if (h <= 150)
                         return 0.92 * h;
                     // 150 < h < 600
                     return (0.92 - 0.8e-3 * (h - 150)) * h;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
 
-        public static double CalculateConeBaseRadius(double h, ProtectionZoneType zone)
+        public static double CalculateConeBaseRadius(double h, LightningProtectionReliability reliability)
         {
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     if (h <= 150)
                         return (1.1 - 0.002 * h) * h;
                     // 150 < h < 600
                     return (0.8 - 1.8e-3 * (h - 150)) * h;
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     if (h <= 150)
                         return 1.5 * h;
                     // 150 < h < 600
                     return 225;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
     }

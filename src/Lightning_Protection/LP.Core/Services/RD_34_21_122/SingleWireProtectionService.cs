@@ -16,7 +16,7 @@ namespace LP.Core.Services.RD_34_21_122
         /// </summary>
         public static OperationResult<SingleWireProtectionArea> Calculate(
             SingleWireLightningProtector protector,
-            ProtectionZoneType zone,
+            LightningProtectionReliability reliability,
             double hx)
         {
             try
@@ -54,8 +54,8 @@ namespace LP.Core.Services.RD_34_21_122
                 if (hx >= h1 || hx >= h2)
                     return OperationResult<SingleWireProtectionArea>.Fail("Calculation height hx must be less than both wire heights.");
 
-                var rx1 = CalculateRadius(h1, zone, hx);
-                var rx2 = CalculateRadius(h2, zone, hx);
+                var rx1 = CalculateRadius(h1, reliability, hx);
+                var rx2 = CalculateRadius(h2, reliability, hx);
 
                 // the wire area needs a radius at both pinning points: hx at or above the cone height h0 of either one leaves no area
                 if (rx1 == 0 || rx2 == 0)
@@ -64,7 +64,7 @@ namespace LP.Core.Services.RD_34_21_122
 
                     return OperationResult<SingleWireProtectionArea>.Fail(string.Format(CultureInfo.InvariantCulture,
                         "At hx = {0:0.##} m the protection radius at pinning point {1} is zero (hx is not below its cone height h0 = {2:0.##} m); no protection area exists.",
-                        hx, rx1 == 0 ? 1 : 2, CalculateConeHeight(h, zone)));
+                        hx, rx1 == 0 ? 1 : 2, CalculateConeHeight(h, reliability)));
                 }
 
                 return OperationResult<SingleWireProtectionArea>.Ok(
@@ -78,43 +78,43 @@ namespace LP.Core.Services.RD_34_21_122
 
         public static double CalculateSagCorrection(double span) => span < 120 ? 2 : 3;
 
-        private static double CalculateRadius(double h, ProtectionZoneType zone, double hx)
+        private static double CalculateRadius(double h, LightningProtectionReliability reliability, double hx)
         {
-            var h0 = CalculateConeHeight(h, zone);
+            var h0 = CalculateConeHeight(h, reliability);
 
             if (hx >= h0)
                 return 0;
 
-            return CalculateConeBaseRadius(h, zone) * (h0 - hx) / h0;
+            return CalculateConeBaseRadius(h, reliability) * (h0 - hx) / h0;
         }
 
-        public static double CalculateConeHeight(double h, ProtectionZoneType zone)
+        public static double CalculateConeHeight(double h, LightningProtectionReliability reliability)
         {
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     return 0.85 * h;
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     return 0.92 * h;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
 
-        public static double CalculateConeBaseRadius(double h, ProtectionZoneType zone)
+        public static double CalculateConeBaseRadius(double h, LightningProtectionReliability reliability)
         {
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     return (1.35 - 0.0025 * h) * h;
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     return 1.7 * h;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
     }

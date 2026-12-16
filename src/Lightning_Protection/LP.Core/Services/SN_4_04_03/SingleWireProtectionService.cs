@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using LP.Core.Enums;
 using LP.Core.Models.Base;
@@ -59,78 +58,6 @@ namespace LP.Core.Services.SN_4_04_03
             catch (Exception ex)
             {
                 return OperationResult<SingleWireProtectionArea>.Fail("An unexpected error occurred during calculation.", ex);
-            }
-        }
-
-        /// <summary>
-        /// Builds the ProtectionArea outline for a single wire protector from two arcs and two external tangent lines.
-        /// The outline consists of:
-        ///   - tangent point on circle 1 (upper tangent)
-        ///   - tangent point on circle 2 (upper tangent)
-        ///   - tangent point on circle 2 (lower tangent)
-        ///   - tangent point on circle 1 (lower tangent)  [IsLastPoint = true to close the shape]
-        /// </summary>
-        /// <param name="wireArea">The SingleWireProtectionArea containing the pin points and radii.</param>
-        /// <returns>OperationResult containing the ProtectionArea.</returns>
-        public static OperationResult<ProtectionArea> GetProtectionArea(SingleWireProtectionArea wireArea)
-        {
-            try
-            {
-                if (wireArea == null)
-                    return OperationResult<ProtectionArea>.Fail("Protection area cannot be null.");
-
-                var c1 = wireArea.PinPoint1;
-                var c2 = wireArea.PinPoint2;
-                var r1 = wireArea.Radius1;
-                var r2 = wireArea.Radius2;
-
-                if (r1 <= 0 || r2 <= 0)
-                    return OperationResult<ProtectionArea>.Fail("Both protection radii must be greater than zero.");
-
-                var d = GeometryService.Get2DDistance(c1, c2);
-
-                if (d == 0)
-                    return OperationResult<ProtectionArea>.Fail("The two pinning points cannot be at the same location.");
-
-                if (d <= Math.Abs(r1 - r2))
-                    return OperationResult<ProtectionArea>.Fail("One circle is contained within the other; no external tangent exists.");
-
-                // θ — angle of the line of centres relative to the horizontal X axis
-                var theta = GeometryService.GetAngleToHorizontal(c1, c2);
-
-                // α — tangent deviation angle: cos(α) = (R1 - R2) / d
-                var alpha = GeometryService.GetTangentDeviationAngle(c1, r1, c2, r2);
-
-                // Tangent points on circle 1 (upper: θ+α, lower: θ-α)
-                var xt1_upper = c1.X + r1 * Math.Cos(theta + alpha);
-                var yt1_upper = c1.Y + r1 * Math.Sin(theta + alpha);
-
-                var xt1_lower = c1.X + r1 * Math.Cos(theta - alpha);
-                var yt1_lower = c1.Y + r1 * Math.Sin(theta - alpha);
-
-                // Tangent points on circle 2 (upper: θ+α, lower: θ-α)
-                var xt2_upper = c2.X + r2 * Math.Cos(theta + alpha);
-                var yt2_upper = c2.Y + r2 * Math.Sin(theta + alpha);
-
-                var xt2_lower = c2.X + r2 * Math.Cos(theta - alpha);
-                var yt2_lower = c2.Y + r2 * Math.Sin(theta - alpha);
-
-                var points = new List<ProtectionPoint>
-                {
-                    // Upper tangent line: from circle 1 to circle 2
-                    new ProtectionPoint(new Point3D(xt1_upper, yt1_upper, 0)),
-                    new ProtectionPoint(new Point3D(xt2_upper, yt2_upper, 0), radius: r2),
-                    // Lower tangent line: from circle 2 back to circle 1
-                    new ProtectionPoint(new Point3D(xt2_lower, yt2_lower, 0)),
-                    // Close the shape back at circle 1 lower tangent point
-                    new ProtectionPoint(new Point3D(xt1_lower, yt1_lower, 0), radius: r1, isLastPoint: true)
-                };
-
-                return OperationResult<ProtectionArea>.Ok(new ProtectionArea(points));
-            }
-            catch (Exception ex)
-            {
-                return OperationResult<ProtectionArea>.Fail("An unexpected error occurred while building the protection area.", ex);
             }
         }
 

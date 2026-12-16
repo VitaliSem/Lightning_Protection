@@ -5,9 +5,9 @@ using LP.Core.Models.LightningProtectors.SingleRod;
 using LP.Core.Services;
 using LP.Core.Services.SN_4_04_03;
 
-namespace LP.Core.Tests.Services.SN_4_04_03;
+namespace LP.Core.Tests.Services;
 
-public class DoubleRodProtectionServiceGetProtectionAreaTests
+public class ProtectionAreaServiceDoubleRodTests
 {
     private const double Precision = 1e-6;
 
@@ -20,7 +20,7 @@ public class DoubleRodProtectionServiceGetProtectionAreaTests
         var calculation = DoubleRodProtectionService.Calculate(protector, reliability, hx);
         Assert.True(calculation.IsSuccess, calculation.Message);
 
-        var area = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
+        var area = ProtectionAreaService.GetDoubleRodProtectionArea(calculation.Result);
         Assert.True(area.IsSuccess, area.Message);
 
         return ProtectionOutlineService.GetOutlines(area.Result);
@@ -58,7 +58,7 @@ public class DoubleRodProtectionServiceGetProtectionAreaTests
     [Fact]
     public void GetProtectionArea_NullArea_ReturnsFail()
     {
-        var result = DoubleRodProtectionService.GetProtectionArea(null!);
+        var result = ProtectionAreaService.GetDoubleRodProtectionArea(null!);
 
         Assert.False(result.IsSuccess);
         Assert.NotNull(result.Message);
@@ -76,7 +76,7 @@ public class DoubleRodProtectionServiceGetProtectionAreaTests
             MakeProtector(new Point3D(0, 0, 0), 30, new Point3D(200, 0, 0), 30), LightningProtectionReliability.P0_990, 10);
         Assert.True(calculation.IsSuccess);
 
-        var result = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
+        var result = ProtectionAreaService.GetDoubleRodProtectionArea(calculation.Result);
 
         Assert.False(result.IsSuccess);
         Assert.Contains("do not work together", result.Message);
@@ -211,7 +211,7 @@ public class DoubleRodProtectionServiceGetProtectionAreaTests
         var calculation = DoubleRodProtectionService.Calculate(
             MakeProtector(new Point3D(0, 0, 0), 30, new Point3D(90, 0, 0), 30), LightningProtectionReliability.P0_990, 20);
 
-        var area = DoubleRodProtectionService.GetProtectionArea(calculation.Result);
+        var area = ProtectionAreaService.GetDoubleRodProtectionArea(calculation.Result);
 
         Assert.True(area.IsSuccess);
         Assert.Equal(6, area.Result.Points.Count);
@@ -240,7 +240,7 @@ public class DoubleRodProtectionServiceGetProtectionAreaTests
             new SingleRodProtectionArea(new Point3D(50, 0, 0), 10),
             h0: 24, r0: 24, l: 50, lmax: 100, lc: 60, hc: 5, isCombined: true, rc: 24, rcx: 0, lx1: 8, lx2: 8);
 
-        var outlines = ProtectionOutlineService.GetOutlines(DoubleRodProtectionService.GetProtectionArea(area).Result);
+        var outlines = ProtectionOutlineService.GetOutlines(ProtectionAreaService.GetDoubleRodProtectionArea(area).Result);
 
         Assert.Equal(2, outlines.Count);
         Assert.All(outlines, o => Assert.Single(o.Points));

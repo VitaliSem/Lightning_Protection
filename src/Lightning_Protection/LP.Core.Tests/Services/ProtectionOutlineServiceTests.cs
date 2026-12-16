@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.SingleWire;
 using LP.Core.Services;
-using LP.Core.Services.SN_4_04_03;
 
 namespace LP.Core.Tests.Services;
 
@@ -15,7 +14,7 @@ public class ProtectionOutlineServiceTests
     {
         var area = new SingleWireProtectionArea(new Point3D(0, 0), r1, new Point3D(x2, y2), r2);
 
-        return SingleWireProtectionService.GetProtectionArea(area).Result;
+        return ProtectionAreaService.GetSingleWireProtectionArea(area).Result;
     }
 
     private static Point3D ArcMidpoint(Point3D start, Point3D end, double bulge)

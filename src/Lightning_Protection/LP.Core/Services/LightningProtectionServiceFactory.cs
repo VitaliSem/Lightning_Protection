@@ -16,6 +16,9 @@ namespace LP.Core.Services
                 case CalculationMethod.SO_153_34_21_122:
                     return OperationResult<ILightningProtectionService>.Ok(new SN_4_04_03.LightningProtectionService());
 
+                case CalculationMethod.RD_34_21_122:
+                    return OperationResult<ILightningProtectionService>.Ok(new RD_34_21_122.LightningProtectionService());
+
                 default:
                     return OperationResult<ILightningProtectionService>.Fail(
                         string.Format(CultureInfo.InvariantCulture, "Calculation method '{0}' is not supported.", method));
