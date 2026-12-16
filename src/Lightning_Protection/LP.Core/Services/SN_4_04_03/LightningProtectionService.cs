@@ -48,7 +48,7 @@ namespace LP.Core.Services.SN_4_04_03
             if (!calculationResult.IsSuccess)
                 return OperationResult<ProtectionArea>.Fail(calculationResult.Message, calculationResult.Exception);
 
-            return SingleWireProtectionService.GetProtectionArea(calculationResult.Result);
+            return ProtectionAreaService.GetSingleWireProtectionArea(calculationResult.Result);
         }
 
         public OperationResult<ProtectionArea> GetDoubleRodProtectionArea(
@@ -61,7 +61,7 @@ namespace LP.Core.Services.SN_4_04_03
             if (!calcResult.IsSuccess)
                 return OperationResult<ProtectionArea>.Fail(calcResult.Message, calcResult.Exception);
 
-            return DoubleRodProtectionService.GetProtectionArea(calcResult.Result);
+            return ProtectionAreaService.GetDoubleRodProtectionArea(calcResult.Result);
         }
 
         public OperationResult<ProtectionArea> GetDoubleWireProtectionArea(

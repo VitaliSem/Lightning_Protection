@@ -18,16 +18,16 @@ public class SingleWireProtectionServiceTests
     // -----------------------------------------------------------------------
 
     [Theory]
-    [InlineData(0.0, 0.0, 27.0, 60.0, 0.0, 27.0, ProtectionZoneType.A, 8.0, 20.0699, 20.0699)]                  // SW-1
-    [InlineData(100.0, 100.0, 33.5 - 1.5, 164.0, 148.0, 26.0, ProtectionZoneType.B, 10.0, 32.5217, 22.3217)]    // SW-2
-    [InlineData(0.0, 0.0, 53.0, 0.0, 120.0, 53.0, ProtectionZoneType.A, 15.0, 39.6324, 39.6324)]                // SW-3
-    [InlineData(10.0, 20.0, 22.0, 50.0, 20.0, 22.0, ProtectionZoneType.B, 6.0, 22.9130, 22.9130)]               // SW-4
-    [InlineData(0.0, 0.0, 115.0 - 2.0, 112.0, -84.0, 107.0 + 1.0, ProtectionZoneType.A, 30.0, 80.3088, 75.8051)] // SW-5
+    [InlineData(0.0, 0.0, 27.0, 60.0, 0.0, 27.0, LightningProtectionReliability.P0_995, 8.0, 20.0699, 20.0699)]                  // SW-1
+    [InlineData(100.0, 100.0, 33.5 - 1.5, 164.0, 148.0, 26.0, LightningProtectionReliability.P0_950, 10.0, 32.5217, 22.3217)]    // SW-2
+    [InlineData(0.0, 0.0, 53.0, 0.0, 120.0, 53.0, LightningProtectionReliability.P0_995, 15.0, 39.6324, 39.6324)]                // SW-3
+    [InlineData(10.0, 20.0, 22.0, 50.0, 20.0, 22.0, LightningProtectionReliability.P0_950, 6.0, 22.9130, 22.9130)]               // SW-4
+    [InlineData(0.0, 0.0, 115.0 - 2.0, 112.0, -84.0, 107.0 + 1.0, LightningProtectionReliability.P0_995, 30.0, 80.3088, 75.8051)] // SW-5
     public void Calculate_ControlCase_ReturnsDocumentedRadii(
         double x1, double y1, double h1, double x2, double y2, double h2,
-        ProtectionZoneType zone, double hx, double expectedRx1, double expectedRx2)
+        LightningProtectionReliability reliability, double hx, double expectedRx1, double expectedRx2)
     {
-        var result = SingleWireProtectionService.Calculate(Wire(x1, y1, h1, x2, y2, h2), zone, hx);
+        var result = SingleWireProtectionService.Calculate(Wire(x1, y1, h1, x2, y2, h2), reliability, hx);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(expectedRx1, result.Result.Radius1, Tolerance);
@@ -37,14 +37,14 @@ public class SingleWireProtectionServiceTests
     }
 
     [Theory]
-    [InlineData(25.0, ProtectionZoneType.A, 21.25, 32.1875)]   // SW-1
-    [InlineData(30.0, ProtectionZoneType.B, 27.6, 51.0)]       // SW-2, point A
-    [InlineData(105.0, ProtectionZoneType.A, 89.25, 114.1875)] // SW-5, point B
+    [InlineData(25.0, LightningProtectionReliability.P0_995, 21.25, 32.1875)]   // SW-1
+    [InlineData(30.0, LightningProtectionReliability.P0_950, 27.6, 51.0)]       // SW-2, point A
+    [InlineData(105.0, LightningProtectionReliability.P0_995, 89.25, 114.1875)] // SW-5, point B
     public void ConeParameters_ControlCase_ReturnDocumentedValues(
-        double h, ProtectionZoneType zone, double expectedH0, double expectedR0)
+        double h, LightningProtectionReliability reliability, double expectedH0, double expectedR0)
     {
-        Assert.Equal(expectedH0, SingleWireProtectionService.CalculateConeHeight(h, zone), Tolerance);
-        Assert.Equal(expectedR0, SingleWireProtectionService.CalculateConeBaseRadius(h, zone), Tolerance);
+        Assert.Equal(expectedH0, SingleWireProtectionService.CalculateConeHeight(h, reliability), Tolerance);
+        Assert.Equal(expectedR0, SingleWireProtectionService.CalculateConeBaseRadius(h, reliability), Tolerance);
     }
 
     // -----------------------------------------------------------------------
@@ -66,7 +66,7 @@ public class SingleWireProtectionServiceTests
     public void Calculate_SpanJustBelow120m_SubtractsTwoMetres()
     {
         // wire h = 25 at both ends, zone A: rx = 32.1875 * (21.25 - 8) / 21.25
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 27, 119.99, 0, 27), ProtectionZoneType.A, 8);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 27, 119.99, 0, 27), LightningProtectionReliability.P0_995, 8);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(20.0699, result.Result.Radius1, Tolerance);
@@ -76,7 +76,7 @@ public class SingleWireProtectionServiceTests
     public void Calculate_Span120m_SubtractsThreeMetres()
     {
         // wire h = 24 at both ends, zone A: h0 = 20.4, r0 = 30.96, rx = 30.96 * (20.4 - 8) / 20.4
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 27, 120, 0, 27), ProtectionZoneType.A, 8);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 27, 120, 0, 27), LightningProtectionReliability.P0_995, 8);
 
         Assert.True(result.IsSuccess, result.Message);
         Assert.Equal(30.96 * 12.4 / 20.4, result.Result.Radius1, Tolerance);
@@ -87,7 +87,7 @@ public class SingleWireProtectionServiceTests
     [InlineData(160.0)] // N-5
     public void Calculate_N5_SpanNotBelow150m_ReturnsFail(double span)
     {
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 30, span, 0, 30), ProtectionZoneType.A, 5);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 30, span, 0, 30), LightningProtectionReliability.P0_995, 5);
 
         Assert.False(result.IsSuccess);
         Assert.Contains("150", result.Message);
@@ -100,7 +100,7 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_NullProtector_ReturnsFail()
     {
-        var result = SingleWireProtectionService.Calculate(null!, ProtectionZoneType.A, 0);
+        var result = SingleWireProtectionService.Calculate(null!, LightningProtectionReliability.P0_995, 0);
 
         Assert.False(result.IsSuccess);
     }
@@ -108,7 +108,7 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_SamePinPoints_ReturnsFail()
     {
-        var result = SingleWireProtectionService.Calculate(Wire(5, 5, 30, 5, 5, 30), ProtectionZoneType.A, 0);
+        var result = SingleWireProtectionService.Calculate(Wire(5, 5, 30, 5, 5, 30), LightningProtectionReliability.P0_995, 0);
 
         Assert.False(result.IsSuccess);
     }
@@ -116,7 +116,7 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_SupportNotAboveSag_ReturnsFail()
     {
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 2, 60, 0, 30), ProtectionZoneType.A, 0);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 2, 60, 0, 30), LightningProtectionReliability.P0_995, 0);
 
         Assert.False(result.IsSuccess);
     }
@@ -124,7 +124,7 @@ public class SingleWireProtectionServiceTests
     [Fact]
     public void Calculate_WireAbove150m_ReturnsFail()
     {
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 160, 60, 0, 160), ProtectionZoneType.B, 10);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 160, 60, 0, 160), LightningProtectionReliability.P0_950, 10);
 
         Assert.False(result.IsSuccess);
     }
@@ -133,7 +133,7 @@ public class SingleWireProtectionServiceTests
     public void Calculate_HxEqualToWireHeight_ReturnsFail()
     {
         // wire heights 30 and 10
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 32, 60, 0, 12), ProtectionZoneType.A, 10);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 32, 60, 0, 12), LightningProtectionReliability.P0_995, 10);
 
         Assert.False(result.IsSuccess);
     }
@@ -142,16 +142,18 @@ public class SingleWireProtectionServiceTests
     public void Calculate_HxAboveConeHeightAtOneEnd_ReturnsFail()
     {
         // wire heights 30 and 10, zone A: h0 = 25.5 and 8.5 <= hx = 9
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 32, 60, 0, 12), ProtectionZoneType.A, 9);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 32, 60, 0, 12), LightningProtectionReliability.P0_995, 9);
 
         Assert.False(result.IsSuccess);
         Assert.Contains("pinning point 2", result.Message);
     }
 
-    [Fact]
-    public void Calculate_ZoneNotSpecified_ReturnsFail()
+    [Theory]
+    [InlineData(LightningProtectionReliability.NotSpecified)]
+    [InlineData(LightningProtectionReliability.P0_990)]
+    public void Calculate_ReliabilityWithoutZone_ReturnsFail(LightningProtectionReliability reliability)
     {
-        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 30, 60, 0, 30), ProtectionZoneType.NotSpecified, 5);
+        var result = SingleWireProtectionService.Calculate(Wire(0, 0, 30, 60, 0, 30), reliability, 5);
 
         Assert.False(result.IsSuccess);
     }

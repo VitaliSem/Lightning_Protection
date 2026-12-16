@@ -237,6 +237,15 @@
   <data name="Method_SO_153_34_21_122_Description" xml:space="preserve">
     <value>Раздел 3.3.2 СО 153-34.21.122-2003: типовые зоны защиты стержневых и тросовых молниеприёмников высотой до 150 м.</value>
   </data>
+  <data name="Method_RD_34_21_122_Code" xml:space="preserve">
+    <value>РД 34.21.122</value>
+  </data>
+  <data name="Method_RD_34_21_122_Name" xml:space="preserve">
+    <value>РД 34.21.122-87</value>
+  </data>
+  <data name="Method_RD_34_21_122_Description" xml:space="preserve">
+    <value>Приложение 3 РД 34.21.122-87: зоны защиты А и Б стержневых и тросовых молниеприёмников.</value>
+  </data>
   <data name="Model_LoadFailed" xml:space="preserve">
     <value>Не удалось загрузить молниеприёмники.</value>
   </data>

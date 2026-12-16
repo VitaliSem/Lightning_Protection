@@ -2,11 +2,10 @@ using System;
 using LP.Core.Models.Base;
 using LP.Core.Models.LightningProtectors.SingleWire;
 using LP.Core.Services;
-using LP.Core.Services.SN_4_04_03;
 
-namespace LP.Core.Tests.Services.SN_4_04_03;
+namespace LP.Core.Tests.Services;
 
-public class SingleWireProtectionServiceGetProtectionAreaTests
+public class ProtectionAreaServiceSingleWireTests
 {
     private static SingleWireProtectionArea MakeArea(
         double x1, double y1, double r1,
@@ -20,7 +19,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     [Fact]
     public void GetProtectionArea_NullArea_ReturnsFail()
     {
-        var result = SingleWireProtectionService.GetProtectionArea(null);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(null);
 
         Assert.False(result.IsSuccess);
         Assert.NotNull(result.Message);
@@ -31,7 +30,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 0, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.False(result.IsSuccess);
     }
@@ -42,7 +41,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
         // d=3, |r1-r2|=4 => circle 2 is inside circle 1
         var area = MakeArea(0, 0, 10, 3, 0, 6);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.False(result.IsSuccess);
     }
@@ -56,7 +55,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 0, 10, 0, 5);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.False(result.IsSuccess);
     }
@@ -66,7 +65,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 0);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.False(result.IsSuccess);
     }
@@ -80,7 +79,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(4, result.Result.Points.Count);
@@ -91,7 +90,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Result.Points[^1].IsLastPoint);
@@ -102,7 +101,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         for (int i = 0; i < result.Result.Points.Count - 1; i++)
@@ -114,7 +113,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(3, result.Result.Points[1].Radius);
@@ -125,7 +124,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
     {
         var area = MakeArea(0, 0, 5, 10, 0, 3);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(5, result.Result.Points[^1].Radius);
@@ -144,7 +143,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
         // upper tangent point on c2: (10+4*cos(π/2), 0+4*sin(π/2)) = (10, 4)
         var area = MakeArea(0, 0, 4, 10, 0, 4);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         var points = result.Result.Points;
@@ -162,7 +161,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
         // lower tangent points should mirror upper ones about X axis
         var area = MakeArea(0, 0, 4, 10, 0, 4);
 
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         var points = result.Result.Points;
@@ -193,7 +192,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
         double yt1_lower = r1 * Math.Sin(theta - alpha);
 
         var area = MakeArea(0, 0, r1, 10, 0, r2);
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         var pts = result.Result.Points;
@@ -224,7 +223,7 @@ public class SingleWireProtectionServiceGetProtectionAreaTests
         double yt1_upper = r1 * Math.Sin(theta + alpha);
 
         var area = MakeArea(0, 0, r1, 6, 8, r2);
-        var result = SingleWireProtectionService.GetProtectionArea(area);
+        var result = ProtectionAreaService.GetSingleWireProtectionArea(area);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(xt1_upper, result.Result.Points[0].Point.X, precision: 5);

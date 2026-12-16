@@ -16,7 +16,7 @@ namespace LP.Core.Services.RD_34_21_122
         /// </summary>
         public static OperationResult<DoubleRodProtectionArea> Calculate(
             DoubleRodLightningProtector protector,
-            ProtectionZoneType zone,
+            LightningProtectionReliability reliability,
             double hx)
         {
             try
@@ -45,16 +45,16 @@ namespace LP.Core.Services.RD_34_21_122
                 var h1 = protector.Rod1.Height;
                 var h2 = protector.Rod2.Height;
 
-                var h01 = SingleRodProtectionService.CalculateConeHeight(h1, zone);
-                var r01 = SingleRodProtectionService.CalculateConeBaseRadius(h1, zone);
-                var h02 = SingleRodProtectionService.CalculateConeHeight(h2, zone);
-                var r02 = SingleRodProtectionService.CalculateConeBaseRadius(h2, zone);
+                var h01 = SingleRodProtectionService.CalculateConeHeight(h1, reliability);
+                var r01 = SingleRodProtectionService.CalculateConeBaseRadius(h1, reliability);
+                var h02 = SingleRodProtectionService.CalculateConeHeight(h2, reliability);
+                var r02 = SingleRodProtectionService.CalculateConeBaseRadius(h2, reliability);
 
                 var h0 = (h01 + h02) / 2.0;
                 var r0 = (r01 + r02) / 2.0;
 
-                var rod1Calc = SingleRodProtectionService.Calculate(protector.Rod1, zone, hx);
-                var rod2Calc = SingleRodProtectionService.Calculate(protector.Rod2, zone, hx);
+                var rod1Calc = SingleRodProtectionService.Calculate(protector.Rod1, reliability, hx);
+                var rod2Calc = SingleRodProtectionService.Calculate(protector.Rod2, reliability, hx);
 
                 if (!rod1Calc.IsSuccess)
                     return Fail(rod1Calc.Message, rod1Calc.Exception);
@@ -74,7 +74,7 @@ namespace LP.Core.Services.RD_34_21_122
 
                 // rods of different height: the limits follow the lower rod (item 2.2)
                 var hmin = Math.Min(h1, h2);
-                var lmax = CalculateLmax(hmin, zone);
+                var lmax = CalculateLmax(hmin, reliability);
                 var lc = hmin;
 
                 if (l > lmax)
@@ -86,15 +86,15 @@ namespace LP.Core.Services.RD_34_21_122
 
                 if (Math.Abs(h1 - h2) < ToleranceConstants.Geometry)
                 {
-                    hc = CalculateIntermediateHeight(h1, l, zone);
+                    hc = CalculateIntermediateHeight(h1, l, reliability);
                     // zone A, 2h < L <= 4h: rc shrinks with the distance
-                    rc = zone == ProtectionZoneType.A && l > 2 * h1
+                    rc = reliability == LightningProtectionReliability.P0_995 && l > 2 * h1
                         ? r01 * (1 - 0.2 * (l - 2 * h1) / h1)
                         : r01;
                 }
                 else
                 {
-                    hc = (CalculateIntermediateHeight(h1, l, zone) + CalculateIntermediateHeight(h2, l, zone)) / 2.0;
+                    hc = (CalculateIntermediateHeight(h1, l, reliability) + CalculateIntermediateHeight(h2, l, reliability)) / 2.0;
                     rc = r0;
                 }
 
@@ -123,38 +123,38 @@ namespace LP.Core.Services.RD_34_21_122
             }
         }
 
-        public static double CalculateIntermediateHeight(double h, double l, ProtectionZoneType zone)
+        public static double CalculateIntermediateHeight(double h, double l, LightningProtectionReliability reliability)
         {
-            var h0 = SingleRodProtectionService.CalculateConeHeight(h, zone);
+            var h0 = SingleRodProtectionService.CalculateConeHeight(h, reliability);
 
             if (l <= h)
                 return h0;
 
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     return h0 - (0.17 + 3e-4 * h) * (l - h);
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     return h0 - 0.14 * (l - h);
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
 
-        private static double CalculateLmax(double h, ProtectionZoneType zone)
+        private static double CalculateLmax(double h, LightningProtectionReliability reliability)
         {
-            switch (zone)
+            switch (reliability)
             {
-                case ProtectionZoneType.A:
+                case LightningProtectionReliability.P0_995:
                     return 4 * h;
 
-                case ProtectionZoneType.B:
+                case LightningProtectionReliability.P0_950:
                     return 6 * h;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(zone), "Unknown protection zone type.");
+                    throw new ArgumentOutOfRangeException(nameof(reliability), "The reliability is not a protection zone of RD 34.21.122-87.");
             }
         }
 

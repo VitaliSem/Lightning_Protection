@@ -23,6 +23,14 @@ namespace LP.Core.Models.Calculation
                     LightningProtectionReliability.P0_990,
                     LightningProtectionReliability.P0_999
                 }),
+            new CalculationMethodOption(CalculationMethod.RD_34_21_122, "RD 34.21.122", "RD 34.21.122-87", "RU", 1987,
+                "Appendix 3 of RD 34.21.122-87: protection zones A and B of rod and wire lightning protectors.",
+                new[]
+                {
+                    LightningProtectionReliability.P0_995,
+                    LightningProtectionReliability.P0_950
+                },
+                selectsZone: true, hasWindowPage: false),
         };
 
         public CalculationMethod Method { get; }
@@ -32,9 +40,12 @@ namespace LP.Core.Models.Calculation
         public int Year { get; }
         public string Description { get; }
         public IReadOnlyList<LightningProtectionReliability> Reliabilities { get; }
+        public bool SelectsZone { get; }
+        public bool HasWindowPage { get; }
 
         public CalculationMethodOption(CalculationMethod method, string code, string name, string country, int year,
-            string description, IReadOnlyList<LightningProtectionReliability> reliabilities)
+            string description, IReadOnlyList<LightningProtectionReliability> reliabilities,
+            bool selectsZone = false, bool hasWindowPage = true)
         {
             Method = method;
             Code = code;
@@ -43,6 +54,8 @@ namespace LP.Core.Models.Calculation
             Year = year;
             Description = description;
             Reliabilities = reliabilities;
+            SelectsZone = selectsZone;
+            HasWindowPage = hasWindowPage;
         }
 
         public override string ToString() => Name;

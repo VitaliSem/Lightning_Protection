@@ -650,6 +650,33 @@ namespace LP.UI.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to RD 34.21.122.
+        /// </summary>
+        public static string Method_RD_34_21_122_Code {
+            get {
+                return ResourceManager.GetString("Method_RD_34_21_122_Code", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Appendix 3 of RD 34.21.122-87: protection zones A and B of rod and wire lightning protectors..
+        /// </summary>
+        public static string Method_RD_34_21_122_Description {
+            get {
+                return ResourceManager.GetString("Method_RD_34_21_122_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to RD 34.21.122-87.
+        /// </summary>
+        public static string Method_RD_34_21_122_Name {
+            get {
+                return ResourceManager.GetString("Method_RD_34_21_122_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The lightning protectors could not be loaded..
         /// </summary>
         public static string Model_LoadFailed {
