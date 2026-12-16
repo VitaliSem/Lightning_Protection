@@ -1,0 +1,37 @@
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectorBlockServiceTests.cs
+  s_e9ba01bf97fe94::t_3b7a162e630975 39,51,54,403,412
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectorRecordServiceTests.cs
+  s_e9ba01bf97fe94::t_bfe0321e5ab65f 15,27
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_e9ba01bf97fe94::t_1fda98262b2655 45
+src/Lightning_Protection/LP.Core/Services/LightningProtectorBlockService.cs
+  s_e9ba01bf97fe94::t_bce8b6b7c5232d 19,227
+src/Lightning_Protection/LP.Core/Services/LightningProtectorRecordService.cs
+  s_e9ba01bf97fe94::t_a26c880247d43d 2,49-50
+src/Lightning_Protection/LP.Data.Tests/Repositories/LightningProtectorRecordRepositoryTests.cs
+  s_e9ba01bf97fe94::t_3e0a107e47c5d2 108
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorDialogViewModelTests.cs
+  s_e9ba01bf97fe94::t_96ddab6ab01666 108,840,846
+src/Lightning_Protection/LP.UI.Tests/ViewModels/LightningProtectorRecordsViewModelTests.cs
+  s_e9ba01bf97fe94::t_0315ec5539da13 117
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_e9ba01bf97fe94::t_4bacbd5a4cd489 87
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectorOptionViewModel.cs
+  s_e9ba01bf97fe94::t_3242d7692819d3 15-17,20,25-26,59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "073cc164e78e30de0be42aa01d74aa4a87633922",
+  "prompts": {},
+  "sessions": {
+    "s_e9ba01bf97fe94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cef28d9-66a9-47d2-bf66-c860866650b7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
