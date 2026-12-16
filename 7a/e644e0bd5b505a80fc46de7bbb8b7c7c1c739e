@@ -1,0 +1,45 @@
+src/Lightning_Protection/Directory.Build.props
+  s_27fbcc5ecda638::t_c08692b4414fb8 7
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/CombinedProtectionServiceTests.cs
+  s_27fbcc5ecda638::t_2f9f32a6687417 1-230
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/DoubleRodProtectionService.cs
+  s_cb6595fe501297::t_67a52e241798b9 1-164
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/SingleRodProtectionService.cs
+  s_cb6595fe501297::t_cbd64992f4fe89 1-100
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/SingleWireProtectionService.cs
+  s_cb6595fe501297::t_87706d502df83a 1-121
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/DoubleRodProtectionService.cs
+  s_27fbcc5ecda638::t_50dc18b7cf99d5 248
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/DoubleRodProtectionServiceTests.cs
+  s_27fbcc5ecda638::t_475b5db17502f9 1-271
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/SingleRodProtectionServiceTests.cs
+  s_27fbcc5ecda638::t_ae20e9cc26f847 1-174
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/SingleWireProtectionServiceTests.cs
+  s_27fbcc5ecda638::t_57cd25e4c57b35 1-158
+src/Lightning_Protection/LP.Core/Enums/ProtectionZoneType.cs
+  s_27fbcc5ecda638::t_92cdaf42934ca3 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ae644e0bd5b505a80fc46de7bbb8b7c7c1c739e",
+  "prompts": {},
+  "sessions": {
+    "s_27fbcc5ecda638": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b978599-b9b0-45ee-9031-50ac0f451b37",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_cb6595fe501297": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e46dfa27-4b80-4767-aaf1-9d9915cee35f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
