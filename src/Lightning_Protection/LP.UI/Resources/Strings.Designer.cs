@@ -1395,6 +1395,15 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Method_Reliability", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Protection zone type.
+        /// </summary>
+        public static string Method_Zone {
+            get {
+                return ResourceManager.GetString("Method_Zone", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Replace existing protection areas.

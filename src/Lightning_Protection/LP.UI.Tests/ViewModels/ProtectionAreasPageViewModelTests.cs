@@ -68,7 +68,7 @@ public class ProtectionAreasPageViewModelTests
         var item = CreateLoaded(area).Items.Single();
 
         Assert.Equal("RD 34.21.122-87", item.MethodText);
-        Assert.Equal("0.995", item.ReliabilityText);
+        Assert.Equal("Zone A (≥ 0.995)", item.ReliabilityText);
     }
 
     [Fact]

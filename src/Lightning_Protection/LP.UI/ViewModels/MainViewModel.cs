@@ -113,9 +113,7 @@ public class MainViewModel : ObservableObject
         [
             new LightningProtectorsPageViewModel(_repository, _drawingSettings, _dialogService, _settingsStore, _database, _records),
             new ProtectionAreasPageViewModel(_areaRepository, _dialogService),
-            .. CalculationMethodOption.All
-                .Where(m => m.HasWindowPage)
-                .Select(m => new CalculationMethodPageViewModel(m, _repository, _areaRepository, _dialogService)),
+            .. CalculationMethodOption.All.Select(m => new CalculationMethodPageViewModel(m, _repository, _areaRepository, _dialogService)),
         ];
 
         foreach (PageViewModel page in pages)

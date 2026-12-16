@@ -58,6 +58,9 @@ public class ResourcesTests
             Assert.NotNull(Strings.ResourceManager.GetString("Method_" + method.Method + "_Description", Russian));
         }
 
+        foreach (ProtectionZoneType zone in new[] { ProtectionZoneType.A, ProtectionZoneType.B })
+            Assert.NotNull(Strings.ResourceManager.GetString("Zone_" + zone, Russian));
+
         foreach (LightningProtectorTypeOption type in LightningProtectorTypeOption.All)
         {
             Assert.NotNull(Strings.ResourceManager.GetString("ProtectorType_" + type.Name.Replace(" ", ""), Russian));
@@ -112,5 +115,18 @@ public class ResourcesTests
         Assert.Equal("SO 153-34.21.122-2003", DisplayTexts.MethodName(method));
         Assert.Equal("СО 153-34.21.122", Strings.ResourceManager.GetString("Method_SO_153_34_21_122_Code", Russian));
         Assert.Equal("СО 153-34.21.122-2003", Strings.ResourceManager.GetString("Method_SO_153_34_21_122_Name", Russian));
+    }
+
+    [Fact]
+    public void DisplayTexts_RdMethod_HasTheCodeNameAndZones()
+    {
+        var method = CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122);
+
+        Assert.Equal("RD 34.21.122", DisplayTexts.MethodCode(method));
+        Assert.Equal("RD 34.21.122-87", DisplayTexts.MethodName(method));
+        Assert.Equal("РД 34.21.122-87", Strings.ResourceManager.GetString("Method_RD_34_21_122_Name", Russian));
+        Assert.Equal("Zone A", DisplayTexts.ProtectionZone(ProtectionZoneType.A));
+        Assert.Equal("Зона Б", Strings.ResourceManager.GetString("Zone_B", Russian));
+        Assert.Equal("Тип зоны защиты", Strings.ResourceManager.GetString("Method_Zone", Russian));
     }
 }

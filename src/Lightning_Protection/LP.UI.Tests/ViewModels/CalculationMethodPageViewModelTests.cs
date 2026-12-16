@@ -39,6 +39,32 @@ public class CalculationMethodPageViewModelTests
     }
 
     [Fact]
+    public void Sidebar_RdMethod_ShowsItsCodeThenCountryAndYear()
+    {
+        var page = new CalculationMethodPageViewModel(
+            CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122),
+            _protectors, _areas, _dialogService);
+
+        Assert.Equal("RD 34.21.122", page.Title);
+        Assert.Equal("RU · 1987", page.Subtitle);
+        Assert.Equal("CALCULATION METHODS", page.SectionCaption);
+    }
+
+    [Fact]
+    public void DownloadDocumentation_RdMethod_SuggestsItsArchive()
+    {
+        var page = new CalculationMethodPageViewModel(
+            CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122),
+            _protectors, _areas, _dialogService);
+
+        Assert.True(page.DownloadDocumentationCommand.CanExecute(null));
+
+        page.DownloadDocumentationCommand.Execute(null);
+
+        Assert.Equal(["RD_34.21.122-87.zip"], _dialogService.SuggestedArchiveNames);
+    }
+
+    [Fact]
     public void DownloadDocumentation_SavesTheArchiveAndReportsThePath()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".zip");

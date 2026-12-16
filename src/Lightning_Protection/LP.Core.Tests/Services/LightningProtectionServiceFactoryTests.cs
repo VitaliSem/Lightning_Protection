@@ -75,15 +75,13 @@ public class LightningProtectionServiceFactoryTests
     }
 
     [Fact]
-    public void CalculationMethodOption_Rd_OffersTheZoneReliabilitiesAndHasNoWindowPage()
+    public void CalculationMethodOption_Rd_OffersTheZoneReliabilities()
     {
         var rd = CalculationMethodOption.All.Single(o => o.Method == CalculationMethod.RD_34_21_122);
 
         Assert.Equal("RD 34.21.122-87", rd.Name);
         Assert.Equal([LightningProtectionReliability.P0_995, LightningProtectionReliability.P0_950], rd.Reliabilities);
         Assert.True(rd.SelectsZone);
-        Assert.False(rd.HasWindowPage);
         Assert.All(CalculationMethodOption.All.Where(o => o.Method != CalculationMethod.RD_34_21_122), o => Assert.False(o.SelectsZone));
-        Assert.All(CalculationMethodOption.All.Where(o => o.Method != CalculationMethod.RD_34_21_122), o => Assert.True(o.HasWindowPage));
     }
 }

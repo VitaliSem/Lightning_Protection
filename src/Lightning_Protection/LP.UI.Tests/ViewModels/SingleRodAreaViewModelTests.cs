@@ -25,6 +25,9 @@ public class SingleRodAreaViewModelTests
 
     private SingleRodAreaViewModel Create() => new(CalculationMethodOption.All[0], _protectors, _areas, _dialogService);
 
+    private SingleRodAreaViewModel CreateRd() =>
+        new(CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122), _protectors, _areas, _dialogService);
+
     private static ProtectorOptionViewModel Option(SingleRodAreaViewModel panel, int number) =>
         panel.Protectors.Single(o => o.Number == number);
 
@@ -94,6 +97,20 @@ public class SingleRodAreaViewModelTests
         var panel = Create();
 
         Assert.Equal(["0.9", "0.99", "0.999"], panel.Reliabilities.Select(r => r.Text));
+        Assert.Equal(["0.9", "0.99", "0.999"], panel.Reliabilities.Select(r => r.Name));
+        Assert.All(panel.Reliabilities, r => Assert.False(r.IsZone));
+        Assert.Equal("Protection reliability Pз", panel.ReliabilityLabel);
+    }
+
+    [Fact]
+    public void Reliabilities_RdMethod_AreZonesAThenBWithZoneASelected()
+    {
+        var panel = CreateRd();
+
+        Assert.Equal("Protection zone type", panel.ReliabilityLabel);
+        Assert.Equal(["Zone A", "Zone B"], panel.Reliabilities.Select(r => r.Name));
+        Assert.Equal(["≥ 0.995", "≥ 0.95"], panel.Reliabilities.Select(r => r.Description));
+        Assert.Equal(LightningProtectionReliability.P0_995, panel.SelectedReliability.Reliability);
     }
 
     [Fact]
@@ -266,6 +283,33 @@ public class SingleRodAreaViewModelTests
         panel.BuildCommand.Execute(null);
 
         Assert.Equal(CalculationMethod.SO_153_34_21_122, Assert.Single(_areas.Built).Method);
+    }
+
+    [Fact]
+    public void Build_RdMethod_PassesItsMethodAndTheReliabilityOfTheZone()
+    {
+        var panel = CreateRd();
+        panel.SelectedProtector = Option(panel, 4);
+        panel.SelectedReliability = panel.Reliabilities[1];
+
+        panel.BuildCommand.Execute(null);
+
+        var built = Assert.Single(_areas.Built);
+        Assert.Equal(CalculationMethod.RD_34_21_122, built.Method);
+        Assert.Equal(LightningProtectionReliability.P0_950, built.Reliability);
+    }
+
+    [Fact]
+    public void Build_RdMethodFailed_ShowsTheMessageOfTheMethod()
+    {
+        var panel = CreateRd();
+        panel.SelectedProtector = Option(panel, 4);
+        _areas.BuildResult = OperationResult<string>.Fail("Protector height must be less than 600 m.");
+
+        panel.BuildCommand.Execute(null);
+
+        Assert.Equal("Protector height must be less than 600 m.", panel.ErrorMessage);
+        Assert.False(panel.HasResultMessage);
     }
 
     [Fact]

@@ -39,7 +39,7 @@ public class MainViewModelTests
 
         Assert.IsType<LightningProtectorsPageViewModel>(main.Pages[0]);
         Assert.IsType<ProtectionAreasPageViewModel>(main.Pages[1]);
-        Assert.Equal([CalculationMethod.SN_4_04_03, CalculationMethod.SO_153_34_21_122],
+        Assert.Equal([CalculationMethod.SN_4_04_03, CalculationMethod.SO_153_34_21_122, CalculationMethod.RD_34_21_122],
             main.Pages.Skip(2).Select(p => Assert.IsType<CalculationMethodPageViewModel>(p).Method.Method));
         Assert.Same(main.Pages[0], main.SelectedPage);
     }
