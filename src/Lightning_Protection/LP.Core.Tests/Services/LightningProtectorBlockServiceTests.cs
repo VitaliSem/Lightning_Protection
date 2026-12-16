@@ -36,7 +36,7 @@ public class LightningProtectorBlockServiceTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(150.01)]
+    [InlineData(600.01)]
     public void Create_InvalidHeight_ReturnsFail(double height)
     {
         var result = LightningProtectorBlockService.Create(MakeDto(Array.Empty<string>(), "A", "B", height));
@@ -48,10 +48,10 @@ public class LightningProtectorBlockServiceTests
     [Fact]
     public void Create_MaxHeight_ReturnsOk()
     {
-        var result = LightningProtectorBlockService.Create(MakeDto(Array.Empty<string>(), "A", "B", 150));
+        var result = LightningProtectorBlockService.Create(MakeDto(Array.Empty<string>(), "A", "B", 600));
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(150, result.Result.HeightM);
+        Assert.Equal(600, result.Result.HeightM);
     }
 
     [Fact]
@@ -400,7 +400,7 @@ public class LightningProtectorBlockServiceTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(150.01)]
+    [InlineData(600.01)]
     public void Update_InvalidHeight_ReturnsFail(double height)
     {
         Assert.False(LightningProtectorBlockService.Update(Current, MakeUpdate(height)).IsSuccess);
@@ -409,7 +409,7 @@ public class LightningProtectorBlockServiceTests
     [Fact]
     public void Update_MaxHeight_ReturnsOk()
     {
-        Assert.True(LightningProtectorBlockService.Update(Current, MakeUpdate(150)).IsSuccess);
+        Assert.True(LightningProtectorBlockService.Update(Current, MakeUpdate(600)).IsSuccess);
     }
 
     [Fact]

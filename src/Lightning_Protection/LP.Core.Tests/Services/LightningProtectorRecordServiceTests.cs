@@ -12,6 +12,7 @@ public class LightningProtectorRecordServiceTests
     [Theory]
     [InlineData(0.01)]
     [InlineData(150)]
+    [InlineData(600)]
     public void Validate_HeightInRange_Succeeds(double heightM)
     {
         var result = LightningProtectorRecordService.Validate(CreateDto(heightM: heightM));
@@ -23,7 +24,7 @@ public class LightningProtectorRecordServiceTests
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    [InlineData(150.01)]
+    [InlineData(600.01)]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     public void Validate_HeightOutOfRange_Fails(double heightM)

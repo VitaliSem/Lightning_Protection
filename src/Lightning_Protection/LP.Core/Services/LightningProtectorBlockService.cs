@@ -16,7 +16,7 @@ namespace LP.Core.Services
     {
         public const string BlockName = "B_LP_Lightning_Protector";
 
-        public const double MaxProtectorHeight = 150;
+        public const double MaxProtectorHeight = 600;
 
         public const int MaxNameLength = 100;
         public const int MaxTitleLength = 100;
@@ -224,7 +224,7 @@ namespace LP.Core.Services
                 return "Protector height must be greater than zero.";
 
             if (data.HeightM > MaxProtectorHeight)
-                return "Protector height exceeds maximum supported value of 150 m.";
+                return string.Format(CultureInfo.InvariantCulture, "Protector height exceeds maximum supported value of {0} m.", MaxProtectorHeight);
 
             if (data.BaseHeightM.HasValue && (double.IsNaN(data.BaseHeightM.Value) || double.IsInfinity(data.BaseHeightM.Value)))
                 return "Base height must be a finite number.";

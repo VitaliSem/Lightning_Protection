@@ -12,15 +12,18 @@ public class ProtectorOptionViewModel
 {
     private const string Separator = " • ";
 
-    private ProtectorOptionViewModel(int? number, string text, double? protectorHeightM, string unavailableReason)
+    private readonly string? _text;
+
+    private ProtectorOptionViewModel(int? number, string? text, double? protectorHeightM, string unavailableReason)
     {
         Number = number;
-        Text = text;
+        _text = text;
         ProtectorHeightM = protectorHeightM;
         UnavailableReason = unavailableReason;
     }
 
-    public static ProtectorOptionViewModel None { get; } = new(null, Strings.Model_NoProtector, null, "");
+    // One instance for the whole application, so its text is read in the current UI language every time
+    public static ProtectorOptionViewModel None { get; } = new(null, null, null, "");
 
     /// <summary>
     /// An entry for an active protector of the list; a protector on a layout is listed but cannot be selected,
@@ -53,7 +56,7 @@ public class ProtectorOptionViewModel
 
     public int? Number { get; }
 
-    public string Text { get; }
+    public string Text => _text ?? Strings.Model_NoProtector;
 
     public double? ProtectorHeightM { get; }
 
