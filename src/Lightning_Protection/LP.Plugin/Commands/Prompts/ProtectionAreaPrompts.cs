@@ -30,8 +30,8 @@ public static class ProtectionAreaPrompts
     };
 
     public static readonly KeywordPromptDto Method = CommonPrompts.KeywordPrompt("\nCalculation method",
-        CalculationMethodOption.All.Select(o => ToMethodKeyword(o.Method)).ToList(),
-        ToMethodKeyword(CalculationMethodOption.All[0].Method));
+        CalculationMethodOption.All.Select(ToMethodKeyword).ToList(),
+        ToMethodKeyword(CalculationMethodOption.All[0]));
 
     public static KeywordPromptDto Reliability(CalculationMethodOption method) => CommonPrompts.KeywordPrompt(
         method.SelectsZone ? "\nProtection zone" : "\nProtection reliability",
@@ -39,7 +39,7 @@ public static class ProtectionAreaPrompts
         ToReliabilityKeyword(method, method.Reliabilities.Contains(DefaultReliability) ? DefaultReliability : method.Reliabilities[0]));
 
     public static CalculationMethodOption MethodFromKeyword(string? keyword) =>
-        CalculationMethodOption.All.First(o => string.Equals(ToMethodKeyword(o.Method), keyword, StringComparison.OrdinalIgnoreCase));
+        CalculationMethodOption.All.First(o => string.Equals(ToMethodKeyword(o), keyword, StringComparison.OrdinalIgnoreCase));
 
     public static LightningProtectionReliability ReliabilityFromKeyword(CalculationMethodOption method, string? keyword) =>
         method.Reliabilities.First(r => string.Equals(ToReliabilityKeyword(method, r), keyword, StringComparison.OrdinalIgnoreCase));
@@ -139,7 +139,7 @@ public static class ProtectionAreaPrompts
     private static string GetSpanSubject(ProtectionAreaKind kind) =>
         kind == ProtectionAreaKind.SingleWire ? PromptConstants.ProtectionAreas.WireSubject : PromptConstants.ProtectionAreas.DoubleRodSubject;
 
-    private static string ToMethodKeyword(CalculationMethod method) => method.ToString();
+    private static string ToMethodKeyword(CalculationMethodOption method) => method.Code.Replace(' ', '-').Replace('.', '-');
 
     // P900, P990, P999: AutoCAD keywords cannot contain a decimal point
     private static string ToReliabilityKeyword(CalculationMethodOption method, LightningProtectionReliability reliability) => method.SelectsZone
