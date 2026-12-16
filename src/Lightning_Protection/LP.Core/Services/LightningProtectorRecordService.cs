@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using LP.Core.Models.Base;
 using LP.Core.Models.Database;
 
@@ -45,7 +46,8 @@ namespace LP.Core.Services
                     return OperationResult<LightningProtectorRecordDto>.Fail("Protector height must be greater than zero.");
 
                 if (normalized.HeightM > MaxHeightM)
-                    return OperationResult<LightningProtectorRecordDto>.Fail("Protector height exceeds maximum supported value of 150 m.");
+                    return OperationResult<LightningProtectorRecordDto>.Fail(string.Format(CultureInfo.InvariantCulture,
+                        "Protector height exceeds maximum supported value of {0} m.", MaxHeightM));
 
                 var error = LightningProtectorBlockService.ValidateTextLength(normalized.Title, MaxTitleLength, "Title")
                     ?? LightningProtectorBlockService.ValidateTextLength(normalized.Type, MaxTypeLength, "Type")

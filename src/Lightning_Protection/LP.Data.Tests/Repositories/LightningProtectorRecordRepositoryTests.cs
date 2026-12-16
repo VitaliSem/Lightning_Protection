@@ -105,7 +105,7 @@ public class LightningProtectorRecordRepositoryTests : IDisposable
         var repository = CreateRepository();
         var created = repository.Create(CreateDto()).Result;
 
-        var result = repository.Update(created.Id, CreateDto(type: "Air mast", heightM: 151));
+        var result = repository.Update(created.Id, CreateDto(type: "Air mast", heightM: 601));
 
         Assert.False(result.IsSuccess);
         var stored = Assert.Single(repository.GetAll().Result);

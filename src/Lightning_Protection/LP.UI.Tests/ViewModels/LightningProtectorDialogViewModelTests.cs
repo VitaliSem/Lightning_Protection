@@ -105,7 +105,7 @@ public class LightningProtectorDialogViewModelTests
     [InlineData("abc", "The height must be a number.")]
     [InlineData("0", "The height must be greater than 0 m.")]
     [InlineData("-5", "The height must be greater than 0 m.")]
-    [InlineData("150.5", "The height must not exceed 150 m.")]
+    [InlineData("600.5", "The height must not exceed 600 m.")]
     public void Add_InvalidHeight_ShowsErrorAndDoesNotInsert(string height, string expected)
     {
         var dialog = CreateValid();
@@ -837,13 +837,13 @@ public class LightningProtectorDialogViewModelTests
     public void Edit_InvalidHeight_DoesNotUpdate()
     {
         var dialog = CreateEdit();
-        dialog.HeightText = "200";
+        dialog.HeightText = "601";
 
         dialog.ConfirmCommand.Execute(null);
 
         Assert.Empty(_repository.Updated);
         Assert.Empty(_closeResults);
-        Assert.Equal("The height must not exceed 150 m.", dialog.GetError(nameof(dialog.HeightText)));
+        Assert.Equal("The height must not exceed 600 m.", dialog.GetError(nameof(dialog.HeightText)));
     }
 
     [Fact]

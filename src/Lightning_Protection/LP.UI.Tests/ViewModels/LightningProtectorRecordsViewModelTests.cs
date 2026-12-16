@@ -114,7 +114,7 @@ public class LightningProtectorRecordsViewModelTests
     [InlineData("", "25", "Name", "Enter the name.")]
     [InlineData("Rod 1", "", "HeightText", "Enter the height.")]
     [InlineData("Rod 1", "-5", "HeightText", "The height must be greater than 0 m.")]
-    [InlineData("Rod 1", "151", "HeightText", "The height must not exceed 150 m.")]
+    [InlineData("Rod 1", "601", "HeightText", "The height must not exceed 600 m.")]
     public void Add_InvalidValues_MarksTheFieldWithoutStoring(string name, string height, string field, string error)
     {
         var records = Create();
