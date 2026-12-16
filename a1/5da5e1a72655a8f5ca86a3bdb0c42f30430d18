@@ -1,0 +1,91 @@
+CLAUDE.md
+  s_41529bd6a0e61f::t_5c7d5117f6f1a0 116-117
+docs/methodologies/RD_34.21.122-87/RD_34.21.122-87_calculation_test_cases.md
+  s_41529bd6a0e61f::t_a6d420d95bd61c 42,46,49,61,79,102-106,701,705,717,722,740,744,752,756,770-777,782,795,800-801,803,821-844,857,861,863-864,866-867,869,873,875-876,878-879,887-893,898,911,916-917,919,938-962,975-987,1007-1015,1020,1034,1039-1041,1043-1044,1046,1064-1101,1115-1139,1152-1164,1184-1190,1195,1209,1214-1221,1239-1272,1279-1305,1313-1321,1341-1348,1361-1363,1366-1368
+src/Lightning_Protection/Directory.Build.props
+  s_41529bd6a0e61f::t_050d667bb5f0b6 7
+src/Lightning_Protection/LP.Core.Tests/Helpers/ProtectionZoneHelperTests.cs
+  s_41529bd6a0e61f::t_f327dc223315f1 1-32
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectionServiceFactoryTests.cs
+  s_41529bd6a0e61f::t_644d59280ba33a 2,28-36,71-73,76-88
+src/Lightning_Protection/LP.Core.Tests/Services/ProtectionAreaServiceDoubleRodTests.cs
+  s_41529bd6a0e61f::t_0d84a867f8cae4 8,10,23,61,79,214,243
+src/Lightning_Protection/LP.Core.Tests/Services/ProtectionAreaServiceSingleWireTests.cs
+  s_41529bd6a0e61f::t_c1c41819c5c732 6,8,22,33,44,58,68,82,93,104,116,127,146,164,195,226
+src/Lightning_Protection/LP.Core.Tests/Services/ProtectionOutlineServiceTests.cs
+  s_41529bd6a0e61f::t_5fec409db34692 17
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/CombinedProtectionServiceTests.cs
+  s_41529bd6a0e61f::t_55e2e19182a346 16,18,34,36,47,51-54,58,62-67,71,75-77,79-81,87,91-94,96,98-99,105,109,112-113,118-119,123,126-127,139,145-146,167,172,183,194,196-197
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/DoubleRodProtectionServiceTests.cs
+  s_41529bd6a0e61f::t_9b8f1d62816953 24,26,28,30,32,35,39,56-61,63,65,73,89,100,110,119,130-134,136,146,162,176,178,188,190,206,215,223,231,240,245-248,250,265,267
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/LightningProtectionServiceTests.cs
+  s_41529bd6a0e61f::t_7b51426915da5e 1-164
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/SingleRodProtectionServiceTests.cs
+  s_41529bd6a0e61f::t_122acf9307b3fb 20-24,26,28,31-32,39,51-52,54,56-59,66,76,85,92-94,96,98,112,123,133,145,153,161,166-169,171
+src/Lightning_Protection/LP.Core.Tests/Services/RD_34_21_122/SingleWireProtectionServiceTests.cs
+  s_41529bd6a0e61f::t_b196093f205d85 21-25,28,30,40-42,44,46-47,69,79,90,103,111,119,127,136,145,151-154,156
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_41529bd6a0e61f::t_55e2adc78aec3d 17,37,42,65,71-73,78,82-83,87,90,97
+src/Lightning_Protection/LP.Core/Enums/CalculationMethod.cs
+  s_41529bd6a0e61f::t_aea220075f1d10 7-8
+src/Lightning_Protection/LP.Core/Models/Calculation/CalculationMethodOption.cs
+  s_41529bd6a0e61f::t_f3db0e34cf8510 26-33,43-44,47-48,57-58
+src/Lightning_Protection/LP.Core/Services/LightningProtectionServiceFactory.cs
+  s_41529bd6a0e61f::t_0e6de47afead27 19-21
+src/Lightning_Protection/LP.Core/Services/ProtectionAreaService.cs
+  s_41529bd6a0e61f::t_e46cfb1d4713b2 1-289
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/DoubleRodProtectionService.cs
+  s_41529bd6a0e61f::t_42673cd1045cbd 19,48-51,56-57,77,89,91,97,126,128,133,135,138,142,146,148,150,153,157
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/LightningProtectionService.cs
+  s_41529bd6a0e61f::t_0ca5c90a92a376 1-102
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/SingleRodProtectionService.cs
+  s_41529bd6a0e61f::t_278c4896907e1c 16,38,43,46,58,60,62,68,75,79,81,83,89,96
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/SingleWireProtectionService.cs
+  s_41529bd6a0e61f::t_e13c7ecb315dbf 19,57-58,67,81,83,88,91,93,95,98,102,106,108,110,113,117
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/CombinedProtectionService.cs
+  s_41529bd6a0e61f::t_873f0df466e3e0 18-19
+src/Lightning_Protection/LP.Core/Services/SN_4_04_03/LightningProtectionService.cs
+  s_41529bd6a0e61f::t_12d356642d87d2 51,64
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_41529bd6a0e61f::t_f51c61a6ef65a6 51
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_41529bd6a0e61f::t_f079c452acff63 67
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_41529bd6a0e61f::t_7a7ce4a3c8bb13 652-678
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_41529bd6a0e61f::t_123128c91f1d2e 240-248
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_41529bd6a0e61f::t_e37b7ed1a82b0a 240-248
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_41529bd6a0e61f::t_9e10a68856f63f 116-118
+docs/methodologies/RD_34.21.122-87/RD_34.21.122-87_appendix_3_protection_zone.md
+  s_41529bd6a0e61f::t_8e3e016c9e266c 177-182,291,294,316
+src/Lightning_Protection/LP.Core/Enums/LightningProtectionReliability.cs
+  s_41529bd6a0e61f::t_af411d5773ac5e 8-10
+src/Lightning_Protection/LP.Core/Helpers/ProtectionZoneHelper.cs
+  s_41529bd6a0e61f::t_146ead7305a6c9 1-29
+src/Lightning_Protection/LP.Core/Helpers/ReliabilityHelper.cs
+  s_41529bd6a0e61f::t_8e01999fba0af1 13,15
+src/Lightning_Protection/LP.Core/Services/RD_34_21_122/CombinedProtectionService.cs
+  s_41529bd6a0e61f::t_c7c4a2bdadfe33 12-14,18-21
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_41529bd6a0e61f::t_5b038b59dc0647 36-39,45,145-147
+src/Lightning_Protection/LP.UI.Tests/ViewModels/ProtectionAreasPageViewModelTests.cs
+  s_41529bd6a0e61f::t_dd456f19f13095 61-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a15da5e1a72655a8f5ca86a3bdb0c42f30430d18",
+  "prompts": {},
+  "sessions": {
+    "s_41529bd6a0e61f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae29ce8d-61d9-49e9-bb7f-3fed16e3a8ee",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
