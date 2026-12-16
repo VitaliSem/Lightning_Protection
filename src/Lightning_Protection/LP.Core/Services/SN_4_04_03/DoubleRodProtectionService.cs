@@ -245,7 +245,7 @@ namespace LP.Core.Services.SN_4_04_03
         private static List<ProtectionPoint> Circle(Point3D center, double radius) =>
             new List<ProtectionPoint> { new ProtectionPoint(center, radius, isLastPoint: true) };
 
-        private static double CalculateSectionLength(double l, double h0, double hc, double hx) =>
+        public static double CalculateSectionLength(double l, double h0, double hc, double hx) =>
             h0 > hx ? l * (h0 - hx) / (2.0 * (h0 - hc)) : 0;
 
         private static double CalculateLmax(double h, LightningProtectionReliability reliability)
