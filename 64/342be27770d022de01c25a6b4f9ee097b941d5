@@ -1,0 +1,65 @@
+CLAUDE.md
+  s_e9ba01bf97fe94::t_a0539e650e3680 116,118
+src/Lightning_Protection/Directory.Build.props
+  s_e9ba01bf97fe94::t_cf48eb86169cce 7
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_e9ba01bf97fe94::t_2f83c63b6d118c 42
+src/Lightning_Protection/LP.UI.Tests/Views/CalculationMethodPageTests.cs
+  s_e9ba01bf97fe94::t_5cb327f35df114 5,167-190,213-214,224
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_e9ba01bf97fe94::t_fd1b13c558992c 67,121,127,130,134,189
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectionServiceFactoryTests.cs
+  s_e9ba01bf97fe94::t_0929eebbad91a7 78
+src/Lightning_Protection/LP.Core/Models/Calculation/CalculationMethodOption.cs
+  s_e9ba01bf97fe94::t_1165fa42561a97 33,47
+src/Lightning_Protection/LP.UI.Tests/Localization/ResourcesTests.cs
+  s_e9ba01bf97fe94::t_3f8e0b48e16255 61-63,119-131
+src/Lightning_Protection/LP.UI.Tests/Services/MethodologyDocumentationTests.cs
+  s_e9ba01bf97fe94::t_b4d7397b054afc 80-114
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CalculationMethodPageViewModelTests.cs
+  s_e9ba01bf97fe94::t_35ba407b9d27b4 41-66
+src/Lightning_Protection/LP.UI.Tests/ViewModels/CombinedAreaViewModelTests.cs
+  s_e9ba01bf97fe94::t_c3ab09ba16b18b 343-358
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_e9ba01bf97fe94::t_6098b0fa1d245c 42
+src/Lightning_Protection/LP.UI.Tests/ViewModels/ProtectionAreasPageViewModelTests.cs
+  s_e9ba01bf97fe94::t_08a891ebd875d9 71
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SingleRodAreaViewModelTests.cs
+  s_e9ba01bf97fe94::t_16ec377216be0b 28-30,100-113,288-314
+src/Lightning_Protection/LP.UI/Localization/DisplayTexts.cs
+  s_e9ba01bf97fe94::t_7d694dcab3c0b1 23-24
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_e9ba01bf97fe94::t_a24fc4b3828e85 1398-1406
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_e9ba01bf97fe94::t_937eacfb250bd5 489-497
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_e9ba01bf97fe94::t_aa4a5d04fd10c2 489-497
+src/Lightning_Protection/LP.UI/Services/MethodologyDocumentation.cs
+  s_e9ba01bf97fe94::t_0b5090cc0fb633 62-63
+src/Lightning_Protection/LP.UI/ViewModels/MainViewModel.cs
+  s_e9ba01bf97fe94::t_83c9a606462b8c 116
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ProtectionAreaItemViewModel.cs
+  s_e9ba01bf97fe94::t_dc3ebb136dc44e 26
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/ReliabilityOptionViewModel.cs
+  s_e9ba01bf97fe94::t_111dfd707dae2f 4,8,14-21
+src/Lightning_Protection/LP.UI/ViewModels/ProtectionAreas/Tabs/ProtectionAreaModelViewModel.cs
+  s_e9ba01bf97fe94::t_8a172557f33187 45,71-72
+src/Lightning_Protection/LP.UI/Views/CalculationMethodPage.xaml
+  s_e9ba01bf97fe94::t_4cef86dc01fdcc 147,163-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "64342be27770d022de01c25a6b4f9ee097b941d5",
+  "prompts": {},
+  "sessions": {
+    "s_e9ba01bf97fe94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cef28d9-66a9-47d2-bf66-c860866650b7",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
