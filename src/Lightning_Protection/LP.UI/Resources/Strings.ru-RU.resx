@@ -486,6 +486,15 @@
   <data name="Method_Reliability" xml:space="preserve">
     <value>Надёжность защиты Pз</value>
   </data>
+  <data name="Method_Zone" xml:space="preserve">
+    <value>Тип зоны защиты</value>
+  </data>
+  <data name="Zone_A" xml:space="preserve">
+    <value>Зона А</value>
+  </data>
+  <data name="Zone_B" xml:space="preserve">
+    <value>Зона Б</value>
+  </data>
   <data name="Method_ReplaceExisting" xml:space="preserve">
     <value>Заменить существующие зоны защиты</value>
   </data>

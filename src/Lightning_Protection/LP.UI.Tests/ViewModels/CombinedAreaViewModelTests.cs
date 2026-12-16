@@ -341,6 +341,22 @@ public class CombinedAreaViewModelTests
     }
 
     [Fact]
+    public void Build_RdMethod_PassesItsMethodAndTheReliabilityOfTheZone()
+    {
+        var panel = new CombinedAreaViewModel(
+            CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122),
+            _protectors, _areas, _dialogService);
+        Check(panel, 1, 4);
+        panel.SelectedReliability = panel.Reliabilities.Single(r => r.Reliability == LightningProtectionReliability.P0_950);
+
+        panel.BuildCommand.Execute(null);
+
+        var dto = Assert.Single(_areas.BuiltCombined);
+        Assert.Equal(CalculationMethod.RD_34_21_122, dto.Method);
+        Assert.Equal(LightningProtectionReliability.P0_950, dto.Reliability);
+    }
+
+    [Fact]
     public void Build_Failed_ShowsItsMessage()
     {
         var panel = Create();

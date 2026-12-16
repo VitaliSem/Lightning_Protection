@@ -20,6 +20,8 @@ public static class DisplayTexts
 
     public static string AreaKind(ProtectionAreaKind kind) => Get("AreaKind_" + kind) ?? EnumHelper.GetDescription(kind);
 
+    public static string ProtectionZone(ProtectionZoneType zone) => Get("Zone_" + zone) ?? EnumHelper.GetDescription(zone);
+
     /// <summary>
     /// The display name of a protector type stored in the drawing: the translation of a known type, otherwise the stored text.
     /// </summary>

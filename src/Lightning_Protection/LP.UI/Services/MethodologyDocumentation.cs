@@ -59,6 +59,8 @@ public static class MethodologyDocumentation
                 return "SN_4.04.03-2020";
             case CalculationMethod.SO_153_34_21_122:
                 return "SO_153-34.21.122-2003";
+            case CalculationMethod.RD_34_21_122:
+                return "RD_34.21.122-87";
             default:
                 return null;
         }

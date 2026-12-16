@@ -144,7 +144,7 @@
                                          Text="{Binding HxText, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="{loc:Loc Method_ProtectedHeightToolTip}" />
 
-                                <TextBlock Text="{loc:Loc Method_Reliability}" Style="{StaticResource FieldLabel}" />
+                                <TextBlock Text="{Binding ReliabilityLabel}" Style="{StaticResource FieldLabel}" />
                                 <ListBox ItemsSource="{Binding Reliabilities}" SelectedItem="{Binding SelectedReliability}"
                                          Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8"
                                          AutomationProperties.Name="Protection reliability"
@@ -160,8 +160,15 @@
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ListBoxItem">
-                                                        <RadioButton Style="{StaticResource ChoiceOption}" Content="{Binding Text}" Margin="0,0,6,0"
-                                                                     IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                                                        <RadioButton Style="{StaticResource ChoiceOption}" Margin="0,0,6,0"
+                                                                     IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
+                                                                <TextBlock Text="{Binding Description}" HorizontalAlignment="Center" FontSize="10.5"
+                                                                           Foreground="{StaticResource MutedBrush}"
+                                                                           Visibility="{Binding IsZone, Converter={StaticResource BoolToVisibility}}" />
+                                                            </StackPanel>
+                                                        </RadioButton>
                                                     </ControlTemplate>
                                                 </Setter.Value>
                                             </Setter>

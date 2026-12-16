@@ -30,7 +30,7 @@ namespace LP.Core.Models.Calculation
                     LightningProtectionReliability.P0_995,
                     LightningProtectionReliability.P0_950
                 },
-                selectsZone: true, hasWindowPage: false),
+                selectsZone: true),
         };
 
         public CalculationMethod Method { get; }
@@ -41,11 +41,10 @@ namespace LP.Core.Models.Calculation
         public string Description { get; }
         public IReadOnlyList<LightningProtectionReliability> Reliabilities { get; }
         public bool SelectsZone { get; }
-        public bool HasWindowPage { get; }
 
         public CalculationMethodOption(CalculationMethod method, string code, string name, string country, int year,
             string description, IReadOnlyList<LightningProtectionReliability> reliabilities,
-            bool selectsZone = false, bool hasWindowPage = true)
+            bool selectsZone = false)
         {
             Method = method;
             Code = code;
@@ -55,7 +54,6 @@ namespace LP.Core.Models.Calculation
             Description = description;
             Reliabilities = reliabilities;
             SelectsZone = selectsZone;
-            HasWindowPage = hasWindowPage;
         }
 
         public override string ToString() => Name;

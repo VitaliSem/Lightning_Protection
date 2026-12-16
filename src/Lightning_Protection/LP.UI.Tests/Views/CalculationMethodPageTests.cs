@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using LP.Core.Enums;
 using LP.Core.Models.Base;
 using LP.Core.Models.Calculation;
 using LP.UI.Tests.Fakes;
@@ -163,6 +164,30 @@ public class CalculationMethodPageTests
             Assert.True(download.TranslatePoint(new Point(), window).X < build.TranslatePoint(new Point(), window).X);
         });
 
+    [Fact]
+    public void Reliability_ShowsTheValuesOnOneLine() =>
+        WithWindow(_ => { }, (_, window) =>
+        {
+            Assert.Contains(FindAll<TextBlock>(window), t => t.Text == "Protection reliability Pз");
+            Assert.Equal(["0.9", "0.99", "0.999"], ReliabilityTexts(window));
+        });
+
+    [Fact]
+    public void Reliability_RdMethod_ShowsTheZonesWithTheirReliability() =>
+        WithWindow(_ => { }, (_, window) =>
+        {
+            Assert.Contains(FindAll<TextBlock>(window), t => t.Text == "Protection zone type");
+            Assert.Equal(["Zone A", "≥ 0.995", "Zone B", "≥ 0.95"], ReliabilityTexts(window));
+        }, CalculationMethodOption.All.First(o => o.Method == CalculationMethod.RD_34_21_122));
+
+    private static IEnumerable<string> ReliabilityTexts(Window window)
+    {
+        var options = FindAll<ListBox>(window)
+            .Single(l => System.Windows.Automation.AutomationProperties.GetName(l) == "Protection reliability");
+
+        return FindAll<TextBlock>(options).Where(t => t.IsVisible).Select(t => t.Text);
+    }
+
     /// <summary>
     /// Shows the page on an STA thread with the double rod selected and protectors 1 and 2 chosen through the selectors,
     /// then runs the test body.
@@ -185,7 +210,8 @@ public class CalculationMethodPageTests
         WithWindow(selectModel, (page, window) => test(page, FindAll<ComboBox>(window)));
 
     /// <summary>Shows the page on an STA thread, selects a model, then runs the test body with the window.</summary>
-    private void WithWindow(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, Window> test)
+    private void WithWindow(Action<CalculationMethodPageViewModel> selectModel, Action<CalculationMethodPageViewModel, Window> test,
+        CalculationMethodOption? method = null)
     {
         Exception? error = null;
 
@@ -195,7 +221,7 @@ public class CalculationMethodPageTests
 
             try
             {
-                var page = new CalculationMethodPageViewModel(CalculationMethodOption.All[0], _protectors, _areas, new FakeDialogService());
+                var page = new CalculationMethodPageViewModel(method ?? CalculationMethodOption.All[0], _protectors, _areas, new FakeDialogService());
                 window.Content = new CalculationMethodPage { DataContext = page };
                 window.Show();
 

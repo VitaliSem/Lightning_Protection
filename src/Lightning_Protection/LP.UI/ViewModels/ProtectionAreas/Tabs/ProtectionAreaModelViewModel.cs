@@ -42,7 +42,7 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
         AreaRepository = areaRepository ?? throw new ArgumentNullException(nameof(areaRepository));
         DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
 
-        Reliabilities = method.Reliabilities.Select(r => new ReliabilityOptionViewModel(r)).ToList();
+        Reliabilities = method.Reliabilities.Select(r => new ReliabilityOptionViewModel(r, method.SelectsZone)).ToList();
         _selectedReliability = Reliabilities.FirstOrDefault(r => r.Reliability == DefaultReliability) ?? Reliabilities[0];
 
         BuildCommand = new RelayCommand(Build, () => HasProtectorsToSelect);
@@ -67,6 +67,8 @@ public abstract class ProtectionAreaModelViewModel : ValidatableViewModel
                 ValidateIfShown();
         }
     }
+
+    public string ReliabilityLabel => Method.SelectsZone ? Strings.Method_Zone : Strings.Method_Reliability;
 
     public IReadOnlyList<ReliabilityOptionViewModel> Reliabilities { get; }
 

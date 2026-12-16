@@ -23,7 +23,7 @@ public class ProtectionAreaItemViewModel : ObservableObject
         Handle = entry.Handle;
         MethodText = method is null ? entry.Method.ToString() : DisplayTexts.MethodName(method);
         KindText = DisplayTexts.AreaKind(entry.Kind);
-        ReliabilityText = new ReliabilityOptionViewModel(entry.Reliability).Text;
+        ReliabilityText = new ReliabilityOptionViewModel(entry.Reliability, method?.SelectsZone == true).FullText;
         HxText = LightningProtectorItemViewModel.FormatMeters(entry.HxM);
         ProtectorsText = string.Join(", ", entry.Protectors.Select(FormatProtector));
     }

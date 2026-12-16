@@ -486,6 +486,15 @@
   <data name="Method_Reliability" xml:space="preserve">
     <value>Protection reliability Pз</value>
   </data>
+  <data name="Method_Zone" xml:space="preserve">
+    <value>Protection zone type</value>
+  </data>
+  <data name="Zone_A" xml:space="preserve">
+    <value>Zone A</value>
+  </data>
+  <data name="Zone_B" xml:space="preserve">
+    <value>Zone B</value>
+  </data>
   <data name="Method_ReplaceExisting" xml:space="preserve">
     <value>Replace existing protection areas</value>
   </data>
