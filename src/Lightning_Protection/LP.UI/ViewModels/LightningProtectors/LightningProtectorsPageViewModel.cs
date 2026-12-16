@@ -132,8 +132,11 @@ public class LightningProtectorsPageViewModel : PageViewModel
         get => _isCatalogAvailable;
         private set
         {
-            if (SetProperty(ref _isCatalogAvailable, value))
-                OnPropertyChanged(nameof(FromCatalogToolTip));
+            if (!SetProperty(ref _isCatalogAvailable, value))
+                return;
+
+            OnPropertyChanged(nameof(FromCatalogToolTip));
+            CommandManager.InvalidateRequerySuggested();
         }
     }
 
