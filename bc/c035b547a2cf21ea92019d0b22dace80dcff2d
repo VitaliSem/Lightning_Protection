@@ -1,0 +1,21 @@
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_41529bd6a0e61f::t_1a0ccf246d4ade 51
+src/Lightning_Protection/LP.Plugin/Commands/Prompts/ProtectionAreaPrompts.cs
+  s_41529bd6a0e61f::t_daf9f427846f7e 32-35,43,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bcc035b547a2cf21ea92019d0b22dace80dcff2d",
+  "prompts": {},
+  "sessions": {
+    "s_41529bd6a0e61f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ae29ce8d-61d9-49e9-bb7f-3fed16e3a8ee",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
