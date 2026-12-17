@@ -187,6 +187,7 @@ public class MainViewModelTests
     {
         var main = Create();
         main.IsSettingsSelected = true;
+        main.SettingsPage.IsDrawingTabSelected = true;
         main.SettingsPage.Drawing.SelectedScale = "1:500";
 
         main.SettingsPage.ApplyCommand.Execute(null);

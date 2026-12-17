@@ -12,11 +12,8 @@ using LP.UI.ViewModels.Settings.Tabs;
 namespace LP.UI.ViewModels.Settings;
 
 /// <summary>
-/// The settings page: the tab strip, Apply, Drop to default and the status, shared by every tab; each tab has its own
-/// view model. The General, Database and Building tabs edit one draft of the application settings, saved as the user's settings
-/// on Apply (changed layer names first rename the drawing layers) and reset to the defaults on Drop to default (saved
-/// on the next Apply). The Drawing tab edits settings of the active drawing instead: Apply writes them to the drawing,
-/// never to the settings files, and they have no defaults (Drop to default leaves them).
+/// The settings page: the tab strip, Apply, Drop to default and the status, shared by every tab, each with its own view model.
+/// Apply and Drop to default act on the selected tab only, leaving the unapplied changes of the others.
 /// </summary>
 public class SettingsPageViewModel : PageViewModel
 {
@@ -44,7 +41,7 @@ public class SettingsPageViewModel : PageViewModel
         Drawing.Load();
 
         ApplyCommand = new RelayCommand(Apply, () => IsDirty && !HasError);
-        DropToDefaultCommand = new RelayCommand(DropToDefault);
+        DropToDefaultCommand = new RelayCommand(DropToDefault, () => HasDefaults);
     }
 
     public override string Title => Strings.Settings_Title;
@@ -78,6 +75,10 @@ public class SettingsPageViewModel : PageViewModel
             OnPropertyChanged(nameof(IsDrawingTabSelected));
             OnPropertyChanged(nameof(IsDatabaseTabSelected));
             OnPropertyChanged(nameof(IsBuildingTabSelected));
+            OnPropertyChanged(nameof(IsDirty));
+            OnPropertyChanged(nameof(HasDefaults));
+            OnPropertyChanged(nameof(DropToDefaultToolTip));
+            Status = IsDirty ? SettingsStatus.Unsaved : SettingsStatus.Idle;
         }
     }
 
@@ -121,8 +122,14 @@ public class SettingsPageViewModel : PageViewModel
         }
     }
 
-    // Unsaved changes on any tab, not only the selected one.
-    public bool IsDirty => IsApplicationDirty || Drawing.IsDirty;
+    // Unsaved changes on the selected tab; the other tabs keep theirs until they are selected and applied.
+    public bool IsDirty => SelectedTab == SettingsTab.Drawing ? Drawing.IsDirty : !DraftOf(SelectedTab).Equals(_saved);
+
+    // The drawing settings have no defaults.
+    public bool HasDefaults => SelectedTab != SettingsTab.Drawing;
+
+    public string DropToDefaultToolTip =>
+        HasDefaults ? Strings.Settings_DropToDefaultToolTip : Strings.Settings_DropToDefaultDrawingToolTip;
 
     public SettingsStatus Status
     {
@@ -173,33 +180,43 @@ public class SettingsPageViewModel : PageViewModel
         OnPropertyChanged(string.Empty);
     }
 
-    // The application settings of the General, Database and Building tabs.
-    private ApplicationSettings Draft
+    // A value of the selected tab that cannot be applied.
+    private bool HasError => SelectedTab switch
     {
-        get
+        SettingsTab.Drawing => Drawing.HasPrecisionError,
+        SettingsTab.Database => Database.HasDatabaseError,
+        SettingsTab.Building => Building.HasError,
+        _ => false,
+    };
+
+    // The saved application settings with the part of one tab taken from its draft.
+    private ApplicationSettings DraftOf(SettingsTab tab)
+    {
+        var draft = _saved.Clone();
+
+        switch (tab)
         {
-            var draft = new ApplicationSettings();
-
-            General.WriteTo(draft);
-            Database.WriteTo(draft);
-            Building.WriteTo(draft);
-
-            return draft;
+            case SettingsTab.General:
+                General.WriteTo(draft);
+                break;
+            case SettingsTab.Database:
+                Database.WriteTo(draft);
+                break;
+            case SettingsTab.Building:
+                Building.WriteTo(draft);
+                break;
         }
+
+        return draft;
     }
 
-    // A value of some tab that cannot be applied.
-    private bool HasError => Drawing.HasPrecisionError || Database.HasDatabaseError || Building.HasError;
-
-    private bool IsApplicationDirty => !Draft.Equals(_saved);
-
     /// <summary>
-    /// Saves the changed application settings and writes the changed drawing settings to the drawing; a failure keeps
-    /// what is not applied yet as the draft.
+    /// Applies the changes of the selected tab: saves its application settings or writes its drawing settings to the
+    /// drawing; a failure keeps what is not applied yet as the draft.
     /// </summary>
     private void Apply()
     {
-        if (HasError)
+        if (!IsDirty || HasError)
             return;
 
         ApplyChanges();
@@ -210,10 +227,7 @@ public class SettingsPageViewModel : PageViewModel
     {
         var languageChanged = false;
 
-        if (IsApplicationDirty && !ApplyApplication(out languageChanged))
-            return;
-
-        if (Drawing.IsDirty)
+        if (SelectedTab == SettingsTab.Drawing)
         {
             OperationResult<bool> applied = Drawing.Apply();
             OnPropertyChanged(nameof(IsDirty));
@@ -224,6 +238,8 @@ public class SettingsPageViewModel : PageViewModel
                 return;
             }
         }
+        else if (!ApplyApplication(SelectedTab, out languageChanged))
+            return;
 
         OnPropertyChanged(nameof(IsDirty));
         Status = SettingsStatus.Saved;
@@ -232,64 +248,96 @@ public class SettingsPageViewModel : PageViewModel
             LanguageApplied?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Renames the layers, changes the protector block and saves the settings, undoing the earlier steps on a failure.</summary>
-    private bool ApplyApplication(out bool languageChanged)
+    /// <summary>
+    /// Saves the application settings of one tab over the saved ones; for the Building tab, renames the layers and
+    /// changes the protector block first, undoing them on a failure.
+    /// </summary>
+    private bool ApplyApplication(SettingsTab tab, out bool languageChanged)
     {
         languageChanged = false;
 
-        if (General.Error is { } error)
+        if (tab == SettingsTab.General && General.Error is { } error)
         {
             Fail(error);
             return false;
         }
 
-        ApplicationSettings draft = Draft;
-        OperationResult<IReadOnlyList<LayerRename>> renamed = Building.RenameLayers(_saved);
+        ApplicationSettings draft = DraftOf(tab);
+        IReadOnlyList<LayerRename> renamed = [];
+        ProtectorBlockChange? blockChange = null;
 
-        if (!renamed.IsSuccess)
+        if (tab == SettingsTab.Building)
         {
-            Fail(renamed.Message ?? "");
-            return false;
-        }
+            OperationResult<IReadOnlyList<LayerRename>> renamedLayers = Building.RenameLayers(_saved);
 
-        OperationResult<ProtectorBlockChange?> blockChanged = Building.Block.ChangeDrawingBlock(_saved);
+            if (!renamedLayers.IsSuccess)
+            {
+                Fail(renamedLayers.Message ?? "");
+                return false;
+            }
 
-        if (!blockChanged.IsSuccess)
-        {
-            Fail(Building.RenameBack(renamed.Result ?? [], blockChanged.Message ?? ""));
-            return false;
+            renamed = renamedLayers.Result ?? [];
+            OperationResult<ProtectorBlockChange?> blockChanged = Building.Block.ChangeDrawingBlock(_saved);
+
+            if (!blockChanged.IsSuccess)
+            {
+                Fail(Building.RenameBack(renamed, blockChanged.Message ?? ""));
+                return false;
+            }
+
+            blockChange = blockChanged.Result;
         }
 
         OperationResult<ApplicationSettings> saved = _store.Save(draft);
 
         if (!saved.IsSuccess || saved.Result is null)
         {
-            var message = Building.Block.ChangeDrawingBlockBack(blockChanged.Result, saved.Message ?? "");
-            Fail(Building.RenameBack(renamed.Result ?? [], message));
+            var message = Building.Block.ChangeDrawingBlockBack(blockChange, saved.Message ?? "");
+            Fail(Building.RenameBack(renamed, message));
             return false;
         }
 
         languageChanged = !string.Equals(saved.Result.Language, _saved.Language, StringComparison.OrdinalIgnoreCase);
 
         _saved = saved.Result;
-        General.Show(_saved);
-        Database.Show(_saved, _saved);
-        Building.Show(_saved);
+        Show(tab, _saved);
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(IsDirty));
 
         return true;
     }
 
+    // Puts the defaults into the draft of the selected tab, without saving.
     private void DropToDefault()
     {
+        if (!HasDefaults)
+            return;
+
         ApplicationSettings defaults = Load(_store.LoadDefaults).Result ?? ApplicationSettings.CreateDefault();
 
-        General.Show(defaults);
-        Database.Show(defaults, _saved);
-        Building.Show(defaults);
-        Building.Block.ClearDrawing();
+        Show(SelectedTab, defaults);
+
+        if (SelectedTab == SettingsTab.Building)
+            Building.Block.ClearDrawing();
+
         OnDraftChanged();
+    }
+
+    // Shows saved or default settings in one tab of the application settings, without marking a change.
+    private void Show(SettingsTab tab, ApplicationSettings settings)
+    {
+        switch (tab)
+        {
+            case SettingsTab.General:
+                General.Show(settings);
+                break;
+            case SettingsTab.Database:
+                Database.Show(settings, _saved);
+                break;
+            case SettingsTab.Building:
+                Building.Show(settings);
+                break;
+        }
     }
 
     private void OnDraftChanged()

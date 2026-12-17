@@ -27,7 +27,8 @@
             <DockPanel>
                 <Button DockPanel.Dock="Left" Style="{StaticResource Btn}" Margin="0,0,10,0"
                         Command="{Binding DropToDefaultCommand}" AutomationProperties.Name="Drop to default"
-                        Content="{loc:Loc Settings_DropToDefault}" ToolTip="{loc:Loc Settings_DropToDefaultToolTip}" />
+                        Content="{loc:Loc Settings_DropToDefault}" ToolTip="{Binding DropToDefaultToolTip}"
+                        ToolTipService.ShowOnDisabled="True" />
                 <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" MinWidth="100"
                         Command="{Binding ApplyCommand}" AutomationProperties.Name="Apply"
                         Content="{loc:Loc Settings_Apply}" />

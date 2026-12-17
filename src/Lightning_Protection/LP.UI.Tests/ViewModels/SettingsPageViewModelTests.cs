@@ -256,7 +256,7 @@ public class SettingsPageViewModelTests
     }
 
     [Fact]
-    public void Apply_OfBothTabs_SavesTheLanguageAndSetsTheScale()
+    public void Apply_OfChangesOnTwoTabs_AppliesTheSelectedTabOnly()
     {
         var page = Create();
         page.General.SelectedLanguage = Russian;
@@ -265,26 +265,176 @@ public class SettingsPageViewModelTests
         page.ApplyCommand.Execute(null);
 
         Assert.Equal(LanguageOption.RussianCode, Assert.Single(_store.Saved).Language);
+        Assert.Empty(_drawing.SetCalls);
+        Assert.Equal("1:50", page.Drawing.SelectedScale);
+
+        page.IsDrawingTabSelected = true;
+
+        Assert.True(page.IsDirty);
+
+        page.ApplyCommand.Execute(null);
+
         Assert.Equal("1:50", Assert.Single(_drawing.SetCalls));
+        Assert.Single(_store.Saved);
         Assert.False(page.IsDirty);
     }
 
     [Fact]
-    public void SwitchingTabs_KeepsApplyAvailableForTheChangesOfTheOtherTab()
+    public void SwitchingTabs_ShowsTheChangesOfTheSelectedTabOnly()
     {
         var page = Create();
         page.General.SelectedLanguage = Russian;
 
         page.IsDrawingTabSelected = true;
 
-        Assert.True(page.IsDirty);
-        Assert.True(page.ApplyCommand.CanExecute(null));
-        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+        Assert.False(page.IsDirty);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+        Assert.Equal(SettingsStatus.Idle, page.Status);
 
         page.ApplyCommand.Execute(null);
 
-        Assert.Equal(LanguageOption.RussianCode, Assert.Single(_store.Saved).Language);
+        Assert.Empty(_store.Saved);
         Assert.Empty(_drawing.SetCalls);
+
+        page.IsGeneralTabSelected = true;
+
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.True(page.IsDirty);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+    }
+
+    [Fact]
+    public void ErrorOnAnotherTab_DoesNotBlockApply()
+    {
+        var page = Create();
+        page.Building.ActiveProtectorsLayer.Name = "";
+        page.General.SelectedLanguage = Russian;
+
+        Assert.True(page.ApplyCommand.CanExecute(null));
+
+        page.ApplyCommand.Execute(null);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal(LanguageOption.RussianCode, saved.Language);
+        Assert.Equal("LP_RODS", saved.ActiveProtectorsLayer);
+    }
+
+    [Fact]
+    public void Apply_OnTheGeneralTab_KeepsTheChangesOfTheOtherTabs()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = Create();
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.Block.Name = "MY_ROD";
+        page.Database.BrowseCommand.Execute(null);
+        page.General.SelectedLanguage = Russian;
+
+        page.ApplyCommand.Execute(null);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal(LanguageOption.RussianCode, saved.Language);
+        Assert.Equal("LP_RODS", saved.ActiveProtectorsLayer);
+        Assert.Equal("LP_ROD_DEFAULT", saved.ProtectorBlockName);
+        Assert.Null(saved.DatabasePath);
+        Assert.Empty(_drawing.RenameCalls);
+        Assert.Empty(_drawing.BlockChangeCalls);
+        Assert.Equal("RODS", page.Building.ActiveProtectorsLayer.Name);
+        Assert.Equal("MY_ROD", page.Building.Block.Name);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+
+        page.IsBuildingTabSelected = true;
+        Assert.True(page.IsDirty);
+
+        page.IsDatabaseTabSelected = true;
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Apply_OnTheBuildingTab_SavesTheBuildingSettingsOnly()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnBuildingTab();
+        page.General.SelectedLanguage = Russian;
+        page.Database.BrowseCommand.Execute(null);
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        var languageApplied = 0;
+        page.LanguageApplied += (_, _) => languageApplied++;
+
+        page.ApplyCommand.Execute(null);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal("RODS", saved.ActiveProtectorsLayer);
+        Assert.Equal(LanguageOption.EnglishCode, saved.Language);
+        Assert.Null(saved.DatabasePath);
+        Assert.Equal(LanguageOption.EnglishCode, page.Language);
+        Assert.Equal(0, languageApplied);
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+    }
+
+    [Fact]
+    public void Apply_OnTheDatabaseTab_SavesTheDatabasePathOnly()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = CreateOnDatabaseTab();
+        page.General.SelectedLanguage = Russian;
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        page.Database.BrowseCommand.Execute(null);
+
+        page.ApplyCommand.Execute(null);
+
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal(ChosenDatabase, saved.DatabasePath);
+        Assert.Equal(LanguageOption.EnglishCode, saved.Language);
+        Assert.Equal("LP_RODS", saved.ActiveProtectorsLayer);
+        Assert.Empty(_drawing.RenameCalls);
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Equal("RODS", page.Building.ActiveProtectorsLayer.Name);
+    }
+
+    [Fact]
+    public void Apply_OnTheDrawingTab_SavesNoApplicationSettings()
+    {
+        var page = CreateOnDrawingTab();
+        page.General.SelectedLanguage = Russian;
+        page.Drawing.SelectedScale = "1:500";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("1:500", Assert.Single(_drawing.SetCalls));
+        Assert.Empty(_store.Saved);
+        Assert.Same(Russian, page.General.SelectedLanguage);
+    }
+
+    [Fact]
+    public void DropToDefault_ResetsTheSelectedTabOnly()
+    {
+        _dialogs.OnAskDatabaseOpenPath = _ => ChosenDatabase;
+        var page = Create();
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        page.Database.BrowseCommand.Execute(null);
+        page.Drawing.SelectedScale = "1:500";
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Equal("RODS", page.Building.ActiveProtectorsLayer.Name);
+        Assert.Equal(ChosenDatabase, page.Database.Path);
+        Assert.Equal("1:500", page.Drawing.SelectedScale);
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void DropToDefault_OnTheBuildingTab_LeavesTheLanguage()
+    {
+        var page = CreateOnBuildingTab();
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("LP_RODS", page.Building.ActiveProtectorsLayer.Name);
+        Assert.Same(English, page.General.SelectedLanguage);
     }
 
     [Fact]
@@ -303,20 +453,27 @@ public class SettingsPageViewModelTests
     }
 
     [Fact]
-    public void DropToDefault_OnTheDrawingTab_ResetsTheApplicationSettingsAndLeavesTheScale()
+    public void DropToDefault_OnTheDrawingTab_IsDisabledAndChangesNothing()
     {
         var page = CreateOnDrawingTab();
         page.Drawing.SelectedScale = "1:500";
 
         Assert.Equal(SettingsTab.Drawing, page.SelectedTab);
         Assert.False(page.IsGeneralTabSelected);
-        Assert.True(page.DropToDefaultCommand.CanExecute(null));
+        Assert.False(page.HasDefaults);
+        Assert.False(page.DropToDefaultCommand.CanExecute(null));
+        Assert.Equal("The drawing settings are kept in the drawing and have no defaults", page.DropToDefaultToolTip);
 
         page.DropToDefaultCommand.Execute(null);
 
-        Assert.Same(Russian, page.General.SelectedLanguage);
+        Assert.Same(English, page.General.SelectedLanguage);
         Assert.Equal("1:500", page.Drawing.SelectedScale);
         Assert.True(page.IsDirty);
+
+        page.IsGeneralTabSelected = true;
+
+        Assert.True(page.DropToDefaultCommand.CanExecute(null));
+        Assert.Equal("Puts back the default settings of this tab; press Apply to save them", page.DropToDefaultToolTip);
     }
 
     [Fact]
@@ -1522,8 +1679,11 @@ public class SettingsPageViewModelTests
     [Fact]
     public void Apply_DefaultDatabase_SavesNoPath()
     {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
+            new ApplicationSettings { Language = LanguageOption.EnglishCode, DatabasePath = ChosenDatabase });
+        _dialogs.OnAskDatabaseOpenPath = _ => DefaultDatabase;
         var page = CreateOnDatabaseTab();
-        page.General.SelectedLanguage = Russian;
+        page.Database.BrowseCommand.Execute(null);
 
         page.ApplyCommand.Execute(null);
 
@@ -1584,6 +1744,7 @@ public class SettingsPageViewModelTests
         Assert.Equal(ChosenDatabase, page.Database.Path);
         Assert.DoesNotContain(DefaultDatabase, _database.Checks);
 
+        page.IsGeneralTabSelected = true;
         page.General.SelectedLanguage = Russian;
         page.ApplyCommand.Execute(null);
 
