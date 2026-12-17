@@ -817,7 +817,10 @@
     <value>Сбросить по умолчанию</value>
   </data>
   <data name="Settings_DropToDefaultToolTip" xml:space="preserve">
-    <value>Возвращает настройки по умолчанию; нажмите «Применить», чтобы сохранить их</value>
+    <value>Возвращает настройки данной вкладки к значениям по умолчанию; нажмите «Применить», чтобы сохранить их</value>
+  </data>
+  <data name="Settings_DropToDefaultDrawingToolTip" xml:space="preserve">
+    <value>Настройки чертежа хранятся в самом чертеже и не имеют значений по умолчанию</value>
   </data>
   <data name="Settings_Apply" xml:space="preserve">
     <value>Применить</value>

@@ -2369,14 +2369,23 @@ namespace LP.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Puts back the default settings; press Apply to save them.
+        ///   Looks up a localized string similar to Puts back the default settings of this tab; press Apply to save them.
         /// </summary>
         public static string Settings_DropToDefaultToolTip {
             get {
                 return ResourceManager.GetString("Settings_DropToDefaultToolTip", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drawing settings are kept in the drawing and have no defaults.
+        /// </summary>
+        public static string Settings_DropToDefaultDrawingToolTip {
+            get {
+                return ResourceManager.GetString("Settings_DropToDefaultDrawingToolTip", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Apply.
         /// </summary>

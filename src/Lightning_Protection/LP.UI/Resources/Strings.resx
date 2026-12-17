@@ -817,7 +817,10 @@
     <value>Drop to default</value>
   </data>
   <data name="Settings_DropToDefaultToolTip" xml:space="preserve">
-    <value>Puts back the default settings; press Apply to save them</value>
+    <value>Puts back the default settings of this tab; press Apply to save them</value>
+  </data>
+  <data name="Settings_DropToDefaultDrawingToolTip" xml:space="preserve">
+    <value>The drawing settings are kept in the drawing and have no defaults</value>
   </data>
   <data name="Settings_Apply" xml:space="preserve">
     <value>Apply</value>
