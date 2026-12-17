@@ -44,6 +44,23 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
     public List<int> SetPrecisionCalls { get; } = [];
 
+    public List<DrawingTextStyle> TextStyles { get; set; } =
+    [
+        new DrawingTextStyle { Name = "Standard", Font = "txt.shx" },
+        new DrawingTextStyle { Name = "GOST 2.304", Font = "gost_type_a.shx" },
+        new DrawingTextStyle { Name = "LP_TEXT", Font = "Arial Narrow" },
+    ];
+
+    public string CurrentTextStyle { get; set; } = "Standard";
+
+    // Set to read no text styles while the scales, units and precision are read.
+    public string? GetTextStylesFailure { get; set; }
+
+    // Null makes the text style current.
+    public OperationResult<string>? SetTextStyleResult { get; set; }
+
+    public List<string> SetTextStyleCalls { get; } = [];
+
     // Results of the next renames in order; when empty every requested rename is made.
     public Queue<OperationResult<IReadOnlyList<LayerRename>>> RenameResults { get; } = new();
 
@@ -113,6 +130,26 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
         Precision = precision;
         return OperationResult<int>.Ok(precision);
+    }
+
+    public OperationResult<DrawingTextStyleList> GetTextStyles()
+    {
+        var failure = GetFailure ?? GetTextStylesFailure;
+
+        return failure is not null
+            ? OperationResult<DrawingTextStyleList>.Fail(failure)
+            : OperationResult<DrawingTextStyleList>.Ok(new DrawingTextStyleList { Styles = [.. TextStyles], Current = CurrentTextStyle });
+    }
+
+    public OperationResult<string> SetTextStyle(string name)
+    {
+        SetTextStyleCalls.Add(name);
+
+        if (SetTextStyleResult is not null)
+            return SetTextStyleResult;
+
+        CurrentTextStyle = name;
+        return OperationResult<string>.Ok(name);
     }
 
     public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames)

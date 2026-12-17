@@ -37,8 +37,11 @@ public static class ProtectorBlockChangeApply
 
         OperationResult<bool> replaced = LightningProtectorBlock.ReplaceAppearance(tr, db, definitionId, change.NewSource);
 
-        return replaced.IsSuccess
-            ? replaced
-            : OperationResult<bool>.Fail($"The protector block could not be replaced: {replaced.Message}.", replaced.Exception);
+        if (!replaced.IsSuccess)
+            return OperationResult<bool>.Fail($"The protector block could not be replaced: {replaced.Message}.", replaced.Exception);
+
+        BlockAttributeHelper.SetTextStyle(tr, db, definitionId, db.Textstyle);
+
+        return replaced;
     }
 }

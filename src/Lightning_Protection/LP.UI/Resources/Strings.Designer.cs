@@ -2288,6 +2288,42 @@ namespace LP.UI.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Text style.
+        /// </summary>
+        public static string Settings_TextStyleCard {
+            get {
+                return ResourceManager.GetString("Settings_TextStyleCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Text style for labels.
+        /// </summary>
+        public static string Settings_DrawingTextStyle {
+            get {
+                return ResourceManager.GetString("Settings_DrawingTextStyle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (current in drawing).
+        /// </summary>
+        public static string Settings_TextStyleCurrent {
+            get {
+                return ResourceManager.GetString("Settings_TextStyleCurrent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The choice applies to the labels of the protection areas and lightning protectors in this drawing only and is not saved in the application settings..
+        /// </summary>
+        public static string Settings_DrawingTextStyleHint {
+            get {
+                return ResourceManager.GetString("Settings_DrawingTextStyleHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Enter a whole number from {0} to {1}..
         /// </summary>
         public static string Settings_PrecisionInvalid {

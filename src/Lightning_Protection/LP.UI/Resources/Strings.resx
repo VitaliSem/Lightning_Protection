@@ -714,6 +714,18 @@
   <data name="Settings_DrawingPrecisionHint" xml:space="preserve">
     <value>Sets the precision of the drawing's linear units (LUPREC) and the decimal places of the coordinates in the application's tables and dialogs. Heights and hx are always shown with 2 decimal places.</value>
   </data>
+  <data name="Settings_TextStyleCard" xml:space="preserve">
+    <value>Text style</value>
+  </data>
+  <data name="Settings_DrawingTextStyle" xml:space="preserve">
+    <value>Text style for labels</value>
+  </data>
+  <data name="Settings_TextStyleCurrent" xml:space="preserve">
+    <value>(current in drawing)</value>
+  </data>
+  <data name="Settings_DrawingTextStyleHint" xml:space="preserve">
+    <value>The choice applies to the labels of the protection areas and lightning protectors in this drawing only and is not saved in the application settings.</value>
+  </data>
   <data name="Settings_PrecisionInvalid" xml:space="preserve">
     <value>Enter a whole number from {0} to {1}.</value>
   </data>

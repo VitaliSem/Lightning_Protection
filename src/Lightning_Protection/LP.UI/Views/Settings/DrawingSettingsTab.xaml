@@ -18,7 +18,8 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales, its units (mm, cm or m) and precision (0–6) -->
+    <!-- Drawing: the scale of the active drawing, chosen from the drawing's own scales, its units (mm, cm or m), precision (0–6)
+         and the text style of the application's texts, chosen from the drawing's own styles -->
     <StackPanel>
         <Border Style="{StaticResource Card}">
             <StackPanel>
@@ -121,6 +122,21 @@
                                Visibility="{Binding HasDrawing, Converter={StaticResource BoolToVisibility}}" />
 
                     <TextBlock Text="{loc:Loc Settings_DrawingPrecisionHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <TextBlock Text="{loc:Loc Settings_TextStyleCard}" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Margin="10">
+                    <TextBlock Text="{loc:Loc Settings_DrawingTextStyle}" Style="{StaticResource FieldLabel}" />
+                    <ComboBox Style="{StaticResource Select}" Width="300" HorizontalAlignment="Left"
+                              ItemsSource="{Binding TextStyles}" SelectedItem="{Binding SelectedTextStyle}" DisplayMemberPath="DisplayName"
+                              IsEnabled="{Binding HasDrawing}" AutomationProperties.Name="Text style" />
+                    <TextBlock Text="{loc:Loc Settings_DrawingTextStyleHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
                 </StackPanel>
             </StackPanel>
         </Border>

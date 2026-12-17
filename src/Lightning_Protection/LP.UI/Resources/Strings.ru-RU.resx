@@ -714,6 +714,18 @@
   <data name="Settings_DrawingPrecisionHint" xml:space="preserve">
     <value>Задаёт точность линейных единиц чертежа (LUPREC) и число знаков после запятой у координат в таблицах и диалогах приложения. Высоты и hx всегда показываются с 2 знаками после запятой.</value>
   </data>
+  <data name="Settings_TextStyleCard" xml:space="preserve">
+    <value>Текстовый стиль</value>
+  </data>
+  <data name="Settings_DrawingTextStyle" xml:space="preserve">
+    <value>Стиль текста для подписей</value>
+  </data>
+  <data name="Settings_TextStyleCurrent" xml:space="preserve">
+    <value>(текущий в чертеже)</value>
+  </data>
+  <data name="Settings_DrawingTextStyleHint" xml:space="preserve">
+    <value>Выбор применяется к подписям зон и молниеприёмников только в этом чертеже и не сохраняется в настройках приложения.</value>
+  </data>
   <data name="Settings_PrecisionInvalid" xml:space="preserve">
     <value>Введите целое число от {0} до {1}.</value>
   </data>

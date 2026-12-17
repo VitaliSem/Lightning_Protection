@@ -39,6 +39,23 @@ public class SettingsPageTests
         });
 
     [Fact]
+    public void DrawingTab_ChosenTextStyle_GoesToTheDrawingSettings() =>
+        WithWindow((page, window) =>
+        {
+            page.IsDrawingTabSelected = true;
+            Pump();
+
+            var select = Named<ComboBox>(window, "Text style");
+            Assert.Equal("Standard", page.Drawing.SelectedTextStyle?.Name);
+
+            select.SelectedIndex = 1;
+            Pump();
+
+            Assert.Equal("GOST 2.304", page.Drawing.SelectedTextStyle?.Name);
+            Assert.True(page.IsDirty);
+        });
+
+    [Fact]
     public void BuildingTab_TypedLayerName_GoesToItsField() =>
         WithWindow((page, window) =>
         {

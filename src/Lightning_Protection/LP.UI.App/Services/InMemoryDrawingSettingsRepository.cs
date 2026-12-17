@@ -4,13 +4,25 @@ using LP.Core.Models.Settings;
 
 namespace LP.UI.App.Services;
 
-// Drawing settings without a drawing: a sample scale list whose current scale, the units and the precision are kept in memory.
+// Drawing settings without a drawing: sample scale and text style lists whose current scale and style, the units and the
+// precision are kept in memory.
 public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 {
     private readonly List<string> _scales = ["1:1", "1:50", "1:100", "1:200", "1:500"];
     private string _current = "1:100";
     private DrawingUnitOption _units = DrawingUnitOption.Find(DrawingUnitOption.MillimetersCode)!;
     private int _precision = 2;
+
+    private readonly List<DrawingTextStyle> _textStyles =
+    [
+        new DrawingTextStyle { Name = "Standard", Font = "txt.shx" },
+        new DrawingTextStyle { Name = "Annotative", Font = "Arial" },
+        new DrawingTextStyle { Name = "GOST 2.304", Font = "gost_type_a.shx" },
+        new DrawingTextStyle { Name = "ISOCPEUR", Font = "isocpeur.ttf" },
+        new DrawingTextStyle { Name = "LP_TEXT", Font = "Arial Narrow" },
+    ];
+
+    private string _textStyle = "Standard";
 
     public OperationResult<string> GetDrawingName() => OperationResult<string>.Ok("Sample.dwg");
 
@@ -49,6 +61,18 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 
         _precision = precision;
         return OperationResult<int>.Ok(precision);
+    }
+
+    public OperationResult<DrawingTextStyleList> GetTextStyles() =>
+        OperationResult<DrawingTextStyleList>.Ok(new DrawingTextStyleList { Styles = [.. _textStyles], Current = _textStyle });
+
+    public OperationResult<string> SetTextStyle(string name)
+    {
+        if (!_textStyles.Any(s => s.Name == name))
+            return OperationResult<string>.Fail($"The drawing has no text style \"{name}\".");
+
+        _textStyle = name;
+        return OperationResult<string>.Ok(name);
     }
 
     public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames) =>

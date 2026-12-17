@@ -167,6 +167,45 @@ public static class BlockAttributeHelper
         }
     }
 
+    /// <summary>Gives every attribute definition of a block and every attribute reference of its insertions a text style, keeping their text and placement.</summary>
+    public static void SetTextStyle(Transaction tr, Database db, ObjectId blockId, ObjectId textStyleId)
+    {
+        var btr = (BlockTableRecord)tr.GetObject(blockId, OpenMode.ForRead);
+
+        foreach (ObjectId id in btr)
+        {
+            if (tr.GetObject(id, OpenMode.ForRead) is AttributeDefinition ad && ad.TextStyleId != textStyleId)
+            {
+                tr.GetObject(id, OpenMode.ForWrite, false, true);
+                ad.TextStyleId = textStyleId;
+
+                if (ad.IsMTextAttributeDefinition)
+                    ad.UpdateMTextAttributeDefinition();
+                else if (ad.Justify != AttachmentPoint.BaseLeft)
+                    ad.AdjustAlignment(db);
+            }
+        }
+
+        foreach (ObjectId refId in btr.GetBlockReferenceIds(true, false))
+        {
+            var br = (BlockReference)tr.GetObject(refId, OpenMode.ForRead);
+
+            foreach (ObjectId attId in br.AttributeCollection)
+            {
+                if (attId.IsErased || tr.GetObject(attId, OpenMode.ForRead) is not AttributeReference ar || ar.TextStyleId == textStyleId)
+                    continue;
+
+                tr.GetObject(attId, OpenMode.ForWrite, false, true);
+                ar.TextStyleId = textStyleId;
+
+                if (ar.IsMTextAttribute)
+                    ar.UpdateMTextAttribute();
+                else if (ar.Justify != AttachmentPoint.BaseLeft)
+                    ar.AdjustAlignment(db);
+            }
+        }
+    }
+
     /// <summary>Moves the attribute references of a block reference to a layer, all with ByLayer properties.</summary>
     public static void MoveAttributesToLayer(Transaction tr, BlockReference br, ObjectId layerId)
     {
