@@ -205,6 +205,63 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
         }
     }
 
+    public OperationResult<DrawingTextStyleList> GetTextStyles()
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<DrawingTextStyleList>.Fail(NoDrawingMessage);
+
+        try
+        {
+            return OperationResult<DrawingTextStyleList>.Ok(DocumentHelper.ReadDrawing(doc, tr => new DrawingTextStyleList
+            {
+                Styles = TextStyleHelper.GetTextStyles(tr, doc.Database),
+                Current = TextStyleHelper.GetName(tr, doc.Database.Textstyle),
+            }));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<DrawingTextStyleList>.Fail(
+                $"AutoCAD error while reading the drawing text styles: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<DrawingTextStyleList>.Fail("Error while reading the drawing text styles: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<string> SetTextStyle(string name)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null)
+            return OperationResult<string>.Fail(NoDrawingMessage);
+
+        try
+        {
+            OperationResult<string> applied = DocumentHelper.ChangeDrawing(doc,
+                tr => DrawingTextStyleApply.Apply(tr, doc.Database, name, PluginSettings.Load().ProtectorBlockName));
+
+            if (applied.IsSuccess)
+            {
+                using (doc.LockDocument())
+                    doc.Editor.Regen();
+            }
+
+            return applied;
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<string>.Fail(
+                $"AutoCAD error while setting the drawing text style: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<string>.Fail("Error while setting the drawing text style: " + ex.Message, ex);
+        }
+    }
+
     public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames)
     {
         Document? doc = AcApp.DocumentManager.MdiActiveDocument;

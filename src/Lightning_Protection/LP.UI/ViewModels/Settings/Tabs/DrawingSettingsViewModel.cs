@@ -11,8 +11,8 @@ using LP.UI.ViewModels.LightningProtectors;
 namespace LP.UI.ViewModels.Settings.Tabs;
 
 /// <summary>
-/// The Drawing tab: the scale, units and precision of the active drawing, kept in the drawing itself and never in the
-/// settings files; they have no defaults.
+/// The Drawing tab: the scale, units, precision and text style of the active drawing, kept in the drawing itself and never
+/// in the settings files; they have no defaults.
 /// </summary>
 public class DrawingSettingsViewModel : ObservableObject
 {
@@ -29,6 +29,8 @@ public class DrawingSettingsViewModel : ObservableObject
     private int? _savedPrecision;
     private string _precisionText = "";
     private int? _unsupportedPrecision;
+    private string? _savedTextStyle;
+    private DrawingTextStyleOptionViewModel? _selectedTextStyle;
     private string? _drawingFailure;
 
     public DrawingSettingsViewModel(IDrawingSettingsRepository drawingSettings, Action changed)
@@ -113,6 +115,22 @@ public class DrawingSettingsViewModel : ObservableObject
         LightningProtectorItemViewModel.FormatCoordinate(PreviewValue,
             TryGetDraftPrecision(out var precision) ? precision : _savedPrecision ?? DrawingPrecision.Max));
 
+    // The text styles of the active drawing, in the drawing's order.
+    public ObservableCollection<DrawingTextStyleOptionViewModel> TextStyles { get; } = [];
+
+    public DrawingTextStyleOptionViewModel? SelectedTextStyle
+    {
+        get => _selectedTextStyle;
+        set
+        {
+            // The list clears the selection while its styles are replaced.
+            if (value is null || !SetProperty(ref _selectedTextStyle, value))
+                return;
+
+            _changed();
+        }
+    }
+
     public bool HasDrawing => _savedScale is not null;
 
     // Why the drawing settings could not be read, e.g. no drawing is open.
@@ -122,7 +140,7 @@ public class DrawingSettingsViewModel : ObservableObject
 
     public bool HasDrawingWarning => _drawingFailure is not null;
 
-    public bool IsDirty => IsScaleDirty || IsUnitsDirty || IsPrecisionDirty;
+    public bool IsDirty => IsScaleDirty || IsUnitsDirty || IsPrecisionDirty || IsTextStyleDirty;
 
     public ICommand DecreasePrecisionCommand { get; }
 
@@ -135,9 +153,12 @@ public class DrawingSettingsViewModel : ObservableObject
 
     private bool IsPrecisionDirty => HasDrawing && TryGetDraftPrecision(out var precision) && precision != _savedPrecision;
 
+    private bool IsTextStyleDirty =>
+        HasDrawing && SelectedTextStyle is not null && !string.Equals(SelectedTextStyle.Name, _savedTextStyle, StringComparison.Ordinal);
+
     /// <summary>
-    /// Writes the changed scale, units and precision to the drawing, in that order; a change that is set stays set when
-    /// the next one fails, and the failure message is returned.
+    /// Writes the changed scale, units, precision and text style to the drawing, in that order; a change that is set stays
+    /// set when the next one fails, and the failure message is returned.
     /// </summary>
     public OperationResult<bool> Apply()
     {
@@ -176,27 +197,41 @@ public class DrawingSettingsViewModel : ObservableObject
             OnPrecisionChanged();
         }
 
+        if (IsTextStyleDirty)
+        {
+            OperationResult<string> set = _drawingSettings.SetTextStyle(SelectedTextStyle!.Name);
+
+            if (!set.IsSuccess)
+                return OperationResult<bool>.Fail(set.Message ?? "");
+
+            _savedTextStyle = SelectedTextStyle.Name;
+            MarkCurrentTextStyle();
+        }
+
         return OperationResult<bool>.Ok(true);
     }
 
     /// <summary>
-    /// Reads the scales, units and precision of the active drawing. An unsaved scale stays selected while the drawing still
-    /// has it and an unsaved unit and precision stay, otherwise the drawing's own are selected; units that are not offered
-    /// select none and a precision out of the supported range leaves the field empty.
+    /// Reads the scales, units, precision and text styles of the active drawing. An unsaved scale or text style stays
+    /// selected while the drawing still has it and an unsaved unit and precision stay, otherwise the drawing's own are
+    /// selected; units that are not offered select none and a precision out of the supported range leaves the field empty.
     /// </summary>
     public void Load()
     {
         var draftScale = IsScaleDirty ? _selectedScale : null;
         var draftUnits = IsUnitsDirty ? _selectedUnits : null;
         var draftPrecision = IsPrecisionDirty ? _precisionText : null;
+        var draftTextStyle = IsTextStyleDirty ? _selectedTextStyle?.Name : null;
         var scales = _drawingSettings.GetScales();
         var units = scales.IsSuccess && scales.Result is not null ? _drawingSettings.GetUnits() : null;
         var precision = units is not null && units.IsSuccess && units.Result is not null ? _drawingSettings.GetPrecision() : null;
+        var textStyles = precision is not null && precision.IsSuccess ? _drawingSettings.GetTextStyles() : null;
 
         if (!scales.IsSuccess || scales.Result is null || units is null || !units.IsSuccess || units.Result is null
-            || precision is null || !precision.IsSuccess)
+            || precision is null || !precision.IsSuccess || textStyles is null || !textStyles.IsSuccess || textStyles.Result is null)
         {
             Scales.Clear();
+            TextStyles.Clear();
             _savedScale = null;
             _selectedScale = null;
             _savedUnits = null;
@@ -205,7 +240,12 @@ public class DrawingSettingsViewModel : ObservableObject
             _savedPrecision = null;
             _precisionText = "";
             _unsupportedPrecision = null;
-            _drawingFailure = (units is null ? scales.Message : precision is null ? units.Message : precision.Message) ?? "";
+            _savedTextStyle = null;
+            _selectedTextStyle = null;
+            _drawingFailure = (units is null ? scales.Message
+                : precision is null ? units.Message
+                : textStyles is null ? precision.Message
+                : textStyles.Message) ?? "";
         }
         else
         {
@@ -229,9 +269,15 @@ public class DrawingSettingsViewModel : ObservableObject
             _savedPrecision = isPrecisionSupported ? precision.Result : null;
             _unsupportedPrecision = isPrecisionSupported ? null : precision.Result;
             _precisionText = draftPrecision ?? _savedPrecision?.ToString(CultureInfo.InvariantCulture) ?? "";
+
+            LoadTextStyles(textStyles.Result.Styles);
+            _savedTextStyle = textStyles.Result.Current;
+            MarkCurrentTextStyle();
+            _selectedTextStyle = FindTextStyle(draftTextStyle) ?? FindTextStyle(_savedTextStyle);
             _drawingFailure = null;
         }
 
+        OnPropertyChanged(nameof(SelectedTextStyle));
         OnPropertyChanged(nameof(SelectedScale));
         OnPropertyChanged(nameof(SelectedUnits));
         OnPropertyChanged(nameof(HasUnsupportedUnits));
@@ -249,6 +295,9 @@ public class DrawingSettingsViewModel : ObservableObject
         foreach (var units in Units)
             units.OnLanguageChanged();
 
+        foreach (var style in TextStyles)
+            style.OnLanguageChanged();
+
         OnPropertyChanged(string.Empty);
     }
 
@@ -262,6 +311,27 @@ public class DrawingSettingsViewModel : ObservableObject
         var next = Math.Min(Math.Max(current + step, DrawingPrecision.Min), DrawingPrecision.Max);
         PrecisionText = next.ToString(CultureInfo.InvariantCulture);
     }
+
+    // The list is replaced only when the drawing's styles changed, so a refresh keeps the selection.
+    private void LoadTextStyles(IReadOnlyList<DrawingTextStyle> styles)
+    {
+        if (TextStyles.Select(s => (s.Name, s.Font)).SequenceEqual(styles.Select(s => (s.Name ?? "", s.Font ?? ""))))
+            return;
+
+        TextStyles.Clear();
+
+        foreach (var style in styles)
+            TextStyles.Add(new DrawingTextStyleOptionViewModel(style));
+    }
+
+    private void MarkCurrentTextStyle()
+    {
+        foreach (var style in TextStyles)
+            style.IsCurrent = string.Equals(style.Name, _savedTextStyle, StringComparison.Ordinal);
+    }
+
+    private DrawingTextStyleOptionViewModel? FindTextStyle(string? name) =>
+        name is null ? null : TextStyles.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
 
     private bool TryGetDraftPrecision(out int precision) =>
         int.TryParse(_precisionText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out precision)

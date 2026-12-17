@@ -28,6 +28,12 @@ namespace LP.Core.Interfaces
         /// <summary>Sets supported decimal places as the precision of the drawing's linear units; returns them.</summary>
         OperationResult<int> SetPrecision(int precision);
 
+        /// <summary>Returns the text styles of the drawing and the current one, which the application's texts use.</summary>
+        OperationResult<DrawingTextStyleList> GetTextStyles();
+
+        /// <summary>Makes a text style of the drawing current and gives it to every text of the application in the drawing; returns its name.</summary>
+        OperationResult<string> SetTextStyle(string name);
+
         /// <summary>
         /// Renames the drawing layers that hold lightning protectors or protection areas of the given kinds, all or none;
         /// a layer without such objects is left as it is. Returns the renames made, so they can be undone.

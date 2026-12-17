@@ -43,9 +43,12 @@ public static class LightningProtectorBlock
 
         OperationResult<bool> replaced = ReplaceAppearance(tr, db, id, settings.BlockSource);
 
-        return replaced.IsSuccess
-            ? OperationResult<ObjectId>.Ok(id)
-            : OperationResult<ObjectId>.Ok(id, string.Format(FallbackMessage, replaced.Message));
+        if (!replaced.IsSuccess)
+            return OperationResult<ObjectId>.Ok(id, string.Format(FallbackMessage, replaced.Message));
+
+        BlockAttributeHelper.SetTextStyle(tr, db, id, db.Textstyle);
+
+        return OperationResult<ObjectId>.Ok(id);
     }
 
     /// <summary>Replaces the look of the protector block definition with a source block, or with the built-in look.</summary>

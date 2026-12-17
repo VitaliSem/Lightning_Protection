@@ -79,6 +79,13 @@ public static class ProtectionAreaFinder
            .Select(entity => entity.LayerId)
     ];
 
+    /// <summary>Returns the labels of every protection area, also of the areas built before the build identifier.</summary>
+    public static List<ObjectId> GetLabelIds(Transaction tr, Database db) =>
+        GetAreaEntities(tr, db)
+            .Where(entity => entity is MText && ProtectionAreaXData.Read(entity) is not null)
+            .Select(entity => entity.ObjectId)
+            .ToList();
+
     // Areas are recognised by their extended data only, on whatever layer they are, so renaming the layers keeps them.
     private static IEnumerable<Entity> GetAreaEntities(Transaction tr, Database db)
     {

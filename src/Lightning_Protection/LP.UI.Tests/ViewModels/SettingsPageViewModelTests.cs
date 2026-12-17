@@ -781,6 +781,157 @@ public class SettingsPageViewModelTests
         Assert.Equal(SettingsStatus.Unsaved, page.Status);
     }
 
+    [Fact]
+    public void Load_ListsTheDrawingTextStylesWithTheCurrentOneSelectedAndMarked()
+    {
+        var page = Create();
+
+        Assert.Equal(["Standard", "GOST 2.304", "LP_TEXT"], page.Drawing.TextStyles.Select(s => s.Name));
+        Assert.Equal("Standard", page.Drawing.SelectedTextStyle?.Name);
+        Assert.Equal("Standard — txt.shx (current in drawing)", page.Drawing.SelectedTextStyle?.DisplayName);
+        Assert.Equal("LP_TEXT — Arial Narrow", TextStyle(page, "LP_TEXT").DisplayName);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Load_TextStylesFailure_DisablesTheDrawingSettingsAndShowsTheMessage()
+    {
+        _drawing.GetTextStylesFailure = "AutoCAD error while reading the drawing text styles.";
+
+        var page = Create();
+
+        Assert.False(page.Drawing.HasDrawing);
+        Assert.Empty(page.Drawing.TextStyles);
+        Assert.Null(page.Drawing.SelectedTextStyle);
+        Assert.Contains("AutoCAD error while reading the drawing text styles.", page.Drawing.DrawingWarningMessage);
+    }
+
+    [Fact]
+    public void Load_WithoutADrawing_ListsNoTextStyles()
+    {
+        _drawing.GetFailure = "No drawing is open.";
+
+        var page = Create();
+
+        Assert.Empty(page.Drawing.TextStyles);
+        Assert.Null(page.Drawing.SelectedTextStyle);
+    }
+
+    [Fact]
+    public void ChangingTheTextStyle_MarksUnsavedChanges_AndChangingItBackClearsThem()
+    {
+        var page = CreateOnDrawingTab();
+
+        page.Drawing.SelectedTextStyle = TextStyle(page, "GOST 2.304");
+
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Unsaved, page.Status);
+
+        page.Drawing.SelectedTextStyle = TextStyle(page, "Standard");
+
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Idle, page.Status);
+    }
+
+    [Fact]
+    public void Apply_SetsTheDrawingTextStyleOnlyWithoutSavingTheSettings()
+    {
+        var page = CreateOnDrawingTab();
+        page.Drawing.SelectedTextStyle = TextStyle(page, "GOST 2.304");
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("GOST 2.304", Assert.Single(_drawing.SetTextStyleCalls));
+        Assert.Empty(_drawing.SetCalls);
+        Assert.Empty(_drawing.SetUnitsCalls);
+        Assert.Empty(_drawing.SetPrecisionCalls);
+        Assert.Empty(_store.Saved);
+        Assert.False(page.IsDirty);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+        Assert.True(TextStyle(page, "GOST 2.304").IsCurrent);
+        Assert.False(TextStyle(page, "Standard").IsCurrent);
+    }
+
+    [Fact]
+    public void Apply_OfAnotherDrawingSetting_LeavesTheTextStyle()
+    {
+        var page = CreateOnDrawingTab();
+        page.Drawing.SelectedScale = "1:500";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_drawing.SetTextStyleCalls);
+    }
+
+    [Fact]
+    public void FailedTextStyleChange_KeepsTheDraftAndShowsTheMessage()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.SetTextStyleResult = OperationResult<string>.Fail("The drawing has no text style \"GOST 2.304\".");
+        page.Drawing.SelectedTextStyle = TextStyle(page, "GOST 2.304");
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal("GOST 2.304", page.Drawing.SelectedTextStyle?.Name);
+        Assert.True(page.IsDirty);
+        Assert.Equal(SettingsStatus.Failed, page.Status);
+        Assert.Contains("The drawing has no text style \"GOST 2.304\".", page.StatusText);
+    }
+
+    [Fact]
+    public void DropToDefault_LeavesTheTextStyle()
+    {
+        var page = CreateOnDrawingTab();
+        page.Drawing.SelectedTextStyle = TextStyle(page, "LP_TEXT");
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("LP_TEXT", page.Drawing.SelectedTextStyle?.Name);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_PicksUpTheTextStyleChangedInTheDrawing()
+    {
+        var page = CreateOnDrawingTab();
+        _drawing.CurrentTextStyle = "LP_TEXT";
+
+        page.Refresh();
+
+        Assert.Equal("LP_TEXT", page.Drawing.SelectedTextStyle?.Name);
+        Assert.True(TextStyle(page, "LP_TEXT").IsCurrent);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_KeepsAnUnsavedTextStyleTheDrawingStillHas()
+    {
+        var page = CreateOnDrawingTab();
+        page.Drawing.SelectedTextStyle = TextStyle(page, "LP_TEXT");
+
+        page.Refresh();
+
+        Assert.Equal("LP_TEXT", page.Drawing.SelectedTextStyle?.Name);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Refresh_DropsAnUnsavedTextStyleTheDrawingNoLongerHas()
+    {
+        var page = CreateOnDrawingTab();
+        page.Drawing.SelectedTextStyle = TextStyle(page, "LP_TEXT");
+        _drawing.TextStyles = [new DrawingTextStyle { Name = "Standard", Font = "txt.shx" }];
+
+        page.Refresh();
+
+        Assert.Equal(["Standard"], page.Drawing.TextStyles.Select(s => s.Name));
+        Assert.Equal("Standard", page.Drawing.SelectedTextStyle?.Name);
+        Assert.False(page.IsDirty);
+    }
+
+    private static DrawingTextStyleOptionViewModel TextStyle(SettingsPageViewModel page, string name) =>
+        page.Drawing.TextStyles.Single(s => s.Name == name);
+
     private static DrawingUnitOptionViewModel Units(SettingsPageViewModel page, string code) =>
         page.Drawing.Units.Single(u => u.Code == code);
 
