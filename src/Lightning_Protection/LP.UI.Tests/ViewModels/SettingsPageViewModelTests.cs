@@ -976,6 +976,293 @@ public class SettingsPageViewModelTests
         Assert.Empty(_store.Saved);
     }
 
+    // -------------------------------------------------------------------------
+    // Building: protector block
+    // -------------------------------------------------------------------------
+
+    private const string SourceDrawing = @"D:\Projects\LP\blocks\lp_symbols.dwg";
+
+    private const string EmptyDrawing = @"D:\Projects\LP\blocks\empty.dwg";
+
+    private static BlockSource StdSource =>
+        new() { DrawingPath = SourceDrawing, BlockName = "LP_ROD_STD", Handle = "1F3A" };
+
+    private SettingsPageViewModel CreateBrowsed(string path = SourceDrawing)
+    {
+        _drawing.BlockDefinitions[SourceDrawing] =
+        [
+            new BlockDefinitionInfo { Name = "LP_ROD_STD", Handle = "1F3A" },
+            new BlockDefinitionInfo { Name = "LP_ROD_TAGGED", Handle = "1F4B", AttributeTags = ["MARK", "name", "IS_ACTIVE"] },
+        ];
+        _drawing.BlockDefinitions[EmptyDrawing] = [];
+        _dialogs.OnAskDrawingOpenPath = _ => path;
+
+        var page = CreateOnBuildingTab();
+        page.Building.Block.BrowseCommand.Execute(null);
+
+        return page;
+    }
+
+    [Fact]
+    public void Load_ShowsTheSavedBlockNameAndSource()
+    {
+        var settings = new ApplicationSettings
+        {
+            Language = LanguageOption.EnglishCode, ProtectorBlockName = "MY_PROTECTOR", BlockSource = StdSource,
+        };
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(settings);
+
+        var block = CreateOnBuildingTab().Building.Block;
+
+        Assert.Equal("MY_PROTECTOR", block.Name);
+        Assert.True(block.IsExternal);
+        Assert.Equal(SourceDrawing, block.SourceDrawingPath);
+        Assert.Equal("LP_ROD_STD", block.SourceBlockName);
+        Assert.Equal("1F3A", block.SourceHandle);
+        Assert.True(block.IsDrawingHintVisible);
+    }
+
+    [Fact]
+    public void Load_Defaults_ShowTheBuiltInBlock()
+    {
+        var block = CreateOnBuildingTab().Building.Block;
+
+        Assert.Equal("LP_ROD_DEFAULT", block.Name);
+        Assert.True(block.IsBuiltIn);
+        Assert.False(block.ResetToBuiltInCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [InlineData("", "Enter a block name.")]
+    [InlineData("LP ", "The block name must not start or end with a space.")]
+    [InlineData("A|B", "The block name must not contain any of <>/\\\":;?*|,=`")]
+    [InlineData("*U1", "The block name must not start with *: such names belong to anonymous blocks.")]
+    public void InvalidBlockName_ShowsTheErrorAndBlocksApply(string name, string error)
+    {
+        var page = CreateOnBuildingTab();
+
+        page.Building.Block.Name = name;
+
+        Assert.Equal(error, page.Building.Block.NameError);
+        Assert.True(page.Building.HasError);
+        Assert.False(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void ChangingTheBlockName_MarksUnsavedChanges()
+    {
+        var page = CreateOnBuildingTab();
+
+        page.Building.Block.Name = "MY_PROTECTOR";
+
+        Assert.True(page.IsDirty);
+        Assert.True(page.ApplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Browse_ListsTheBlockDefinitionsOfTheDrawing()
+    {
+        var page = CreateBrowsed();
+        var block = page.Building.Block;
+
+        Assert.Equal(SourceDrawing, block.DrawingPath);
+        Assert.Equal(["LP_ROD_STD", "LP_ROD_TAGGED"], block.Definitions.Select(d => d.Name));
+        Assert.Equal("Block definitions in the drawing (2)", block.DefinitionsText);
+        Assert.False(block.HasNotice);
+        Assert.False(block.IsDrawingHintVisible);
+        Assert.False(block.AssignCommand.CanExecute(null));
+        Assert.Equal("Select a block in the list", block.AssignHint);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Browse_DrawingWithoutBlocks_WarnsAndKeepsTheCurrentBlock()
+    {
+        var page = CreateBrowsed(EmptyDrawing);
+        var block = page.Building.Block;
+
+        Assert.False(block.HasDefinitions);
+        Assert.True(block.HasNotice);
+        Assert.Equal(
+            "⚠ The drawing “empty.dwg” has no block definitions. Choose another drawing; the current block (LP_ROD_DEFAULT) is not changed.",
+            block.NoticeText);
+        Assert.True(block.IsBuiltIn);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void Browse_UnreadableDrawing_ShowsTheError()
+    {
+        _dialogs.OnAskDrawingOpenPath = _ => @"D:\missing.dwg";
+        var block = CreateOnBuildingTab().Building.Block;
+
+        block.BrowseCommand.Execute(null);
+
+        Assert.Equal("The blocks of the drawing could not be read: The drawing \"D:\\missing.dwg\" could not be read.", block.NoticeText);
+        Assert.False(block.HasDefinitions);
+    }
+
+    [Fact]
+    public void BrowseCancelled_KeepsTheShownDrawing()
+    {
+        var page = CreateBrowsed();
+        _dialogs.OnAskDrawingOpenPath = _ => null;
+
+        page.Building.Block.BrowseCommand.Execute(null);
+
+        Assert.Equal(SourceDrawing, page.Building.Block.DrawingPath);
+        Assert.Equal(2, page.Building.Block.Definitions.Count);
+    }
+
+    [Fact]
+    public void Assign_MakesTheSelectedBlockTheDraftLook()
+    {
+        var page = CreateBrowsed();
+        var block = page.Building.Block;
+        block.SelectedDefinition = block.Definitions[0];
+
+        block.AssignCommand.Execute(null);
+
+        Assert.True(block.IsExternal);
+        Assert.Equal(SourceDrawing, block.SourceDrawingPath);
+        Assert.Equal("1F3A", block.SourceHandle);
+        Assert.True(block.Definitions[0].IsAssigned);
+        Assert.False(block.Definitions[1].IsAssigned);
+        Assert.Equal("LP_ROD_DEFAULT", block.Name);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Assign_BlockWithApplicationAttributes_IsRefusedWithTheRemedy()
+    {
+        var page = CreateBrowsed();
+        var block = page.Building.Block;
+        block.SelectedDefinition = block.Definitions[1];
+
+        block.AssignCommand.Execute(null);
+
+        Assert.True(block.IsBuiltIn);
+        Assert.False(page.IsDirty);
+        Assert.Equal(
+            "The block “LP_ROD_TAGGED” has attributes of the application: name, IS_ACTIVE. "
+            + "Remove the duplicate attributes from the source block and save its drawing before using it.",
+            block.NoticeText);
+    }
+
+    [Fact]
+    public void ResetToBuiltIn_ClearsTheSource()
+    {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(
+            new ApplicationSettings { Language = LanguageOption.EnglishCode, BlockSource = StdSource });
+        var page = CreateOnBuildingTab();
+
+        page.Building.Block.ResetToBuiltInCommand.Execute(null);
+
+        Assert.True(page.Building.Block.IsBuiltIn);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void Apply_ChangesTheDrawingBlockThenSavesIt()
+    {
+        var page = CreateBrowsed();
+        var block = page.Building.Block;
+        block.Name = "MY_PROTECTOR";
+        block.SelectedDefinition = block.Definitions[0];
+        block.AssignCommand.Execute(null);
+
+        page.ApplyCommand.Execute(null);
+
+        var change = Assert.Single(_drawing.BlockChangeCalls);
+        Assert.Equal(("LP_ROD_DEFAULT", "MY_PROTECTOR"), (change.OldName, change.NewName));
+        Assert.Null(change.OldSource);
+        Assert.Equal(StdSource, change.NewSource);
+        var saved = Assert.Single(_store.Saved);
+        Assert.Equal("MY_PROTECTOR", saved.ProtectorBlockName);
+        Assert.Equal(StdSource, saved.BlockSource);
+        Assert.Equal(SettingsStatus.Saved, page.Status);
+        Assert.False(page.IsDirty);
+    }
+
+    [Fact]
+    public void ApplyOfALayerName_DoesNotChangeTheBlock()
+    {
+        var page = CreateOnBuildingTab();
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_drawing.BlockChangeCalls);
+        Assert.Single(_store.Saved);
+    }
+
+    [Fact]
+    public void FailedBlockChange_RenamesTheLayersBackAndSavesNothing()
+    {
+        var page = CreateOnBuildingTab();
+        _drawing.BlockChangeResults.Enqueue(OperationResult<bool>.Fail("The block \"MY_PROTECTOR\" already exists in the drawing."));
+        page.Building.ActiveProtectorsLayer.Name = "RODS";
+        page.Building.Block.Name = "MY_PROTECTOR";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Empty(_store.Saved);
+        Assert.Equal(2, _drawing.RenameCalls.Count);
+        Assert.Equal(
+            "✕ The settings were not saved. The protector block of the drawing was not changed: The block \"MY_PROTECTOR\" already exists in the drawing.",
+            page.StatusText);
+        Assert.True(page.IsDirty);
+    }
+
+    [Fact]
+    public void FailedSave_ChangesTheBlockBack()
+    {
+        var page = CreateOnBuildingTab();
+        _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
+        page.Building.Block.Name = "MY_PROTECTOR";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(2, _drawing.BlockChangeCalls.Count);
+        var back = _drawing.BlockChangeCalls[1];
+        Assert.Equal(("MY_PROTECTOR", "LP_ROD_DEFAULT"), (back.OldName, back.NewName));
+        Assert.Equal("✕ The settings were not saved. The folder is read-only.", page.StatusText);
+    }
+
+    [Fact]
+    public void FailedSaveAndBlockChangeBack_ShowsBothMessages()
+    {
+        var page = CreateOnBuildingTab();
+        _drawing.BlockChangeResults.Enqueue(OperationResult<bool>.Ok(true));
+        _drawing.BlockChangeResults.Enqueue(OperationResult<bool>.Fail("The drawing is locked."));
+        _store.SaveResult = OperationResult<ApplicationSettings>.Fail("The folder is read-only.");
+        page.Building.Block.Name = "MY_PROTECTOR";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(
+            "✕ The settings were not saved. The folder is read-only. The protector block of the drawing could not be changed back: The drawing is locked.",
+            page.StatusText);
+    }
+
+    [Fact]
+    public void DropToDefault_ResetsTheBlockWithoutSaving()
+    {
+        _store.LoadResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings
+        {
+            Language = LanguageOption.EnglishCode, ProtectorBlockName = "MY_PROTECTOR", BlockSource = StdSource,
+        });
+        _store.DefaultsResult = OperationResult<ApplicationSettings>.Ok(new ApplicationSettings { Language = LanguageOption.EnglishCode });
+        var page = CreateOnBuildingTab();
+
+        page.DropToDefaultCommand.Execute(null);
+
+        Assert.Equal("LP_ROD_DEFAULT", page.Building.Block.Name);
+        Assert.True(page.Building.Block.IsBuiltIn);
+        Assert.True(page.IsDirty);
+        Assert.Empty(_store.Saved);
+    }
+
     private const string ChosenDatabase = @"D:\Projects\LP\rods_catalog.sqlite";
 
     private static string DefaultDatabase => DatabasePathHelper.GetUserDatabasePath();

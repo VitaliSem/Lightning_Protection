@@ -53,4 +53,17 @@ public class InMemoryDrawingSettingsRepository : IDrawingSettingsRepository
 
     public OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames) =>
         OperationResult<IReadOnlyList<LayerRename>>.Ok([]);
+
+    // Any drawing named "empty" has no blocks; every other one lists sample definitions, one repeating an application attribute.
+    public OperationResult<IReadOnlyList<BlockDefinitionInfo>> GetBlockDefinitions(string drawingPath) =>
+        System.IO.Path.GetFileNameWithoutExtension(drawingPath).Equals("empty", StringComparison.OrdinalIgnoreCase)
+            ? OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Ok([])
+            : OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Ok(
+            [
+                new BlockDefinitionInfo { Name = "LP_ROD_STD", Handle = "1F3A" },
+                new BlockDefinitionInfo { Name = "LP_MAST_LATTICE", Handle = "1F42", AttributeTags = ["MARK"] },
+                new BlockDefinitionInfo { Name = "LP_ROD_TAGGED", Handle = "1F4B", AttributeTags = ["NAME"] },
+            ]);
+
+    public OperationResult<bool> ChangeProtectorBlock(ProtectorBlockChange change) => OperationResult<bool>.Ok(false);
 }

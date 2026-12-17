@@ -17,6 +17,15 @@
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
+            <!-- A small rounded label: built in, from a drawing, the assigned definition -->
+            <Style x:Key="Chip" TargetType="Border">
+                <Setter Property="CornerRadius" Value="9" />
+                <Setter Property="Padding" Value="7,1" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="#EEF0F2" />
+                <Setter Property="TextElement.FontSize" Value="10.5" />
+            </Style>
+
             <!-- One layer name: the input and its error below, bound to a LayerNameFieldViewModel -->
             <DataTemplate x:Key="LayerNameField" DataType="{x:Type vm:LayerNameFieldViewModel}">
                 <StackPanel>
@@ -32,50 +41,202 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- Building: the layers new protectors and areas are drawn on, saved in the user profile -->
-    <Border Style="{StaticResource Card}">
-        <StackPanel>
-            <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
-                <TextBlock Text="{loc:Loc Settings_BuildingCard}" FontWeight="SemiBold" />
-            </Border>
-            <StackPanel Margin="10">
-                <!-- Two columns as in the mockup: one row for the protectors, one for the areas and their labels -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="8" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+    <StackPanel>
+        <!-- Building: the layers new protectors and areas are drawn on, saved in the user profile -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <TextBlock Text="{loc:Loc Settings_BuildingCard}" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Margin="10">
+                    <!-- Two columns as in the mockup: one row for the protectors, one for the areas and their labels -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Loc Settings_ActiveProtectorsLayer}" Style="{StaticResource FieldLabel}" />
-                        <ContentControl Content="{Binding ActiveProtectorsLayer}" ContentTemplate="{StaticResource LayerNameField}"
-                                        Focusable="False" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Loc Settings_InactiveProtectorsLayer}" Style="{StaticResource FieldLabel}" />
-                        <ContentControl Content="{Binding InactiveProtectorsLayer}" ContentTemplate="{StaticResource LayerNameField}"
-                                        Focusable="False" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="0">
-                        <TextBlock Text="{loc:Loc Settings_ProtectionAreasLayer}" Style="{StaticResource FieldLabel}" />
-                        <ContentControl Content="{Binding ProtectionAreasLayer}" ContentTemplate="{StaticResource LayerNameField}"
-                                        Focusable="False" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="2">
-                        <TextBlock Text="{loc:Loc Settings_ProtectionAreaLabelsLayer}" Style="{StaticResource FieldLabel}" />
-                        <ContentControl Content="{Binding ProtectionAreaLabelsLayer}" ContentTemplate="{StaticResource LayerNameField}"
-                                        Focusable="False" />
-                    </StackPanel>
-                </Grid>
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="{loc:Loc Settings_ActiveProtectorsLayer}" Style="{StaticResource FieldLabel}" />
+                            <ContentControl Content="{Binding ActiveProtectorsLayer}" ContentTemplate="{StaticResource LayerNameField}"
+                                            Focusable="False" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="{loc:Loc Settings_InactiveProtectorsLayer}" Style="{StaticResource FieldLabel}" />
+                            <ContentControl Content="{Binding InactiveProtectorsLayer}" ContentTemplate="{StaticResource LayerNameField}"
+                                            Focusable="False" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0">
+                            <TextBlock Text="{loc:Loc Settings_ProtectionAreasLayer}" Style="{StaticResource FieldLabel}" />
+                            <ContentControl Content="{Binding ProtectionAreasLayer}" ContentTemplate="{StaticResource LayerNameField}"
+                                            Focusable="False" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="2">
+                            <TextBlock Text="{loc:Loc Settings_ProtectionAreaLabelsLayer}" Style="{StaticResource FieldLabel}" />
+                            <ContentControl Content="{Binding ProtectionAreaLabelsLayer}" ContentTemplate="{StaticResource LayerNameField}"
+                                            Focusable="False" />
+                        </StackPanel>
+                    </Grid>
 
-                <TextBlock Text="{loc:Loc Settings_BuildingHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                    <TextBlock Text="{loc:Loc Settings_BuildingHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </Border>
+        </Border>
+
+        <!-- The lightning protector block: its name and look, the built-in one or a block of another drawing -->
+        <Border Style="{StaticResource Card}" Margin="0,10,0,0" DataContext="{Binding Block}">
+            <StackPanel>
+                <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{loc:Loc Settings_ProtectorBlockCard}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding DefaultText}" Style="{StaticResource HintText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Margin="10">
+                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockName}" Style="{StaticResource FieldLabel}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="8,0,0,0"
+                                Command="{Binding ResetToBuiltInCommand}" AutomationProperties.Name="Back to the built-in block"
+                                Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Loc Settings_ProtectorBlockResetToBuiltIn}" />
+                        </Button>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Margin="8,0,0,0"
+                                Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Loc Settings_ProtectorBlockBuiltInChip}" />
+                        </Border>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Margin="8,0,0,0" Background="{StaticResource AccentLightBrush}"
+                                Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{loc:Loc Settings_ProtectorBlockExternalChip}" />
+                        </Border>
+                        <TextBox Style="{StaticResource Input}" MaxWidth="240" HorizontalAlignment="Left" MinWidth="240" FontFamily="Consolas"
+                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Protector block name" />
+                    </DockPanel>
+                    <Border Margin="0,6,0,0" Style="{StaticResource ErrorBox}"
+                            Visibility="{Binding HasNameError, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding NameError}" FontSize="11.5" TextWrapping="Wrap" AutomationProperties.Name="Protector block name error" />
+                    </Border>
+
+                    <!-- Where the look of the block comes from -->
+                    <Grid Margin="0,8,0,0" Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{loc:Loc Settings_ProtectorBlockSource}" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="1" Text="{loc:Loc Settings_ProtectorBlockBuiltInSource}" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0" Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{loc:Loc Settings_ProtectorBlockSourceDrawing}" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SourceDrawingPath}" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding SourceDrawingPath}" AutomationProperties.Name="Protector block source drawing" />
+                        <TextBlock Grid.Row="1" Text="{loc:Loc Settings_ProtectorBlockSourceBlock}" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SourceBlockName}" FontFamily="Consolas" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="2" Text="{loc:Loc Settings_ProtectorBlockSourceHandle}" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SourceHandle}" FontFamily="Consolas" Margin="0,3,0,0" />
+                    </Grid>
+                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockHint}" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+
+                    <!-- Choosing a block of another drawing -->
+                    <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,8" Padding="0,12,0,0">
+                        <TextBlock Text="{loc:Loc Settings_ProtectorBlockPickHeader}" FontWeight="SemiBold" FontSize="12.5" />
+                    </Border>
+                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockDrawing}" Style="{StaticResource FieldLabel}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="8,0,0,0"
+                                Command="{Binding BrowseCommand}" AutomationProperties.Name="Browse source drawing">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconPath}" Data="{StaticResource IconFolder}" Margin="0,0,5,0" />
+                                <TextBlock Text="{loc:Loc Settings_ProtectorBlockBrowse}" />
+                            </StackPanel>
+                        </Button>
+                        <TextBox Style="{StaticResource Input}" Text="{Binding DrawingPath, Mode=OneWay}" IsReadOnly="True"
+                                 VerticalContentAlignment="Center" AutomationProperties.Name="Source drawing" />
+                    </DockPanel>
+                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockChooseDrawing}" Style="{StaticResource HintText}" Margin="0,6,0,0"
+                               Visibility="{Binding IsDrawingHintVisible, Converter={StaticResource BoolToVisibility}}" />
+                    <Border Margin="0,8,0,0" Style="{StaticResource InfoBox}"
+                            Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding NoticeText}" FontSize="11.5" TextWrapping="Wrap" AutomationProperties.Name="Protector block notice" />
+                    </Border>
+
+                    <StackPanel Visibility="{Binding HasDefinitions, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding DefinitionsText}" Style="{StaticResource FieldLabel}" Margin="0,10,0,4" />
+                        <Border Style="{StaticResource Card}" MaxHeight="170">
+                            <DataGrid AutomationProperties.Name="Block definitions"
+                                      ItemsSource="{Binding Definitions}" SelectedItem="{Binding SelectedDefinition}"
+                                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                                      HeadersVisibility="Column" GridLinesVisibility="None"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False" CanUserReorderColumns="False"
+                                      Background="White" BorderThickness="0" FontSize="12"
+                                      ColumnHeaderStyle="{StaticResource GridHeader}"
+                                      CellStyle="{StaticResource GridCell}"
+                                      RowStyle="{StaticResource GridRow}"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="30">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <RadioButton HorizontalAlignment="Center" IsHitTestVisible="False" Focusable="False"
+                                                             IsChecked="{Binding IsSelected, Mode=OneWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="{loc:Loc Settings_ProtectorBlockName}" Binding="{Binding Name}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="Consolas" />
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="{loc:Loc Settings_ProtectorBlockHandle}" Binding="{Binding Handle}" Width="90">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontFamily" Value="Consolas" />
+                                                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Chip}" Background="{StaticResource AccentLightBrush}" HorizontalAlignment="Left"
+                                                        Visibility="{Binding IsAssigned, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockAssignedChip}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Style="{StaticResource BtnPrimary}" Command="{Binding AssignCommand}"
+                                    AutomationProperties.Name="Assign as the default block">
+                                <TextBlock Text="{loc:Loc Settings_ProtectorBlockAssign}" />
+                            </Button>
+                            <TextBlock Text="{Binding AssignHint}" Style="{StaticResource HintText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{loc:Loc Settings_ProtectorBlockSavedHint}" Style="{StaticResource HintText}" Margin="0,10,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
 
 </UserControl>

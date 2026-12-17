@@ -67,15 +67,19 @@ public class DialogService(Window owner) : IDialogService
         return dialog.ShowDialog(_owner) == true ? dialog.FileName : null;
     }
 
-    public string? AskDatabaseOpenPath(string currentPath)
+    public string? AskDatabaseOpenPath(string currentPath) => AskOpenPath(currentPath, Strings.Settings_DatabaseFilter);
+
+    public string? AskDrawingOpenPath(string currentPath) => AskOpenPath(currentPath, Strings.Settings_ProtectorBlockDrawingFilter);
+
+    private string? AskOpenPath(string currentPath, string filter)
     {
-        var folder = Path.GetDirectoryName(currentPath);
+        var folder = string.IsNullOrEmpty(currentPath) ? null : Path.GetDirectoryName(currentPath);
 
         var dialog = new OpenFileDialog
         {
-            FileName = Path.GetFileName(currentPath),
+            FileName = string.IsNullOrEmpty(currentPath) ? "" : Path.GetFileName(currentPath),
             InitialDirectory = Directory.Exists(folder) ? folder : "",
-            Filter = Strings.Settings_DatabaseFilter,
+            Filter = filter,
             CheckFileExists = true,
             Multiselect = false
         };

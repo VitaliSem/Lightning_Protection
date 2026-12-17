@@ -17,6 +17,11 @@ namespace LP.Core.Constants
         public const string HeightPrefix = "h=";
         public const string BaseHeightPrefix = "h0=";
 
+        public static readonly IReadOnlyList<string> AllTags = new[]
+        {
+            Number, Name, HeightM, BaseHeightM, Title, Type, Description, IsActive, DbIdentifier
+        };
+
         public static readonly IReadOnlyList<string> EditableTags = new[]
         {
             Name, Title, Type, HeightM, BaseHeightM, Description, IsActive

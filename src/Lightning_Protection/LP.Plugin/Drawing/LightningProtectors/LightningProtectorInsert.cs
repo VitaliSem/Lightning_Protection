@@ -20,7 +20,7 @@ public static class LightningProtectorInsert
     /// </summary>
     public static OperationResult<LightningProtectorBlockData> Insert(Transaction tr, Database db, LightningProtectorInsertDto dto)
     {
-        ObjectId btrId = LightningProtectorBlock.EnsureDefinition(tr, db);
+        ApplicationSettings settings = PluginSettings.Load();
 
         OperationResult<LightningProtectorBlockData> result = LightningProtectorBlockService.Create(
             new LightningProtectorBlockCreateDto
@@ -38,15 +38,16 @@ public static class LightningProtectorInsert
         if (!result.IsSuccess)
             return result;
 
-        ApplicationSettings settings = PluginSettings.Load();
         OperationResult<ObjectId> layer = LightningProtectorLayer.Ensure(tr, db, settings, isActive: true);
 
         if (!layer.IsSuccess)
             return OperationResult<LightningProtectorBlockData>.Fail(layer.Message, layer.Exception);
 
+        OperationResult<ObjectId> definition = LightningProtectorBlock.EnsureDefinition(tr, db, settings);
+
         BlockHelper.InsertAnnotativeBlock(tr, db, new BlockInsertDto
         {
-            BlockId = btrId,
+            BlockId = definition.Result,
             Position = new Point3d(dto.Position.X, dto.Position.Y, dto.Position.Z),
             Layer = settings.ActiveProtectorsLayer,
             AttributeValues = LightningProtectorBlockService.ToAttributeValues(result.Result),
@@ -54,6 +55,6 @@ public static class LightningProtectorInsert
             AnnotationScale = db.Cannoscale.Name,
         });
 
-        return result;
+        return definition.Message is null ? result : OperationResult<LightningProtectorBlockData>.Ok(result.Result, definition.Message);
     }
 }

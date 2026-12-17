@@ -7,22 +7,22 @@ using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.UI.Infrastructure;
 using LP.UI.Resources;
+using LP.UI.Services;
 
 namespace LP.UI.ViewModels.Settings.Tabs;
 
-/// <summary>
-/// The Building tab: the layer names of the application settings that new lightning protectors and protection areas
-/// are drawn on. A changed name also renames the drawing layer that holds protectors or areas of its kind.
-/// </summary>
+/// <summary>The Building tab: the layer names new lightning protectors and areas are drawn on, and the protector block.</summary>
 public class BuildingSettingsViewModel : ObservableObject
 {
     private readonly IDrawingSettingsRepository _drawingSettings;
     private readonly Action _changed;
 
-    public BuildingSettingsViewModel(IDrawingSettingsRepository drawingSettings, Action changed)
+    public BuildingSettingsViewModel(IDrawingSettingsRepository drawingSettings, IDialogService dialogService, Action changed)
     {
         _drawingSettings = drawingSettings ?? throw new ArgumentNullException(nameof(drawingSettings));
         _changed = changed;
+
+        Block = new ProtectorBlockSettingsViewModel(drawingSettings, dialogService, OnBlockChanged);
 
         ActiveProtectorsLayer = new LayerNameFieldViewModel(BuildingLayer.ActiveProtectors, OnLayerNameChanged);
         InactiveProtectorsLayer = new LayerNameFieldViewModel(BuildingLayer.InactiveProtectors, OnLayerNameChanged);
@@ -44,6 +44,11 @@ public class BuildingSettingsViewModel : ObservableObject
 
     public bool HasLayerError => LayerFields.Any(f => f.HasError);
 
+    public ProtectorBlockSettingsViewModel Block { get; }
+
+    // A layer name or the block name that cannot be applied.
+    public bool HasError => HasLayerError || Block.HasNameError;
+
     // Shows saved or default settings without marking a change.
     public void Show(ApplicationSettings settings)
     {
@@ -51,12 +56,16 @@ public class BuildingSettingsViewModel : ObservableObject
             field.Reset(settings.GetLayer(field.Layer));
 
         ValidateLayerNames();
+        Block.Show(settings);
+        OnPropertyChanged(nameof(HasError));
     }
 
     public void WriteTo(ApplicationSettings draft)
     {
         foreach (var field in LayerFields)
             draft.SetLayer(field.Layer, field.Name);
+
+        Block.WriteTo(draft);
     }
 
     /// <summary>
@@ -95,11 +104,21 @@ public class BuildingSettingsViewModel : ObservableObject
     }
 
     // The error texts are read again in the new language.
-    public void OnLanguageChanged() => ValidateLayerNames();
+    public void OnLanguageChanged()
+    {
+        ValidateLayerNames();
+        Block.OnLanguageChanged();
+    }
 
     private void OnLayerNameChanged()
     {
         ValidateLayerNames();
+        _changed();
+    }
+
+    private void OnBlockChanged()
+    {
+        OnPropertyChanged(nameof(HasError));
         _changed();
     }
 
@@ -118,6 +137,7 @@ public class BuildingSettingsViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(HasLayerError));
+        OnPropertyChanged(nameof(HasError));
     }
 
     private static string DescribeLayerNameError(LayerNameError error, string name) => error switch

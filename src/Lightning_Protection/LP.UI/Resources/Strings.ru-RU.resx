@@ -961,4 +961,106 @@
   <data name="Protectors_RecordUpdatedLinkedNot" xml:space="preserve">
     <value> Запись «{0}» в базе данных обновлена, но другие молниеприёмники этой записи не обновлены: {1}</value>
   </data>
+  <data name="Settings_ProtectorBlockCard" xml:space="preserve">
+    <value>Блок молниеприёмника</value>
+  </data>
+  <data name="Settings_ProtectorBlockDefault" xml:space="preserve">
+    <value>по умолчанию — встроенный {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockName" xml:space="preserve">
+    <value>Имя блока</value>
+  </data>
+  <data name="Settings_ProtectorBlockBuiltInChip" xml:space="preserve">
+    <value>встроенный</value>
+  </data>
+  <data name="Settings_ProtectorBlockExternalChip" xml:space="preserve">
+    <value>из чертежа</value>
+  </data>
+  <data name="Settings_ProtectorBlockResetToBuiltIn" xml:space="preserve">
+    <value>↺ Вернуть встроенный блок</value>
+  </data>
+  <data name="Settings_ProtectorBlockSource" xml:space="preserve">
+    <value>Источник</value>
+  </data>
+  <data name="Settings_ProtectorBlockBuiltInSource" xml:space="preserve">
+    <value>Встроенное определение приложения</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceDrawing" xml:space="preserve">
+    <value>Чертёж-источник</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceHandle" xml:space="preserve">
+    <value>Handle определения</value>
+  </data>
+  <data name="Settings_ProtectorBlockHint" xml:space="preserve">
+    <value>Блок используется при вставке и отображении молниеприёмников в текущем чертеже. При применении блок молниеприёмника в чертеже переименовывается, а выбранный блок заменяет его определение; значения атрибутов молниеприёмников сохраняются.</value>
+  </data>
+  <data name="Settings_ProtectorBlockPickHeader" xml:space="preserve">
+    <value>Выбрать блок из другого чертежа</value>
+  </data>
+  <data name="Settings_ProtectorBlockDrawing" xml:space="preserve">
+    <value>Чертёж-источник (.dwg)</value>
+  </data>
+  <data name="Settings_ProtectorBlockBrowse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="Settings_ProtectorBlockDrawingFilter" xml:space="preserve">
+    <value>Чертёж AutoCAD (*.dwg)|*.dwg</value>
+  </data>
+  <data name="Settings_ProtectorBlockChooseDrawing" xml:space="preserve">
+    <value>Выберите чертёж, чтобы увидеть доступные в нём определения блоков.</value>
+  </data>
+  <data name="Settings_ProtectorBlockDefinitions" xml:space="preserve">
+    <value>Определения блоков в чертеже ({0})</value>
+  </data>
+  <data name="Settings_ProtectorBlockHandle" xml:space="preserve">
+    <value>Handle</value>
+  </data>
+  <data name="Settings_ProtectorBlockAssignedChip" xml:space="preserve">
+    <value>по умолчанию</value>
+  </data>
+  <data name="Settings_ProtectorBlockAssign" xml:space="preserve">
+    <value>Назначить блоком по умолчанию</value>
+  </data>
+  <data name="Settings_ProtectorBlockSelectHint" xml:space="preserve">
+    <value>Выберите блок в списке</value>
+  </data>
+  <data name="Settings_ProtectorBlockApplyHint" xml:space="preserve">
+    <value>Изменение вступит в силу после «Применить»</value>
+  </data>
+  <data name="Settings_ProtectorBlockSavedHint" xml:space="preserve">
+    <value>В настройках сохраняются путь к чертежу-источнику, имя блока и его handle.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNoBlocks" xml:space="preserve">
+    <value>⚠ В чертеже «{0}» нет определений блоков. Выберите другой чертёж — текущий блок ({1}) не изменён.</value>
+  </data>
+  <data name="Settings_ProtectorBlockLoadFailed" xml:space="preserve">
+    <value>Не удалось прочитать блоки чертежа: {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockConflict" xml:space="preserve">
+    <value>В блоке «{0}» есть атрибуты приложения: {1}. Удалите повторяющиеся атрибуты из исходного блока и сохраните его чертёж, прежде чем использовать блок.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameEmpty" xml:space="preserve">
+    <value>Введите имя блока.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameSpaces" xml:space="preserve">
+    <value>Имя блока не должно начинаться или заканчиваться пробелом.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameTooLong" xml:space="preserve">
+    <value>Имя блока должно быть не длиннее {0} символов.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameInvalid" xml:space="preserve">
+    <value>Имя блока не должно содержать символы {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameAnonymous" xml:space="preserve">
+    <value>Имя блока не должно начинаться с {0}: такие имена у анонимных блоков.</value>
+  </data>
+  <data name="Settings_ProtectorBlockChangeFailed" xml:space="preserve">
+    <value>Блок молниеприёмника в чертеже не изменён: {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockChangeBackFailed" xml:space="preserve">
+    <value>{0} Не удалось вернуть прежний блок молниеприёмника в чертеже: {1}</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceBlock" xml:space="preserve">
+    <value>Блок-источник</value>
+  </data>
 </root>

@@ -4,6 +4,7 @@ using LP.Core.Interfaces;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
 using LP.Plugin.Acad;
+using LP.Plugin.Settings;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 using AcException = Autodesk.AutoCAD.Runtime.Exception;
 
@@ -213,7 +214,7 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
 
         try
         {
-            return DocumentHelper.ChangeDrawing(doc, tr => BuildingLayerRename.Rename(tr, doc.Database, renames));
+            return DocumentHelper.ChangeDrawing(doc, tr => BuildingLayerRename.Rename(tr, doc.Database, renames, PluginSettings.Load().ProtectorBlockName));
         }
         catch (AcException ex)
         {
@@ -223,6 +224,58 @@ public class AcadDrawingSettingsRepository : IDrawingSettingsRepository
         catch (Exception ex)
         {
             return OperationResult<IReadOnlyList<LayerRename>>.Fail("Error while renaming the drawing layers: " + ex.Message, ex);
+        }
+    }
+
+    public OperationResult<IReadOnlyList<BlockDefinitionInfo>> GetBlockDefinitions(string drawingPath)
+    {
+        OperationResult<Database> opened = SideDatabaseHelper.Open(drawingPath);
+
+        if (!opened.IsSuccess)
+            return OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Fail(opened.Message, opened.Exception);
+
+        try
+        {
+            using Database db = opened.Result;
+            using Transaction tr = db.TransactionManager.StartTransaction();
+
+            List<BlockDefinitionInfo> definitions = BlockHelper.GetDefinitions(tr, db);
+
+            tr.Commit();
+
+            return OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Ok(definitions);
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Fail(
+                $"AutoCAD error while reading the blocks of \"{drawingPath}\": {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Fail(
+                $"Error while reading the blocks of \"{drawingPath}\": {ex.Message}", ex);
+        }
+    }
+
+    public OperationResult<bool> ChangeProtectorBlock(ProtectorBlockChange change)
+    {
+        Document? doc = AcApp.DocumentManager.MdiActiveDocument;
+
+        if (doc is null || change.IsEmpty)
+            return OperationResult<bool>.Ok(false);
+
+        try
+        {
+            return DocumentHelper.ChangeDrawing(doc, tr => ProtectorBlockChangeApply.Apply(tr, doc.Database, change));
+        }
+        catch (AcException ex)
+        {
+            return OperationResult<bool>.Fail(
+                $"AutoCAD error while changing the protector block: {ex.ErrorStatus} - {ex.Message}", ex);
+        }
+        catch (Exception ex)
+        {
+            return OperationResult<bool>.Fail("Error while changing the protector block: " + ex.Message, ex);
         }
     }
 }

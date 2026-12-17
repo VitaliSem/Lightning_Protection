@@ -56,6 +56,25 @@ public class SettingsPageTests
         });
 
     [Fact]
+    public void BuildingTab_ShowsTheProtectorBlockCard() =>
+        WithWindow((page, window) =>
+        {
+            page.IsBuildingTabSelected = true;
+            Pump();
+
+            var name = Named<TextBox>(window, "Protector block name");
+            Assert.Equal("LP_ROD_DEFAULT", name.Text);
+            Assert.True(Named<Button>(window, "Browse source drawing").IsEnabled);
+            Assert.False(Named<Button>(window, "Back to the built-in block").IsVisible);
+
+            name.Text = "MY_PROTECTOR";
+            Pump();
+
+            Assert.Equal("MY_PROTECTOR", page.Building.Block.Name);
+            Assert.True(page.IsDirty);
+        });
+
+    [Fact]
     public void DatabaseTab_ShowsTheDatabaseFileAndItsConnection() =>
         WithWindow((page, window) =>
         {

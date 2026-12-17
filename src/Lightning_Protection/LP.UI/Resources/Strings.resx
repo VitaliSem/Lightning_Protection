@@ -961,4 +961,106 @@
   <data name="Protectors_RecordUpdatedLinkedNot" xml:space="preserve">
     <value> Database record “{0}” updated, but the other lightning protectors of the record were not: {1}</value>
   </data>
+  <data name="Settings_ProtectorBlockCard" xml:space="preserve">
+    <value>Lightning protector block</value>
+  </data>
+  <data name="Settings_ProtectorBlockDefault" xml:space="preserve">
+    <value>default: built-in {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockName" xml:space="preserve">
+    <value>Block name</value>
+  </data>
+  <data name="Settings_ProtectorBlockBuiltInChip" xml:space="preserve">
+    <value>built-in</value>
+  </data>
+  <data name="Settings_ProtectorBlockExternalChip" xml:space="preserve">
+    <value>from drawing</value>
+  </data>
+  <data name="Settings_ProtectorBlockResetToBuiltIn" xml:space="preserve">
+    <value>↺ Back to the built-in block</value>
+  </data>
+  <data name="Settings_ProtectorBlockSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Settings_ProtectorBlockBuiltInSource" xml:space="preserve">
+    <value>Built-in definition of the application</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceDrawing" xml:space="preserve">
+    <value>Source drawing</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceHandle" xml:space="preserve">
+    <value>Definition handle</value>
+  </data>
+  <data name="Settings_ProtectorBlockHint" xml:space="preserve">
+    <value>The block is used to insert and show the lightning protectors of the current drawing. Apply renames the protector block of the drawing and replaces its look with the chosen block; the lightning protectors keep their attribute values.</value>
+  </data>
+  <data name="Settings_ProtectorBlockPickHeader" xml:space="preserve">
+    <value>Choose a block from another drawing</value>
+  </data>
+  <data name="Settings_ProtectorBlockDrawing" xml:space="preserve">
+    <value>Source drawing (.dwg)</value>
+  </data>
+  <data name="Settings_ProtectorBlockBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Settings_ProtectorBlockDrawingFilter" xml:space="preserve">
+    <value>AutoCAD drawing (*.dwg)|*.dwg</value>
+  </data>
+  <data name="Settings_ProtectorBlockChooseDrawing" xml:space="preserve">
+    <value>Choose a drawing to see its block definitions.</value>
+  </data>
+  <data name="Settings_ProtectorBlockDefinitions" xml:space="preserve">
+    <value>Block definitions in the drawing ({0})</value>
+  </data>
+  <data name="Settings_ProtectorBlockHandle" xml:space="preserve">
+    <value>Handle</value>
+  </data>
+  <data name="Settings_ProtectorBlockAssignedChip" xml:space="preserve">
+    <value>default</value>
+  </data>
+  <data name="Settings_ProtectorBlockAssign" xml:space="preserve">
+    <value>Assign as the default block</value>
+  </data>
+  <data name="Settings_ProtectorBlockSelectHint" xml:space="preserve">
+    <value>Select a block in the list</value>
+  </data>
+  <data name="Settings_ProtectorBlockApplyHint" xml:space="preserve">
+    <value>The change takes effect after Apply</value>
+  </data>
+  <data name="Settings_ProtectorBlockSavedHint" xml:space="preserve">
+    <value>The settings keep the path of the source drawing, the block name and its handle.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNoBlocks" xml:space="preserve">
+    <value>⚠ The drawing “{0}” has no block definitions. Choose another drawing; the current block ({1}) is not changed.</value>
+  </data>
+  <data name="Settings_ProtectorBlockLoadFailed" xml:space="preserve">
+    <value>The blocks of the drawing could not be read: {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockConflict" xml:space="preserve">
+    <value>The block “{0}” has attributes of the application: {1}. Remove the duplicate attributes from the source block and save its drawing before using it.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameEmpty" xml:space="preserve">
+    <value>Enter a block name.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameSpaces" xml:space="preserve">
+    <value>The block name must not start or end with a space.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameTooLong" xml:space="preserve">
+    <value>The block name must be at most {0} characters.</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameInvalid" xml:space="preserve">
+    <value>The block name must not contain any of {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockNameAnonymous" xml:space="preserve">
+    <value>The block name must not start with {0}: such names belong to anonymous blocks.</value>
+  </data>
+  <data name="Settings_ProtectorBlockChangeFailed" xml:space="preserve">
+    <value>The protector block of the drawing was not changed: {0}</value>
+  </data>
+  <data name="Settings_ProtectorBlockChangeBackFailed" xml:space="preserve">
+    <value>{0} The protector block of the drawing could not be changed back: {1}</value>
+  </data>
+  <data name="Settings_ProtectorBlockSourceBlock" xml:space="preserve">
+    <value>Source block</value>
+  </data>
 </root>

@@ -33,5 +33,11 @@ namespace LP.Core.Interfaces
         /// a layer without such objects is left as it is. Returns the renames made, so they can be undone.
         /// </summary>
         OperationResult<IReadOnlyList<LayerRename>> RenameLayers(IReadOnlyList<LayerRename> renames);
+
+        /// <summary>Returns the block definitions of another drawing that can become the protector block, read without opening it in the editor.</summary>
+        OperationResult<IReadOnlyList<BlockDefinitionInfo>> GetBlockDefinitions(string drawingPath);
+
+        /// <summary>Renames the drawing's protector block and replaces its look, all or none, keeping every protector.</summary>
+        OperationResult<bool> ChangeProtectorBlock(ProtectorBlockChange change);
     }
 }

@@ -65,6 +65,16 @@ internal class FakeDialogService : IDialogService
         return OnAskDatabaseOpenPath(currentPath);
     }
 
+    public Func<string, string?> OnAskDrawingOpenPath { get; set; } = _ => null;
+
+    public List<string> DrawingOpenPaths { get; } = [];
+
+    public string? AskDrawingOpenPath(string currentPath)
+    {
+        DrawingOpenPaths.Add(currentPath);
+        return OnAskDrawingOpenPath(currentPath);
+    }
+
     public Func<LightningProtectorCatalogViewModel, bool> OnShowCatalog { get; set; } = _ => false;
 
     public List<LightningProtectorCatalogViewModel> CatalogDialogs { get; } = [];

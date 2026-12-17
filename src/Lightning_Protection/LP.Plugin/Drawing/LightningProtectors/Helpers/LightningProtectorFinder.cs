@@ -6,6 +6,7 @@ using LP.Core.Models.Base;
 using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Models.Blocks;
+using LP.Plugin.Settings;
 
 namespace LP.Plugin.Drawing.LightningProtectors.Helpers;
 
@@ -18,15 +19,15 @@ public static class LightningProtectorFinder
     private const string NoNumberMessage = "The selected lightning protector has no valid number.";
 
     /// <summary>
-    /// Returns all lightning protector references in model space and layouts with their attribute values,
-    /// insertion points and, for references in paper space, the name of their layout.
+    /// Returns all references of the lightning protector block named in the settings, in model space and layouts, with their
+    /// attribute values, insertion points and, for references in paper space, the name of their layout.
     /// </summary>
     public static List<LightningProtectorReferenceDto> FindAll(Transaction tr, Database db)
     {
         var protectors = new List<LightningProtectorReferenceDto>();
         ObjectId modelSpaceId = SymbolUtilityServices.GetBlockModelSpaceId(db);
 
-        foreach (ObjectId refId in BlockHelper.FindBlockReferences(tr, db, LightningProtectorBlockService.BlockName))
+        foreach (ObjectId refId in BlockHelper.FindBlockReferences(tr, db, PluginSettings.Load().ProtectorBlockName))
         {
             var br = (BlockReference)tr.GetObject(refId, OpenMode.ForRead);
 

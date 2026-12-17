@@ -309,6 +309,118 @@ public class JsonSettingsStoreTests : IDisposable
     }
 
     // -------------------------------------------------------------------------
+    // Protector block
+    // -------------------------------------------------------------------------
+
+    private static BlockSource ExternalSource() =>
+        new BlockSource { DrawingPath = @"D:\Blocks\lp_symbols.dwg", BlockName = "LP_ROD_STD", Handle = "1F3A" };
+
+    [Fact]
+    public void Load_NoFiles_ReturnsTheDefaultBlockWithTheBuiltInLook()
+    {
+        var result = CreateStore().Load().Result;
+
+        Assert.Equal("LP_ROD_DEFAULT", result.ProtectorBlockName);
+        Assert.Null(result.BlockSource);
+    }
+
+    [Fact]
+    public void Load_UserBlock_OverridesTheDefaultsFile()
+    {
+        WriteFile(_defaultsPath, "{ \"building\": { \"protectorBlockName\": \"D_BLOCK\" } }");
+        WriteFile(_userPath, "{ \"building\": { \"protectorBlockName\": \"U_BLOCK\", \"blockSource\": "
+            + "{ \"drawingPath\": \"D:\\\\Blocks\\\\lp_symbols.dwg\", \"blockName\": \"LP_ROD_STD\", \"handle\": \"1F3A\" } } }");
+
+        var result = CreateStore().Load();
+
+        Assert.Null(result.Message);
+        Assert.Equal("U_BLOCK", result.Result.ProtectorBlockName);
+        Assert.Equal(ExternalSource(), result.Result.BlockSource);
+    }
+
+    [Fact]
+    public void Load_InvalidBlockNameOrSource_KeepsThePreviousValuesWithWarnings()
+    {
+        WriteFile(_userPath, "{ \"building\": { \"protectorBlockName\": \"*U1\", \"blockSource\": "
+            + "{ \"drawingPath\": \"lp_symbols.dwg\", \"blockName\": \"LP_ROD_STD\", \"handle\": \"1F3A\" } } }");
+
+        var result = CreateStore().Load();
+
+        Assert.True(result.IsSuccess);
+        Assert.Contains("*U1", result.Message);
+        Assert.Contains("lp_symbols.dwg", result.Message);
+        Assert.Equal("LP_ROD_DEFAULT", result.Result.ProtectorBlockName);
+        Assert.Null(result.Result.BlockSource);
+    }
+
+    [Fact]
+    public void Save_WritesTheBlockAndRoundTrips()
+    {
+        var store = CreateStore();
+        var settings = ApplicationSettings.CreateDefault();
+        settings.ProtectorBlockName = "MY_PROTECTOR";
+        settings.BlockSource = ExternalSource();
+
+        var saved = store.Save(settings);
+        var loaded = store.Load().Result;
+
+        Assert.True(saved.IsSuccess);
+        Assert.Contains("\"blockSource\"", File.ReadAllText(_userPath));
+        Assert.Equal(settings, loaded);
+    }
+
+    [Fact]
+    public void Save_BuiltInLook_WritesNoSource()
+    {
+        CreateStore().Save(ApplicationSettings.CreateDefault());
+
+        Assert.DoesNotContain("blockSource", File.ReadAllText(_userPath));
+    }
+
+    [Fact]
+    public void Save_InvalidBlockName_FailsAndWritesNothing()
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.ProtectorBlockName = "A|B";
+
+        var result = CreateStore().Save(settings);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(File.Exists(_userPath));
+    }
+
+    [Fact]
+    public void Save_InvalidBlockSource_FailsAndWritesNothing()
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.BlockSource = new BlockSource { DrawingPath = @"D:\Blocks\a.dwg", BlockName = "A", Handle = "no" };
+
+        var result = CreateStore().Save(settings);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(File.Exists(_userPath));
+    }
+
+    [Fact]
+    public void Settings_DifferentBlockNameOrSource_AreNotEqual_AndCloneCopiesTheSource()
+    {
+        var settings = ApplicationSettings.CreateDefault();
+        settings.BlockSource = ExternalSource();
+
+        var clone = settings.Clone();
+        clone.BlockSource.Handle = "2A";
+
+        var renamed = settings.Clone();
+        renamed.ProtectorBlockName = "OTHER";
+
+        Assert.Equal("1F3A", settings.BlockSource.Handle);
+        Assert.NotEqual(settings, clone);
+        Assert.NotEqual(settings, renamed);
+        Assert.Equal(settings, settings.Clone());
+        Assert.Equal(settings.GetHashCode(), settings.Clone().GetHashCode());
+    }
+
+    // -------------------------------------------------------------------------
     // Database
     // -------------------------------------------------------------------------
 
