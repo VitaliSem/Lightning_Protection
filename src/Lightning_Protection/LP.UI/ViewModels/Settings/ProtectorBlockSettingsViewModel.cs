@@ -87,8 +87,6 @@ public class ProtectorBlockSettingsViewModel : ObservableObject
 
     public string SourceBlockName => _source?.BlockName ?? "";
 
-    public string SourceHandle => _source?.Handle ?? "";
-
     // The drawing chosen with Browse and its block definitions.
     public string DrawingPath => _drawingPath;
 
@@ -140,6 +138,13 @@ public class ProtectorBlockSettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(Name));
         ValidateName();
         SetSource(settings.BlockSource?.Clone());
+    }
+
+    // Empties the chosen drawing and its definitions, as before any Browse.
+    public void ClearDrawing()
+    {
+        ShowDrawing("", null);
+        SetNotice(Notice.None);
     }
 
     public void WriteTo(ApplicationSettings draft)
@@ -199,21 +204,25 @@ public class ProtectorBlockSettingsViewModel : ObservableObject
 
         OperationResult<IReadOnlyList<BlockDefinitionInfo>> loaded = _drawingSettings.GetBlockDefinitions(chosen);
 
-        _drawingPath = chosen;
-        _hasBrowsed = true;
-        Definitions.Clear();
-        SelectedDefinition = null;
+        ShowDrawing(chosen, loaded.IsSuccess ? loaded.Result : null);
 
         if (!loaded.IsSuccess || loaded.Result is null)
             SetNotice(Notice.LoadFailed, loaded.Message ?? "");
         else
-        {
-            foreach (var definition in loaded.Result)
-                Definitions.Add(new BlockDefinitionItemViewModel(definition));
-
             SetNotice(Definitions.Count == 0 ? Notice.NoBlocks : Notice.None);
-            MarkAssigned();
-        }
+    }
+
+    private void ShowDrawing(string path, IReadOnlyList<BlockDefinitionInfo>? definitions)
+    {
+        _drawingPath = path;
+        _hasBrowsed = path.Length > 0;
+        Definitions.Clear();
+        SelectedDefinition = null;
+
+        foreach (var definition in definitions ?? [])
+            Definitions.Add(new BlockDefinitionItemViewModel(definition));
+
+        MarkAssigned();
 
         OnPropertyChanged(nameof(DrawingPath));
         OnPropertyChanged(nameof(IsDrawingHintVisible));
@@ -256,7 +265,6 @@ public class ProtectorBlockSettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsExternal));
         OnPropertyChanged(nameof(SourceDrawingPath));
         OnPropertyChanged(nameof(SourceBlockName));
-        OnPropertyChanged(nameof(SourceHandle));
         OnPropertyChanged(nameof(NoticeText));
     }
 

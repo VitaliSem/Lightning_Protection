@@ -2882,15 +2882,6 @@ namespace LP.UI.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Definition handle.
-        /// </summary>
-        public static string Settings_ProtectorBlockSourceHandle {
-            get {
-                return ResourceManager.GetString("Settings_ProtectorBlockSourceHandle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The block is used to insert and show the lightning protectors of the current drawing. Apply renames the protector block of the drawing and replaces its look with the chosen block; the lightning protectors keep their attribute values..
         /// </summary>
         public static string Settings_ProtectorBlockHint {

@@ -288,6 +288,7 @@ public class SettingsPageViewModel : PageViewModel
         General.Show(defaults);
         Database.Show(defaults, _saved);
         Building.Show(defaults);
+        Building.Block.ClearDrawing();
         OnDraftChanged();
     }
 

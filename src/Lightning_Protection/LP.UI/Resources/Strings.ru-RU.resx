@@ -988,9 +988,6 @@
   <data name="Settings_ProtectorBlockSourceDrawing" xml:space="preserve">
     <value>Чертёж-источник</value>
   </data>
-  <data name="Settings_ProtectorBlockSourceHandle" xml:space="preserve">
-    <value>Handle определения</value>
-  </data>
   <data name="Settings_ProtectorBlockHint" xml:space="preserve">
     <value>Блок используется при вставке и отображении молниеприёмников в текущем чертеже. При применении блок молниеприёмника в чертеже переименовывается, а выбранный блок заменяет его определение; значения атрибутов молниеприёмников сохраняются.</value>
   </data>

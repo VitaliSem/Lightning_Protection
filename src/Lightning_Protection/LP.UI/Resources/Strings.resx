@@ -988,9 +988,6 @@
   <data name="Settings_ProtectorBlockSourceDrawing" xml:space="preserve">
     <value>Source drawing</value>
   </data>
-  <data name="Settings_ProtectorBlockSourceHandle" xml:space="preserve">
-    <value>Definition handle</value>
-  </data>
   <data name="Settings_ProtectorBlockHint" xml:space="preserve">
     <value>The block is used to insert and show the lightning protectors of the current drawing. Apply renames the protector block of the drawing and replaces its look with the chosen block; the lightning protectors keep their attribute values.</value>
   </data>
