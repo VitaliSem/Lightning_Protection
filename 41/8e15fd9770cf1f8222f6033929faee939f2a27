@@ -1,0 +1,14 @@
+design/lightning_protection_ui.html
+  h_aad0f873e1dc77 341-342,498-501,531-536,589,703-704,728,730
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "418e15fd9770cf1f8222f6033929faee939f2a27",
+  "prompts": {},
+  "humans": {
+    "h_aad0f873e1dc77": {
+      "author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
