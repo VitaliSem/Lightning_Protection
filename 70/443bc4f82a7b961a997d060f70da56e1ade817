@@ -1,0 +1,125 @@
+.claude/skills/semver/SKILL.md
+  s_15402568b0e5de::t_a15ba1d2aaece2 29
+CLAUDE.md
+  s_15402568b0e5de::t_c4447e0c126709 118
+src/Lightning_Protection/Directory.Build.props
+  s_15402568b0e5de::t_9e6f75c9020d47 7
+src/Lightning_Protection/LP.Core.Tests/Helpers/BlockNameHelperTests.cs
+  s_15402568b0e5de::t_f01bbb50189b25 1-67
+src/Lightning_Protection/LP.Core.Tests/Helpers/BlockSourceHelperTests.cs
+  s_15402568b0e5de::t_f32d444cd21511 1-49
+src/Lightning_Protection/LP.Core.Tests/Helpers/HandleHelperTests.cs
+  s_15402568b0e5de::t_39841cf80adde2 1-25
+src/Lightning_Protection/LP.Core.Tests/Services/JsonSettingsStoreTests.cs
+  s_15402568b0e5de::t_be25726546b7ba 312-423
+src/Lightning_Protection/LP.Core.Tests/Services/LightningProtectorBlockServiceTests.cs
+  s_15402568b0e5de::t_a119b1ffabf84f 650-677
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_15402568b0e5de::t_94ddff439d3b95 15-17,48,54,56-58,95-96,105
+src/Lightning_Protection/LP.Core/Constants/LightningProtectorAttributes.cs
+  s_15402568b0e5de::t_5851d3430eef2f 20-24
+src/Lightning_Protection/LP.Core/Constants/LightningProtectorBlockConstants.cs
+  s_15402568b0e5de::t_d936c8e9bf2142 1-14
+src/Lightning_Protection/LP.Core/Enums/BlockNameError.cs
+  s_15402568b0e5de::t_cce9e192db74e0 1-12
+src/Lightning_Protection/LP.Core/Helpers/BlockNameHelper.cs
+  s_15402568b0e5de::t_98ce103d0877b3 1-43
+src/Lightning_Protection/LP.Core/Helpers/BlockSourceHelper.cs
+  s_15402568b0e5de::t_c356dc33bb1635 1-41
+src/Lightning_Protection/LP.Core/Helpers/HandleHelper.cs
+  s_15402568b0e5de::t_e50047f08bd05e 1-16
+src/Lightning_Protection/LP.Core/Interfaces/IDrawingSettingsRepository.cs
+  s_15402568b0e5de::t_ce30d97c444dbe 36-41
+src/Lightning_Protection/LP.Core/Models/Settings/ApplicationSettings.cs
+  s_15402568b0e5de::t_80f209967914d9 15-16,29-31,76-77,93-94,98-99
+src/Lightning_Protection/LP.Core/Models/Settings/BlockDefinitionInfo.cs
+  s_15402568b0e5de::t_35434896f9c067 1-11
+src/Lightning_Protection/LP.Core/Models/Settings/BlockSource.cs
+  s_15402568b0e5de::t_f4725b87622cf1 1-34
+src/Lightning_Protection/LP.Core/Models/Settings/ProtectorBlockChange.cs
+  s_15402568b0e5de::t_709be530993281 1-19
+src/Lightning_Protection/LP.Core/Models/Settings/SettingsFileDto.cs
+  s_15402568b0e5de::t_e9d4efd63ab4e6 42-60
+src/Lightning_Protection/LP.Core/Services/JsonSettingsStore.cs
+  s_15402568b0e5de::t_7c48a95a310a5a 70-83,114-120,148,224-259
+src/Lightning_Protection/LP.Core/Services/LightningProtectorBlockService.cs
+  s_15402568b0e5de::t_5eb787fc332db4 4,262-276
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_15402568b0e5de::t_d815c6f62cc1bb 22,26,40-41,47
+src/Lightning_Protection/LP.Plugin/Acad/BlockAttributeHelper.cs
+  s_15402568b0e5de::t_3d8611caece9e1 38-48,66-81,83-85,87-90,92-93,95-97,99,101-104,106-131
+src/Lightning_Protection/LP.Plugin/Acad/BlockHelper.cs
+  s_15402568b0e5de::t_5201dbcdebd045 4-6,13-14,16-22,24,28-80,82-98,154-155,157-176,180,206-207,209,216,218,220-221,223,225-227,229-230,232-237
+src/Lightning_Protection/LP.Plugin/Acad/BlockReplacementHelper.cs
+  s_15402568b0e5de::t_ad3800a7492a87 1-125
+src/Lightning_Protection/LP.Plugin/Acad/SideDatabaseHelper.cs
+  s_15402568b0e5de::t_efc8ff0a2ca40d 1-38
+src/Lightning_Protection/LP.Plugin/Commands/LightningProtectorCommands.cs
+  s_15402568b0e5de::t_a07e0703cd985f 69-72
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/AcadLightningProtectorRepository.cs
+  s_15402568b0e5de::t_fef94f37a2fcac 118-123,194-197
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorBlock.cs
+  s_15402568b0e5de::t_719570a3fad227 4-5,12,21-25,27,30-64,66-85,98,103,106-129,135
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorInsert.cs
+  s_15402568b0e5de::t_6853fa4ec2fd60 23,46-47,50,58
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/AcadDrawingSettingsRepository.cs
+  s_15402568b0e5de::t_fe875cad4a0807 7,217,229-280
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/BuildingLayerRename.cs
+  s_15402568b0e5de::t_e7e9ed03418bbc 20,22,58,61
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/ProtectorBlockChangeApply.cs
+  s_15402568b0e5de::t_d9274d3dbfbb4a 1-44
+src/Lightning_Protection/LP.Plugin/Models/Blocks/SourceBlockDto.cs
+  s_15402568b0e5de::t_3d170c11a7892e 1-12
+src/Lightning_Protection/LP.UI.App/Services/InMemoryDrawingSettingsRepository.cs
+  s_15402568b0e5de::t_f9fa7ac5c1667d 56-68
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDialogService.cs
+  s_15402568b0e5de::t_33ec97f6aae38a 68-77
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDrawingSettingsRepository.cs
+  s_15402568b0e5de::t_5a6b7b45d337fb 52-59,127-138
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_15402568b0e5de::t_97ed56c3bcbda7 978-1264
+src/Lightning_Protection/LP.UI.Tests/Views/SettingsPageTests.cs
+  s_15402568b0e5de::t_212ef7b5922a70 58-76
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_15402568b0e5de::t_41e61c4d537400 13,36,176-177
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_15402568b0e5de::t_de83aff27f4117 2802-3107
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_15402568b0e5de::t_f374cd31b8b00e 964-1065
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_15402568b0e5de::t_114c9d373e7318 964-1065
+src/Lightning_Protection/LP.UI/Services/DialogService.cs
+  s_15402568b0e5de::t_df019615187f42 70-74,76,80,82
+src/Lightning_Protection/LP.UI/Services/IDialogService.cs
+  s_15402568b0e5de::t_6a7e19f10d7f35 28-30
+src/Lightning_Protection/LP.UI/ViewModels/Settings/BlockDefinitionItemViewModel.cs
+  s_15402568b0e5de::t_aa8846d587ff95 1-22
+src/Lightning_Protection/LP.UI/ViewModels/Settings/ProtectorBlockSettingsViewModel.cs
+  s_15402568b0e5de::t_cb05e194f2c2a3 1-294
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_15402568b0e5de::t_ba965c3160d4b6 38,192,235,255-262,267-268
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/BuildingSettingsViewModel.cs
+  s_15402568b0e5de::t_da3ae77604576f 10,14,20,25-26,47-51,59-60,67-68,107-111,119-124,140
+src/Lightning_Protection/LP.UI/Views/Settings/BuildingSettingsTab.xaml
+  s_15402568b0e5de::t_51b40ff32f77a4 20-28,44-62,64-97,99-233,236-237,239-240
+src/Lightning_Protection/LightningProtection.Installer/Bundle/Contents/Resources/defaults.json
+  s_15402568b0e5de::t_acc9f2839cbb7c 10-11
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/Helpers/LightningProtectorFinder.cs
+  s_15402568b0e5de::t_a8fd1688a78369 9,22-23,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "70443bc4f82a7b961a997d060f70da56e1ade817",
+  "prompts": {},
+  "sessions": {
+    "s_15402568b0e5de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44c92a5b-2d13-41a3-aac2-fea2bf9b11e6",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
