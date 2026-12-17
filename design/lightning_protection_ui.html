@@ -338,6 +338,8 @@ const screens=[
  
  {n:'Настройки: Чертёж',d:'Масштаб, единицы, точность',set:{view:'settings',stab:'drawing'},
   ann:['Отдельный раздел <b>Чертёж</b> в настройках: масштаб, единицы, точность.','У каждой настройки указано значение по умолчанию; «Сбросить раздел» возвращает их.','Предпросмотр показывает формат чисел с выбранной точностью.','«Применить» сохраняет в профиль пользователя — значения сохраняются между сеансами.','После применения значения используются в таблицах, диалогах, строке состояния и при построении. Попробуйте: точность 0 → Применить → вкладка «Молниеприёмники».']},
+ {n:'Чертёж: текстовый стиль',d:'Стиль чертежа',set:{view:'settings',stab:'drawing',tsSel:'GOST 2.304'},
+  ann:['Новая карточка <b>Текстовый стиль</b> в разделе «Чертёж».','Список заполняется стилями текущего чертежа — других вариантов нет.','По умолчанию выбран текущий стиль чертежа (Standard).','Выбор другого стиля → «Применить» применяет его к подписям в этом чертеже.','Значение хранится в чертеже и не попадает в настройки приложения.']},
  {n:'Чертёж: ошибки ввода',d:'Валидация',set:{view:'settings',stab:'drawing',d:{scale:'custom',custom:'0',units:'mm',prec:'8'}},
   ann:['Неверные значения подсвечиваются, под полем — понятное сообщение.','Метка «!» на вкладке раздела с ошибкой.','«Применить» заблокировано, в нижней панели — «Исправьте ошибки»; неверные значения не сохраняются.']},
  {n:'Чертёж: несохранённые изменения',d:'Перед применением',set:{view:'settings',stab:'drawing',d:{scale:'1:200',custom:'',units:'m',prec:3}},
@@ -493,7 +495,10 @@ function validate(d){const e={};
     else if(Object.entries(L).some(([k2,v2])=>k2!=k&&v2.trim()&&v2.toLowerCase()==v.toLowerCase()))m='Это имя уже используется для другого слоя.';
     if(m)e['L_'+k]=m;}
   return e;}
-const dirty=()=>JSON.stringify({...S.d,prec:String(S.d.prec)})!==JSON.stringify({...cfg,prec:String(cfg.prec)});
+const DWG_STYLES=[['Standard','txt.shx'],['Annotative','Arial'],['GOST 2.304','gost_type_a.shx'],['ISOCPEUR','isocpeur.ttf'],['LP_TEXT','Arial Narrow']];
+const DWG_DEFAULT_TS='Standard';   // текущий стиль чертежа (TEXTSTYLE)
+let dwgTs=DWG_DEFAULT_TS;          // состояние чертежа, не настройки приложения
+const dirty=()=>{const {ts,...a}=S.d;return ts!==dwgTs||JSON.stringify({...a,prec:String(a.prec)})!==JSON.stringify({...cfg,prec:String(cfg.prec)})};
 function setD(k,v){S.d={...S.d,[k]:v};S.saved=false;render()}
 
 function settingsPanel(){
@@ -523,6 +528,12 @@ function settingsPanel(){
          <button class="btn ico" onclick="setD('prec',Math.min(6,(+S.d.prec||0)+1))">+</button></div>${errBox(e.prec)}
        <div class="prev"><span>Предпросмотр</span>X = ${(1250.4).toFixed(p)} ${u} · rx = ${(24.7536).toFixed(p)} м · Hx = ${(10).toFixed(p)} м</div>
        <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>
+     <div class="card"><div class="card-h">Текстовый стиль</div><div class="card-b">
+       <label class="lbl">Стиль текста для подписей</label>
+       <div class="row"><select class="sel" style="max-width:300px" onchange="S.d={...S.d,ts:this.value};S.saved=false;render()">
+         ${DWG_STYLES.map(([n,f])=>`<option value="${n}" ${d.ts==n?'selected':''}>${n} — ${f}${n==DWG_DEFAULT_TS?' (текущий в чертеже)':''}</option>`).join('')}</select>
+         ${d.ts!==dwgTs?`<span class="chip ext">будет применён к чертежу</span>`:''}</div>
+       <div class="hint">Выбор применяется к подписям зон и молниеприёмников только в этом чертеже и не сохраняется в настройках приложения.</div></div></div>
      <div class="row"><button class="btn ghost" style="color:var(--accent)" onclick="S.d={...S.d,scale:DEF.scale,custom:'',units:DEF.units,prec:DEF.prec};S.saved=false;render()">↺ Сбросить раздел «Чертёж» по умолчанию</button></div>`;
   }
   if(S.stab=='db') c=`<div class="card"><div class="card-h">База данных молниеприёмников</div><div class="card-b">
@@ -575,7 +586,7 @@ function settingsPanel(){
 function footer(){
   if(S.view=='settings'){const ne=Object.keys(validate(S.d)).length,dt=dirty();
     const st=ne?`<span class="fst bad">✕ Исправьте ошибки (${ne}) — изменения не сохранены</span>`:dt?`<span class="fst warn">● Есть несохранённые изменения</span>`:S.saved?`<span class="fst ok">✓ Настройки сохранены</span>`:`<span class="fst">Сохранено в профиле пользователя</span>`;
-    return `<div class="actions" style="align-items:center">${st}<span style="flex:1"></span><button class="btn" ${dt?'':'disabled'} onclick="S.d={...cfg};render()">Отмена</button><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
+    return `<div class="actions" style="align-items:center">${st}<span style="flex:1"></span><button class="btn" ${dt?'':'disabled'} onclick="S.d={...cfg,ts:dwgTs};render()">Отмена</button><button class="btn pri" ${ne||!dt?'disabled':''} onclick="applyCfg()">Применить</button></div>`;}
   if(S.view=='rods') return '';
   if(S.view=='zones'){const k=S.zsel.length;
     return `<div class="actions" style="align-items:center"><span class="hint" style="margin:0">Выбрано: <b style="color:var(--text)">${k}</b> из ${zones.length}</span><span style="flex:1"></span>
@@ -689,8 +700,8 @@ function render(){
   const cmd={rods:'Выберите молниеприёмник',zones:'Отметьте зоны в таблице для удаления',single:'Выберите молниеприёмник или нажмите ⌖',double:'Укажите первый молниеприёмник:',cable:'Укажите опору подвеса троса A:',multi:'Выберите объекты рамкой (неактивные МП отфильтрованы):'};
   $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Укажите точку вставки:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
 }
-function applyCfg(){if(Object.keys(validate(S.d)).length)return;cfg={...S.d,prec:+S.d.prec};S.d={...cfg};S.saved=true;render()}
-function setView(v){if(v=='settings'&&S.view!='settings'){S.d={...cfg};S.saved=false}S.view=v;if(norms[v])S.rel=Math.min(S.rel,norms[v].rel.length-1);render()}
+function applyCfg(){if(Object.keys(validate(S.d)).length)return;const {ts,...a}=S.d;cfg={...a,prec:+a.prec};dwgTs=ts;S.d={...cfg,ts:dwgTs};S.saved=true;render()}
+function setView(v){if(v=='settings'&&S.view!='settings'){S.d={...cfg,ts:dwgTs};S.saved=false}S.view=v;if(norms[v])S.rel=Math.min(S.rel,norms[v].rel.length-1);render()}
 function openM(m){S.modal=m;render()}
 function closeM(){S.modal=null;render()}
 function toggleRod(){rods[S.selRow].on=!rods[S.selRow].on;render()}
@@ -714,7 +725,9 @@ function go(i){
   catalog.length=0;catalog0.forEach(c=>catalog.push([...c]));
   S={...base,...screens[i].set};
   if(S.cfgBlk)cfg={...cfg,blk:S.cfgBlk};
+  dwgTs=DWG_DEFAULT_TS;
   if(!S.d)S.d={...cfg};
+  if(S.d.ts==null)S.d={...S.d,ts:S.tsSel||dwgTs};
   if(S.modal=='mgr'){S.m={sel:-1,name:'',type:'Стержневой',h:'',desc:'',err:{},msg:''};if(S.mgrSel!=null){const c=catalog[S.mgrSel];S.m={...S.m,sel:S.mgrSel,name:c[0],type:c[1],h:String(c[2]),desc:c[3]}}if(S.mgrErr){S.m={...S.m,name:'',h:'-5',desc:'Новая мачта'};mgrVal()}}
   document.querySelectorAll('#navlist button').forEach((b,j)=>b.classList.toggle('on',i==j));
   $('ann').innerHTML=`<h3>${i+1}. ${screens[i].n}</h3><ul>${screens[i].ann.map(a=>`<li>${a}</li>`).join('')}</ul>`;
