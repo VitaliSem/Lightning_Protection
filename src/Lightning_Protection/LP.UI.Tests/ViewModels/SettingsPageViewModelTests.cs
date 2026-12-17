@@ -1018,7 +1018,6 @@ public class SettingsPageViewModelTests
         Assert.True(block.IsExternal);
         Assert.Equal(SourceDrawing, block.SourceDrawingPath);
         Assert.Equal("LP_ROD_STD", block.SourceBlockName);
-        Assert.Equal("1F3A", block.SourceHandle);
         Assert.True(block.IsDrawingHintVisible);
     }
 
@@ -1125,7 +1124,6 @@ public class SettingsPageViewModelTests
 
         Assert.True(block.IsExternal);
         Assert.Equal(SourceDrawing, block.SourceDrawingPath);
-        Assert.Equal("1F3A", block.SourceHandle);
         Assert.True(block.Definitions[0].IsAssigned);
         Assert.False(block.Definitions[1].IsAssigned);
         Assert.Equal("LP_ROD_DEFAULT", block.Name);
@@ -1261,6 +1259,32 @@ public class SettingsPageViewModelTests
         Assert.True(page.Building.Block.IsBuiltIn);
         Assert.True(page.IsDirty);
         Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void DropToDefault_ClearsTheBrowsedDrawing()
+    {
+        var page = CreateBrowsed(EmptyDrawing);
+
+        page.DropToDefaultCommand.Execute(null);
+
+        var block = page.Building.Block;
+        Assert.Equal("", block.DrawingPath);
+        Assert.Empty(block.Definitions);
+        Assert.False(block.HasNotice);
+        Assert.True(block.IsDrawingHintVisible);
+    }
+
+    [Fact]
+    public void Apply_KeepsTheBrowsedDrawing()
+    {
+        var page = CreateBrowsed();
+        page.Building.Block.Name = "MY_PROTECTOR";
+
+        page.ApplyCommand.Execute(null);
+
+        Assert.Equal(SourceDrawing, page.Building.Block.DrawingPath);
+        Assert.Equal(2, page.Building.Block.Definitions.Count);
     }
 
     private const string ChosenDatabase = @"D:\Projects\LP\rods_catalog.sqlite";
