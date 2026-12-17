@@ -1,0 +1,37 @@
+src/Lightning_Protection/Directory.Build.props
+  s_f40e78e85631d4::t_39e8ddb49520a3 7
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_f40e78e85631d4::t_e720ec72882edb 259,268-276,278,283,290-301,305-314,318-437,456,463-465,469,472-476,1682-1684,1686,1747
+CLAUDE.md
+  s_f40e78e85631d4::t_485c5c6c26c5f1 118
+src/Lightning_Protection/LP.UI.Tests/ViewModels/MainViewModelTests.cs
+  s_f40e78e85631d4::t_b4e4bfad662728 190
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_f40e78e85631d4::t_a611daef02a61f 178,180
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_f40e78e85631d4::t_d9aae3d53a3f69 2372,2379-2388
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_f40e78e85631d4::t_eeecbbcaaf2e98 820-823
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_f40e78e85631d4::t_8ba4af6361dbbf 820-823
+src/Lightning_Protection/LP.UI/ViewModels/Settings/SettingsPageViewModel.cs
+  s_f40e78e85631d4::t_63d7bd9b023e30 15-16,44,78-81,125-132,183-184,186-190,192-195,197-207,210-211,214-215,219,230,241-242,251-255,259,265-267,269,271,273-277,279-288,295-296,303,310,313-315,318-322,326-342
+src/Lightning_Protection/LP.UI/Views/SettingsPage.xaml
+  s_f40e78e85631d4::t_e07351e8bff885 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0373523f5b61384b481fd4dfa4ecb393cfcfd4ad",
+  "prompts": {},
+  "sessions": {
+    "s_f40e78e85631d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "95b0f202-1885-41c4-bad3-60219397c5d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
