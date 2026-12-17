@@ -199,6 +199,12 @@ table.grid td.go,table.grid th.go{width:40px;text-align:center;padding:3px 4px}
 .prev{margin-top:10px;padding:7px 10px;background:#F7F9FB;border:1px solid #E3E9EF;border-radius:5px;font:12px Consolas,monospace}
 .prev span{display:block;font:11px "Segoe UI",sans-serif;color:var(--muted);margin-bottom:2px}
 .fst{font-size:11.5px;color:var(--muted)}.fst.bad{color:var(--danger)}.fst.warn{color:#9D5D00}.fst.ok{color:var(--ok)}
+.chip{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;background:#EEF0F2;color:#555;white-space:nowrap}
+.chip.ext{background:var(--accent-l);color:#0b3d6b}
+.kv{display:grid;gap:3px;margin:4px 0 4px;font-size:12px}
+.kv span{display:inline-block;width:140px;color:var(--muted)}
+.kv code{font-family:Consolas,monospace}
+.sub{font-weight:600;font-size:12.5px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--border-s)}
 </style>
 </head>
 <body>
@@ -295,8 +301,8 @@ const zones0=[
 ];
 let zones=[];
 let S={};
-const base={stab:'general',saved:false,view:'rods',model:'single',rel:1,hx:10,sel:'МП-1',selRow:0,modal:null,open:true,
-       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,catEmpty:false,clr:0,zoom:null,dwg:'Объект_А.dwg'};
+const base={bpath:'',bpick:null,stab:'general',saved:false,view:'rods',model:'single',rel:1,hx:10,sel:'МП-1',selRow:0,modal:null,open:true,
+       multi:['МП-1','МП-2','МП-4'],zsel:[],dbOk:true,cat:2,clr:0,zoom:null};
 
 const screens=[
  {n:'Молниеприёмники',d:'Главный раздел',set:{view:'rods'},
@@ -312,9 +318,7 @@ const screens=[
  {n:'Изменить МП',d:'Активность доступна',set:{view:'rods',modal:'edit',selRow:1},
   ann:['Положение (X, Y и «Указать») заблокировано — в режиме редактирования меняются только свойства.','Наименование и обозначение редактируемы.','«Активен» доступен.']},
  {n:'Выбор из каталога',d:'Файл БД',set:{view:'rods',modal:'cat'},
-  ann:['Записи каталога — молниеприёмники файла БД из настроек; поиск по названию и фильтр по типу.','Поля «Наименование» (название записи), «Тип», «Высота молниеприёмника» и «Описание» заполняются из выбранной записи и недоступны для изменения.','«Вставить на чертёж» → окно скрывается; в командной строке: точка вставки, имя МП (Enter — нет), затем высота основания (Enter — нет). Вставка повторяется для следующих МП, <b>Esc</b> завершает режим.']},
- {n:'Каталог пуст',d:'Нет записей в БД',set:{view:'rods',modal:'cat',catEmpty:true},
-  ann:['В файле БД нет молниеприёмников: вместо списка — подсказка перейти к «Управлению молниеприёмниками…» в настройках БД.','«Вставить на чертёж» недоступна.']},
+  ann:['В каталоге МП хранятся с <b>наименованием</b>; обозначение присваивается только при вставке на чертёж.','Поле «Наименование» заполняется из выбранной записи и может быть изменено.','«Вставить» → указать точку на чертеже.']},
  {n:'Зоны защиты',d:'Список построенных зон',set:{view:'zones'},
   ann:['Вкладка <b>Зоны защиты</b> — между «Молниеприёмниками» и методиками, отделена разделителем.','Таблица: флажок · Handle · Методика · Вид · Надёжность · Hx, м.','Флажок в заголовке — выбрать / снять все (частичный выбор — промежуточное состояние).','Клик по строке переключает её флажок.','Удаление — только здесь, кнопкой внизу; без выбора кнопка неактивна.']},
  {n:'Зоны: выбор',d:'Отмечены 3 зоны',set:{view:'zones',zsel:[1,3,5]},
@@ -340,6 +344,14 @@ const screens=[
   ann:['Изменения видны в полях и предпросмотре, но пока не применены.','В нижней панели — «Есть несохранённые изменения»; «Отмена» возвращает сохранённые значения.']},
  {n:'Настройки: Общие',d:'Язык интерфейса',set:{view:'settings'},
   ann:['Настройки разбиты на разделы: Общие, Чертёж, База данных, Построение.','Масштаб и единицы перенесены из «Общих» в раздел «Чертёж».']},
+ {n:'Построение: блок МП',d:'Слои и встроенный блок',set:{view:'settings',stab:'build'},
+  ann:['Карточка «Построение» — как в коде (BuildingSettingsTab): 4 слоя — МП, неактивные МП, зоны, подписи зон.','В разделе «Построение» рядом со слоями — настройка <b>блока молниеприёмника</b>.','По умолчанию используется встроенный блок LP_ROD_DEFAULT.','«Обзор…» выбирает чертёж-источник (в макете переключает lp_symbols.dwg ↔ empty.dwg).']},
+ {n:'Построение: выбор блока',d:'Блоки из чертежа',set:{view:'settings',stab:'build',bpath:'D:\\Projects\\LP\\blocks\\lp_symbols.dwg',bpick:3},
+  ann:['Список определений блоков из выбранного чертежа: имя и handle.','«Назначить блоком по умолчанию» → имя, источник и handle появляются вверху карточки.','«Применить» сохраняет путь, имя и handle в настройках; блок заменяет встроенное определение в текущем чертеже.','«Вернуть встроенный блок» — откат к LP_ROD_DEFAULT.']},
+ {n:'Построение: ошибки слоёв',d:'Валидация имён',set:{view:'settings',stab:'build',d:{...{scale:'1:100',custom:'',units:'mm',prec:2,blk:{src:'builtin',path:'',name:'LP_ROD_DEFAULT',handle:''}},layers:{act:'LP_RODS',inact:'LP_ZONES',zones:'LP_ZONES',labels:'LP:LABELS'}}},
+  ann:['Ошибка показывается под полем (как ErrorBox в коде): пустое имя, пробелы по краям, длина > 255, символы <>/\\":;?*|,=`, слои AutoCAD 0 и Defpoints, повтор имени.','Метка «!» на вкладке «Построение»; «Применить» заблокировано.']},
+ {n:'Построение: чертёж без блоков',d:'Предупреждение',set:{view:'settings',stab:'build',bpath:'D:\\Projects\\LP\\blocks\\empty.dwg',cfgBlk:{src:'dwg',path:'D:\\Projects\\LP\\blocks\\lp_symbols.dwg',name:'LP_ROD_STD',handle:'1F3A'}},
+  ann:['Если в чертеже нет определений блоков — заметное предупреждение.','Выбор не применяется: текущий блок (LP_ROD_STD из lp_symbols.dwg) остаётся без изменений.']},
  {n:'Менеджер БД',d:'Список молниеприёмников',set:{view:'settings',stab:'db',modal:'mgr'},
   ann:['Кнопка «Управление молниеприёмниками…» в разделе «База данных» заменила «Создать новый» и «Перечитать».','Таблица: наименование, тип, высота, описание — все записи выбранного SQLite-файла.','Без выбранной строки «Обновить» и «Удалить» недоступны.','Попробуйте: заполните поля → «Добавить»; запись появится в таблице и в каталоге.']},
  {n:'Менеджер БД: запись выбрана',d:'Поля заполнены',set:{view:'settings',stab:'db',modal:'mgr',mgrSel:3},
@@ -453,7 +465,16 @@ function methodPanel(){
     </div></div>`;
 }
 
-const DEF={scale:'1:100',custom:'',units:'mm',prec:2};
+const BUILTIN='LP_ROD_DEFAULT';
+const DEF={scale:'1:100',custom:'',units:'mm',prec:2,blk:{src:'builtin',path:'',name:BUILTIN,handle:''},layers:{act:'LP_RODS',inact:'LP_RODS_INACTIVE',zones:'LP_ZONES',labels:'LP_ZONE_LABELS'}};
+const BAD_CH='<>/\\":;?*|,=`';
+function setLayer(k,v){S.d={...S.d,layers:{...S.d.layers,[k]:v}};S.saved=false;render()}
+const DWGS={'D:\\Projects\\LP\\blocks\\lp_symbols.dwg':[['LP_ROD_STD','1F3A'],['LP_MAST_LATTICE','1F42'],['LP_CABLE_SUPPORT','1F4B'],['LP_ROD_ROOF','1F57'],['LP_SPOTLIGHT_MAST','1F60']],
+            'D:\\Projects\\LP\\blocks\\empty.dwg':[]};
+const DWG_ORDER=Object.keys(DWGS);
+function browseDwg(){const i=DWG_ORDER.indexOf(S.bpath);S.bpath=DWG_ORDER[(i+1)%DWG_ORDER.length];S.bpick=null;render()}
+function setBlk(b){S.d={...S.d,blk:b};S.saved=false;render()}
+function pickBlk(){const l=DWGS[S.bpath]||[];if(S.bpick==null||!l[S.bpick])return;const x=l[S.bpick];setBlk({src:'dwg',path:S.bpath,name:x[0],handle:x[1]})}
 const SCALES=['1:1','1:10','1:20','1:25','1:50','1:100','1:200','1:250','1:500','1:1000','1:2000','1:5000'];
 const UNITS={mm:['Миллиметры','мм'],cm:['Сантиметры','см'],m:['Метры','м']};
 let cfg={...DEF};
@@ -462,6 +483,15 @@ const fx=v=>Number(v).toFixed(cfg.prec);
 function validate(d){const e={};
   if(d.scale=='custom'){const v=String(d.custom).trim();if(!/^\d+$/.test(v)||+v<1||+v>10000)e.scale='Введите целое число от 1 до 10 000 — например, 1 : 250.';}
   const p=String(d.prec).trim();if(!/^\d+$/.test(p)||+p>6)e.prec='Введите целое число от 0 до 6.';
+  const L=d.layers||{};
+  for(const [k,v] of Object.entries(L)){let m='';
+    if(!v.trim())m='Введите имя слоя.';
+    else if(v.trim()!==v)m='Имя слоя не должно начинаться или заканчиваться пробелом.';
+    else if(v.length>255)m='Имя слоя должно быть не длиннее 255 символов.';
+    else if([...v].some(ch=>BAD_CH.includes(ch)))m='Имя слоя не должно содержать символы '+BAD_CH;
+    else if(['0','defpoints'].includes(v.toLowerCase()))m=`Слой ${v} принадлежит AutoCAD; выберите другое имя.`;
+    else if(Object.entries(L).some(([k2,v2])=>k2!=k&&v2.trim()&&v2.toLowerCase()==v.toLowerCase()))m='Это имя уже используется для другого слоя.';
+    if(m)e['L_'+k]=m;}
   return e;}
 const dirty=()=>JSON.stringify({...S.d,prec:String(S.d.prec)})!==JSON.stringify({...cfg,prec:String(cfg.prec)});
 function setD(k,v){S.d={...S.d,[k]:v};S.saved=false;render()}
@@ -493,7 +523,7 @@ function settingsPanel(){
          <button class="btn ico" onclick="setD('prec',Math.min(6,(+S.d.prec||0)+1))">+</button></div>${errBox(e.prec)}
        <div class="prev"><span>Предпросмотр</span>X = ${(1250.4).toFixed(p)} ${u} · rx = ${(24.7536).toFixed(p)} м · Hx = ${(10).toFixed(p)} м</div>
        <div class="hint">Применяется к координатам, размерам и подписям зон на чертеже, а также к значениям в таблицах приложения.</div></div></div>
-     <div class="row"><button class="btn ghost" style="color:var(--accent)" onclick="S.d={...DEF};S.saved=false;render()">↺ Сбросить раздел «Чертёж» по умолчанию</button></div>`;
+     <div class="row"><button class="btn ghost" style="color:var(--accent)" onclick="S.d={...S.d,scale:DEF.scale,custom:'',units:DEF.units,prec:DEF.prec};S.saved=false;render()">↺ Сбросить раздел «Чертёж» по умолчанию</button></div>`;
   }
   if(S.stab=='db') c=`<div class="card"><div class="card-h">База данных молниеприёмников</div><div class="card-b">
      <label class="lbl">Файл базы данных</label>
@@ -501,13 +531,44 @@ function settingsPanel(){
      ${S.dbOk?`<div class="hint" style="color:var(--ok)">● Подключено · SQLite · ${catalog.length} записей</div>`:`<div class="info err">✕ Файл не найден. Каталог молниеприёмников недоступен.</div>`}
      <div class="row" style="margin-top:8px"><button class="btn" ${S.dbOk?'':'disabled title="Сначала подключите файл БД"'} onclick="openMgr()">${icon('cat')}Управление молниеприёмниками…</button></div>
      <div class="hint">Формат файла: SQLite (.sqlite, .db)</div></div></div>`;
-  if(S.stab=='build') c=`<div class="card"><div class="card-h">Построение</div><div class="card-b">
-     <div class="g2 field"><div><label class="lbl">Слой зон</label><input class="inp" value="LP_ZONES"></div>
-     <div><label class="lbl">Слой молниеприёмников</label><input class="inp" value="LP_RODS"></div></div>
-     <label class="chk"><input type="checkbox" checked>Подписывать радиусы зон</label></div></div>`;
-  const ne=Object.keys(validate(S.d)).length;
+  if(S.stab=='build'){
+    const b=S.d.blk,ext=b.src=='dwg',list=S.bpath?(DWGS[S.bpath]||[]):null;
+    const chip=ext?`<span class="chip ext">из чертежа</span>`:`<span class="chip">встроенный</span>`;
+    const le=validate(S.d),L=S.d.layers;
+    const lf=(k,lbl)=>`<div><label class="lbl">${lbl}</label><input class="inp ${le['L_'+k]?'bad':''}" value="${L[k]}" onchange="setLayer('${k}',this.value)">${le['L_'+k]?`<div class="info err" style="margin-top:6px">${le['L_'+k]}</div>`:''}</div>`;
+    c=`<div class="card"><div class="card-h">Построение</div><div class="card-b">
+     <div class="g2" style="row-gap:12px;align-items:start">
+      ${lf('act','Слой молниеприёмников')}${lf('inact','Слой неактивных молниеприёмников')}
+      ${lf('zones','Слой зон')}${lf('labels','Слой подписей зон')}
+     </div>
+     <div class="hint" style="margin-top:8px">Новые молниеприёмники и зоны защиты строятся на этих слоях. При применении слой чертежа переименовывается, если на нём есть молниеприёмники или зоны защиты; иначе меняется только настройка.</div>
+    </div></div>
+    <div class="card"><div class="card-h">Блок молниеприёмника <span class="defv">по умолчанию — встроенный ${BUILTIN}</span></div><div class="card-b">
+     <label class="lbl">Имя блока</label>
+     <div class="row field" style="margin-bottom:6px"><input class="inp" value="${b.name}" readonly style="max-width:240px;font-family:Consolas,monospace">${chip}
+       ${ext?`<button class="btn ghost" style="color:var(--accent);margin-left:auto" onclick="setBlk({src:'builtin',path:'',name:BUILTIN,handle:''})">↺ Вернуть встроенный блок</button>`:''}</div>
+     <div class="kv">${ext?`<div><span>Чертёж-источник</span>${b.path}</div><div><span>Handle определения</span><code>${b.handle}</code></div>`:`<div><span>Источник</span>Встроенное определение приложения</div>`}</div>
+     <div class="hint">Блок используется при вставке и отображении молниеприёмников в текущем чертеже. Выбранный блок заменяет встроенное определение.</div>
+     <div class="sub">Выбрать блок из другого чертежа</div>
+     <label class="lbl">Чертёж-источник (.dwg)</label>
+     <div class="row"><input class="inp" value="${S.bpath}" placeholder="Выберите чертёж…" readonly><button class="btn" onclick="browseDwg()">${icon('folder')}Обзор…</button></div>
+     ${list==null?`<div class="hint">Выберите чертёж, чтобы увидеть доступные в нём определения блоков.</div>`:
+       list.length==0?`<div class="info" style="margin-top:8px">⚠ В чертеже «${S.bpath.split('\\').pop()}» нет определений блоков. Выберите другой чертёж — текущий блок (${b.name}) не изменён.</div>`:
+       `<div class="row" style="margin:10px 0 4px"><label class="lbl" style="margin:0;flex:1">Определения блоков в чертеже (${list.length})</label></div>
+        <div class="tw" style="max-height:170px;border:1px solid var(--border-s);border-radius:5px"><table class="grid">
+        <tr><th style="width:30px"></th><th>Имя блока</th><th style="width:90px">Handle</th><th style="width:110px"></th></tr>
+        ${list.map((x,i)=>{const act=ext&&b.path==S.bpath&&b.handle==x[1];return `<tr class="${S.bpick==i?'cur':''}" style="cursor:pointer" onclick="S.bpick=${i};render()">
+          <td style="text-align:center"><input type="radio" ${S.bpick==i?'checked':''} style="accent-color:var(--accent);margin:0"></td>
+          <td style="font-family:Consolas,monospace">${x[0]}</td><td style="font-family:Consolas,monospace;color:var(--muted)">${x[1]}</td>
+          <td>${act?'<span class="chip ext">по умолчанию</span>':''}</td></tr>`}).join('')}</table></div>
+        <div class="row" style="margin-top:8px"><button class="btn pri" ${S.bpick==null?'disabled':''} onclick="pickBlk()">Назначить блоком по умолчанию</button>
+        <span class="hint" style="margin:0">${S.bpick==null?'Выберите блок в списке':'Изменение вступит в силу после «Применить»'}</span></div>`}
+     <div class="hint" style="margin-top:10px">В настройках сохраняются путь к чертежу-источнику, имя блока и его handle.</div>
+    </div></div>`;
+  }
+  const ve=validate(S.d);
   return `<div class="h2">Настройки приложения</div>
-   <div class="stabs">${tabs.map(([k,l])=>`<div class="${S.stab==k?'on':''}" onclick="S.stab='${k}';render()">${l}${k=='drawing'&&ne?' <span class="badge">!</span>':''}</div>`).join('')}</div>
+   <div class="stabs">${tabs.map(([k,l])=>`<div class="${S.stab==k?'on':''}" onclick="S.stab='${k}';render()">${l}${(k=='drawing'&&(ve.scale||ve.prec))||(k=='build'&&Object.keys(ve).some(x=>x.startsWith('L_')))?' <span class="badge">!</span>':''}</div>`).join('')}</div>
    ${c}`;
 }
 
@@ -586,22 +647,15 @@ function modalHtml(){
      `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" style="background:var(--danger);border-color:var(--danger)" onclick="closeM()">${icon('del')}Удалить</button>`);
   }
   if(S.modal=='cat'){
-    if(S.catEmpty) return dlg('Каталог молниеприёмников',`
-      <div style="padding:28px 10px;text-align:center;color:var(--muted)">${icon('cat',28)}<div style="margin-top:6px;color:var(--text)">Каталог пуст</div>
-      <div class="hint">Добавьте молниеприёмники в Настройки → База данных → «Управление молниеприёмниками…», чтобы вставлять их на чертёж.</div></div>`,
-     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" disabled>${icon('pick')}Вставить на чертёж</button>`);
     return dlg('Каталог молниеприёмников',`
       <div class="row field"><div class="unit" style="flex:1"><input class="inp" placeholder="Поиск по названию…"><i>${icon('search')}</i></div>
       <select class="sel" style="width:130px"><option>Все типы</option><option>Стержневой</option><option>Мачта</option><option>Опора троса</option></select></div>
       <div class="card catlist" style="max-height:260px;overflow:auto">${catalog.map((c,i)=>`<div class="it ${S.cat==i?'cur':''}" onclick="S.cat=${i};render()">
         <div class="thumb">${icon(c[1]=='Опора троса'?'frame':'zone')}</div><div><b>${c[0]}</b><span>${c[1]} · ${c[3]}</span></div><div style="font-weight:600">${c[2]} м</div></div>`).join('')}</div>
-      <div style="height:1px;background:#E8E8E8;margin:12px 0"></div>
-      <div class="field"><label class="lbl">Наименование</label><input class="inp" disabled value="${catalog[S.cat][0]}"></div>
-      <div class="g2 field"><div><label class="lbl">Тип</label><input class="inp" disabled value="${catalog[S.cat][1]}"></div>
-      <div><label class="lbl">Высота молниеприёмника</label><div class="unit"><input class="inp" disabled value="${catalog[S.cat][2]}"><i>м</i></div></div></div>
-      <div class="field"><label class="lbl">Описание</label><textarea class="inp" disabled rows="2" style="height:44px;padding:5px 8px;resize:none">${catalog[S.cat][3]}</textarea></div>
-      <div class="hint">Источник: rods_catalog.sqlite · записей: ${catalog.length}</div>`,
-     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${icon('pick')}Вставить на чертёж</button>`);
+      <div class="g2"><div><label class="lbl">Наименование</label><input class="inp" value="${catalog[S.cat][0]}"></div>
+      <div><label class="lbl">Количество вставок</label><input class="inp" type="number" value="1"></div></div>
+      <div class="hint">Обозначение (МП-7, МП-8 …) присваивается автоматически при вставке на чертёж. Источник: rods_catalog.sqlite · ${catalog.length} записей</div>`,
+     `<button class="btn" onclick="closeM()">Отмена</button><button class="btn pri" onclick="closeM()">${icon('pick')}Вставить на чертёж</button>`,'wide');
   }
   if(S.modal=='clear'){
     const o=[['Все зоны','Удалить все построенные зоны молниезащиты на чертеже (3 шт.)'],
@@ -629,11 +683,11 @@ function render(){
   const za=document.getElementById('zall');if(za){za.indeterminate=S.zsel.length>0&&S.zsel.length<zones.length}
   $('foot').innerHTML=footer();
   document.getElementById('cadscale').textContent=scaleStr(cfg);
-  $('status').innerHTML=`<span>Чертёж: ${S.dwg}</span><span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>БД: ${S.dbOk?'rods_catalog.sqlite':'rods.sqlite'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span>`;
+  $('status').innerHTML=`<span><span class="dot" style="${S.dbOk?'':'background:var(--danger)'}"></span>${S.dbOk?'БД: rods_catalog.sqlite':'БД не подключена'}</span><span>${scaleStr(cfg)} · ${UNITS[cfg.units][1]} · ${cfg.prec} зн.</span><span>RU</span><span style="margin-left:auto">Зон на чертеже: ${zones.length}</span>`;
   const o=$('ovl');o.innerHTML=modalHtml();o.classList.toggle('on',!!S.modal);
   drawRods();
   const cmd={rods:'Выберите молниеприёмник',zones:'Отметьте зоны в таблице для удаления',single:'Выберите молниеприёмник или нажмите ⌖',double:'Укажите первый молниеприёмник:',cable:'Укажите опору подвеса троса A:',multi:'Выберите объекты рамкой (неактивные МП отфильтрованы):'};
-  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Точка вставки <Esc — завершить>:  →  Имя <нет>:  →  Высота основания, м <нет>:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
+  $('cmdline').textContent='Команда: LPZONE  · '+(S.zoom!=null?`_ZOOM _OBJECT → ${rods[S.zoom].id}`:S.modal=='cat'?'Укажите точку вставки:':S.modal=='mgr'?'Управление базой молниеприёмников':S.modal=='zdel'?'Удаление зон…':S.view=='settings'?'Настройки':S.view=='rods'?cmd.rods:S.view=='zones'?cmd.zones:cmd[S.model]);
 }
 function applyCfg(){if(Object.keys(validate(S.d)).length)return;cfg={...S.d,prec:+S.d.prec};S.d={...cfg};S.saved=true;render()}
 function setView(v){if(v=='settings'&&S.view!='settings'){S.d={...cfg};S.saved=false}S.view=v;if(norms[v])S.rel=Math.min(S.rel,norms[v].rel.length-1);render()}
@@ -659,6 +713,7 @@ function go(i){
   cfg={...DEF};
   catalog.length=0;catalog0.forEach(c=>catalog.push([...c]));
   S={...base,...screens[i].set};
+  if(S.cfgBlk)cfg={...cfg,blk:S.cfgBlk};
   if(!S.d)S.d={...cfg};
   if(S.modal=='mgr'){S.m={sel:-1,name:'',type:'Стержневой',h:'',desc:'',err:{},msg:''};if(S.mgrSel!=null){const c=catalog[S.mgrSel];S.m={...S.m,sel:S.mgrSel,name:c[0],type:c[1],h:String(c[2]),desc:c[3]}}if(S.mgrErr){S.m={...S.m,name:'',h:'-5',desc:'Новая мачта'};mgrVal()}}
   document.querySelectorAll('#navlist button').forEach((b,j)=>b.classList.toggle('on',i==j));
