@@ -1,0 +1,75 @@
+src/Lightning_Protection/LP.Core/Models/Settings/DrawingTextStyle.cs
+  s_d9627b4b77a7db::t_1800a347e19af2 1-8
+src/Lightning_Protection/LP.Plugin/AGENTS.md
+  s_d9627b4b77a7db::t_3faf018ef927dd 22,26
+src/Lightning_Protection/LP.Plugin/Acad/BlockAttributeHelper.cs
+  s_d9627b4b77a7db::t_f2f8906a5d9843 170-208
+src/Lightning_Protection/LP.Plugin/Acad/TextStyleHelper.cs
+  s_d9627b4b77a7db::t_b7e49f343ec292 1-46
+CLAUDE.md
+  s_93871edd2bd512::t_01a296fb539e1e 118
+src/Lightning_Protection/Directory.Build.props
+  s_93871edd2bd512::t_1592edcf9a912f 7
+src/Lightning_Protection/LP.Core/AGENTS.md
+  s_93871edd2bd512::t_c5bf5cc0cfc34b 53,106
+src/Lightning_Protection/LP.Core/Interfaces/IDrawingSettingsRepository.cs
+  s_93871edd2bd512::t_acc6acfaf600f4 31-36
+src/Lightning_Protection/LP.Core/Models/Settings/DrawingTextStyleList.cs
+  s_93871edd2bd512::t_08617441fbca47 1-10
+src/Lightning_Protection/LP.Plugin/Drawing/LightningProtectors/LightningProtectorBlock.cs
+  s_93871edd2bd512::t_7ba3ce4d813ad6 46-51
+src/Lightning_Protection/LP.Plugin/Drawing/ProtectionAreas/Helpers/ProtectionAreaFinder.cs
+  s_93871edd2bd512::t_dd48394f4e441f 82-88
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/AcadDrawingSettingsRepository.cs
+  s_93871edd2bd512::t_246ff6511d7f92 208-264
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/DrawingTextStyleApply.cs
+  s_93871edd2bd512::t_d0d628c86f2c03 1-36
+src/Lightning_Protection/LP.Plugin/Drawing/Settings/ProtectorBlockChangeApply.cs
+  s_93871edd2bd512::t_5c954f518ee9bb 40-45
+src/Lightning_Protection/LP.UI.App/Services/InMemoryDrawingSettingsRepository.cs
+  s_93871edd2bd512::t_41997ac9aad538 7-8,16-26,66-77
+src/Lightning_Protection/LP.UI.Tests/Fakes/FakeDrawingSettingsRepository.cs
+  s_93871edd2bd512::t_4a8153a1ecd3cd 47-63,135-154
+src/Lightning_Protection/LP.UI.Tests/ViewModels/SettingsPageViewModelTests.cs
+  s_93871edd2bd512::t_ffe6ae2ebe399d 784-934
+src/Lightning_Protection/LP.UI.Tests/Views/SettingsPageTests.cs
+  s_93871edd2bd512::t_86ea5aba785296 41-57
+src/Lightning_Protection/LP.UI/AGENTS.md
+  s_93871edd2bd512::t_79de84485c5b03 36,168,172,178-179
+src/Lightning_Protection/LP.UI/Resources/Strings.Designer.cs
+  s_93871edd2bd512::t_405c363699190b 2290-2325
+src/Lightning_Protection/LP.UI/Resources/Strings.resx
+  s_93871edd2bd512::t_39f7a21d4b78ed 717-728
+src/Lightning_Protection/LP.UI/Resources/Strings.ru-RU.resx
+  s_93871edd2bd512::t_2db9f81bf47853 717-728
+src/Lightning_Protection/LP.UI/ViewModels/Settings/DrawingTextStyleOptionViewModel.cs
+  s_93871edd2bd512::t_03b80e79e8a950 1-40
+src/Lightning_Protection/LP.UI/ViewModels/Settings/Tabs/DrawingSettingsViewModel.cs
+  s_93871edd2bd512::t_624ae1ab17a8e7 14-15,32-33,118-133,143,156-158,160-161,200-210,215-217,224,228,231,234,243-248,272-276,280,298-300,315-335
+src/Lightning_Protection/LP.UI/Views/Settings/DrawingSettingsTab.xaml
+  s_93871edd2bd512::t_ef07a5805e1510 21-22,129-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ab50b95dddf5fc4d36f5f666b0b94b010c54c81",
+  "prompts": {},
+  "sessions": {
+    "s_93871edd2bd512": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c98c170e-6ab7-4caa-a393-ead39c3f6b2a",
+        "model": "unknown"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    },
+    "s_d9627b4b77a7db": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f1220e8-5b8e-4f35-bde5-507046944407",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitali.Siamashka <vitali.siamashka@ventionteams.com>"
+    }
+  }
+}
