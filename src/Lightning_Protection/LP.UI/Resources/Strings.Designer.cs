@@ -2799,5 +2799,311 @@ namespace LP.UI.Resources {
                 return ResourceManager.GetString("Protectors_RecordUpdatedLinkedNot", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lightning protector block.
+        /// </summary>
+        public static string Settings_ProtectorBlockCard {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to default: built-in {0}.
+        /// </summary>
+        public static string Settings_ProtectorBlockDefault {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block name.
+        /// </summary>
+        public static string Settings_ProtectorBlockName {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to built-in.
+        /// </summary>
+        public static string Settings_ProtectorBlockBuiltInChip {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockBuiltInChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to from drawing.
+        /// </summary>
+        public static string Settings_ProtectorBlockExternalChip {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockExternalChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ↺ Back to the built-in block.
+        /// </summary>
+        public static string Settings_ProtectorBlockResetToBuiltIn {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockResetToBuiltIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source.
+        /// </summary>
+        public static string Settings_ProtectorBlockSource {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Built-in definition of the application.
+        /// </summary>
+        public static string Settings_ProtectorBlockBuiltInSource {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockBuiltInSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source drawing.
+        /// </summary>
+        public static string Settings_ProtectorBlockSourceDrawing {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSourceDrawing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Definition handle.
+        /// </summary>
+        public static string Settings_ProtectorBlockSourceHandle {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSourceHandle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block is used to insert and show the lightning protectors of the current drawing. Apply renames the protector block of the drawing and replaces its look with the chosen block; the lightning protectors keep their attribute values..
+        /// </summary>
+        public static string Settings_ProtectorBlockHint {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a block from another drawing.
+        /// </summary>
+        public static string Settings_ProtectorBlockPickHeader {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockPickHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source drawing (.dwg).
+        /// </summary>
+        public static string Settings_ProtectorBlockDrawing {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockDrawing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Browse….
+        /// </summary>
+        public static string Settings_ProtectorBlockBrowse {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockBrowse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AutoCAD drawing (*.dwg)|*.dwg.
+        /// </summary>
+        public static string Settings_ProtectorBlockDrawingFilter {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockDrawingFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a drawing to see its block definitions..
+        /// </summary>
+        public static string Settings_ProtectorBlockChooseDrawing {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockChooseDrawing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block definitions in the drawing ({0}).
+        /// </summary>
+        public static string Settings_ProtectorBlockDefinitions {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockDefinitions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handle.
+        /// </summary>
+        public static string Settings_ProtectorBlockHandle {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockHandle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to default.
+        /// </summary>
+        public static string Settings_ProtectorBlockAssignedChip {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockAssignedChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assign as the default block.
+        /// </summary>
+        public static string Settings_ProtectorBlockAssign {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockAssign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a block in the list.
+        /// </summary>
+        public static string Settings_ProtectorBlockSelectHint {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSelectHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change takes effect after Apply.
+        /// </summary>
+        public static string Settings_ProtectorBlockApplyHint {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockApplyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The settings keep the path of the source drawing, the block name and its handle..
+        /// </summary>
+        public static string Settings_ProtectorBlockSavedHint {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSavedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ⚠ The drawing “{0}” has no block definitions. Choose another drawing; the current block ({1}) is not changed..
+        /// </summary>
+        public static string Settings_ProtectorBlockNoBlocks {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNoBlocks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The blocks of the drawing could not be read: {0}.
+        /// </summary>
+        public static string Settings_ProtectorBlockLoadFailed {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block “{0}” has attributes of the application: {1}. Remove the duplicate attributes from the source block and save its drawing before using it..
+        /// </summary>
+        public static string Settings_ProtectorBlockConflict {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a block name..
+        /// </summary>
+        public static string Settings_ProtectorBlockNameEmpty {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNameEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block name must not start or end with a space..
+        /// </summary>
+        public static string Settings_ProtectorBlockNameSpaces {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNameSpaces", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block name must be at most {0} characters..
+        /// </summary>
+        public static string Settings_ProtectorBlockNameTooLong {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNameTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block name must not contain any of {0}.
+        /// </summary>
+        public static string Settings_ProtectorBlockNameInvalid {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNameInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The block name must not start with {0}: such names belong to anonymous blocks..
+        /// </summary>
+        public static string Settings_ProtectorBlockNameAnonymous {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockNameAnonymous", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The protector block of the drawing was not changed: {0}.
+        /// </summary>
+        public static string Settings_ProtectorBlockChangeFailed {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockChangeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} The protector block of the drawing could not be changed back: {1}.
+        /// </summary>
+        public static string Settings_ProtectorBlockChangeBackFailed {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockChangeBackFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source block.
+        /// </summary>
+        public static string Settings_ProtectorBlockSourceBlock {
+            get {
+                return ResourceManager.GetString("Settings_ProtectorBlockSourceBlock", resourceCulture);
+            }
+        }
     }
 }

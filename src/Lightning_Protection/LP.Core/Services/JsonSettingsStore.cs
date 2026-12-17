@@ -67,6 +67,20 @@ namespace LP.Core.Services
             if (!layers.IsSuccess)
                 return OperationResult<ApplicationSettings>.Fail(layers.Message);
 
+            var blockNameError = BlockNameHelper.Check(settings.ProtectorBlockName);
+
+            if (blockNameError != BlockNameError.None)
+                return OperationResult<ApplicationSettings>.Fail(
+                    $"The protector block name '{settings.ProtectorBlockName}' is not valid: {BlockNameHelper.Describe(blockNameError)}.");
+
+            if (settings.BlockSource != null)
+            {
+                var source = BlockSourceHelper.Validate(settings.BlockSource);
+
+                if (!source.IsSuccess)
+                    return OperationResult<ApplicationSettings>.Fail(source.Message);
+            }
+
             var databasePath = string.IsNullOrWhiteSpace(settings.DatabasePath) ? null : settings.DatabasePath;
 
             if (databasePath != null)
@@ -97,6 +111,13 @@ namespace LP.Core.Services
                         InactiveProtectorsLayer = saved.InactiveProtectorsLayer,
                         ProtectionAreasLayer = saved.ProtectionAreasLayer,
                         ProtectionAreaLabelsLayer = saved.ProtectionAreaLabelsLayer,
+                        ProtectorBlockName = saved.ProtectorBlockName,
+                        BlockSource = saved.BlockSource == null ? null : new BlockSourceDto
+                        {
+                            DrawingPath = saved.BlockSource.DrawingPath,
+                            BlockName = saved.BlockSource.BlockName,
+                            Handle = saved.BlockSource.Handle,
+                        },
                     },
                     Database = databasePath == null ? null : new DatabaseSettingsDto { Path = databasePath },
                 };
@@ -124,6 +145,7 @@ namespace LP.Core.Services
 
             OverlayLanguage(settings, dto.General?.Language, path, fileTitle, warnings);
             OverlayLayers(settings, dto.Building, path, fileTitle, warnings);
+            OverlayProtectorBlock(settings, dto.Building, path, fileTitle, warnings);
             OverlayDatabase(settings, dto.Database?.Path, path, fileTitle, warnings);
         }
 
@@ -197,6 +219,42 @@ namespace LP.Core.Services
 
             foreach (var layer in previous)
                 settings.SetLayer(layer.Key, layer.Value);
+        }
+
+        private static void OverlayProtectorBlock(ApplicationSettings settings, BuildingSettingsDto building, string path, string fileTitle, List<string> warnings)
+        {
+            if (building == null)
+                return;
+
+            if (building.ProtectorBlockName != null)
+            {
+                var error = BlockNameHelper.Check(building.ProtectorBlockName);
+
+                if (error == BlockNameError.None)
+                    settings.ProtectorBlockName = building.ProtectorBlockName;
+                else
+                    warnings.Add($"The {fileTitle} file {path} has an invalid protector block name '{building.ProtectorBlockName}' ({BlockNameHelper.Describe(error)}); it is ignored.");
+            }
+
+            if (building.BlockSource == null)
+                return;
+
+            var source = new BlockSource
+            {
+                DrawingPath = building.BlockSource.DrawingPath,
+                BlockName = building.BlockSource.BlockName,
+                Handle = building.BlockSource.Handle,
+            };
+
+            var check = BlockSourceHelper.Validate(source);
+
+            if (!check.IsSuccess)
+            {
+                warnings.Add($"The {fileTitle} file {path} has an invalid protector block source ({check.Message}); it is ignored.");
+                return;
+            }
+
+            settings.BlockSource = source;
         }
 
         private static string JoinWarnings(List<string> warnings) => warnings.Count == 0 ? null : string.Join("\n", warnings);

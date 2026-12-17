@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using LP.Core.Constants;
 using LP.Core.Helpers;
 using LP.Core.Models.Base;
@@ -14,8 +15,6 @@ namespace LP.Core.Services
     /// </summary>
     public static class LightningProtectorBlockService
     {
-        public const string BlockName = "B_LP_Lightning_Protector";
-
         public const double MaxProtectorHeight = 600;
 
         public const int MaxNameLength = 100;
@@ -258,6 +257,21 @@ namespace LP.Core.Services
             value = parsed;
 
             return true;
+        }
+
+        /// <summary>Returns the attribute tags of a source block that repeat the application's protector attributes.</summary>
+        public static IReadOnlyList<string> FindConflictingTags(IEnumerable<string> sourceTags)
+        {
+            var own = new HashSet<string>(LightningProtectorAttributes.AllTags, StringComparer.OrdinalIgnoreCase);
+            var conflicts = new List<string>();
+
+            foreach (var tag in sourceTags ?? new string[0])
+            {
+                if (tag != null && own.Contains(tag) && !conflicts.Contains(tag, StringComparer.OrdinalIgnoreCase))
+                    conflicts.Add(tag);
+            }
+
+            return conflicts;
         }
 
         /// <summary>Attribute values of the block reference, keyed by attribute tag.</summary>

@@ -115,7 +115,12 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
 
         try
         {
-            return DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, dto));
+            var result = DocumentHelper.ChangeDrawing(doc, tr => LightningProtectorInsert.Insert(tr, doc.Database, dto));
+
+            if (result is { IsSuccess: true, Message: not null })
+                doc.Editor.WriteMessage("\n" + result.Message);
+
+            return result;
         }
         catch (AcException ex)
         {
@@ -186,6 +191,10 @@ public class AcadLightningProtectorRepository : ILightningProtectorRepository
                     return OperationResult<IReadOnlyList<int>>.Fail(WithInsertedCount(result.Message, inserted.Count), result.Exception);
 
                 inserted.Add(result.Result.Number);
+
+                if (result.Message is not null)
+                    doc.Editor.WriteMessage("\n" + result.Message);
+
                 doc.Editor.WriteMessage(string.Format(PromptConstants.LightningProtectors.Inserted, result.Result.Number));
             }
         }

@@ -49,6 +49,14 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
 
     public List<List<LayerRename>> RenameCalls { get; } = [];
 
+    // The block definitions of each source drawing by path; a missing path fails to read.
+    public Dictionary<string, List<BlockDefinitionInfo>> BlockDefinitions { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // Results of the next protector block changes in order; when empty every change is made.
+    public Queue<OperationResult<bool>> BlockChangeResults { get; } = new();
+
+    public List<ProtectorBlockChange> BlockChangeCalls { get; } = [];
+
     public OperationResult<string> GetDrawingName() =>
         GetFailure is not null ? OperationResult<string>.Fail(GetFailure) : OperationResult<string>.Ok(DrawingName);
 
@@ -115,5 +123,17 @@ internal class FakeDrawingSettingsRepository : IDrawingSettingsRepository
             return RenameResults.Dequeue();
 
         return OperationResult<IReadOnlyList<LayerRename>>.Ok([.. renames]);
+    }
+
+    public OperationResult<IReadOnlyList<BlockDefinitionInfo>> GetBlockDefinitions(string drawingPath) =>
+        BlockDefinitions.TryGetValue(drawingPath, out var definitions)
+            ? OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Ok([.. definitions])
+            : OperationResult<IReadOnlyList<BlockDefinitionInfo>>.Fail($"The drawing \"{drawingPath}\" could not be read.");
+
+    public OperationResult<bool> ChangeProtectorBlock(ProtectorBlockChange change)
+    {
+        BlockChangeCalls.Add(change);
+
+        return BlockChangeResults.Count > 0 ? BlockChangeResults.Dequeue() : OperationResult<bool>.Ok(true);
     }
 }

@@ -3,7 +3,6 @@ using LP.Core.Enums;
 using LP.Core.Helpers;
 using LP.Core.Models.Base;
 using LP.Core.Models.Settings;
-using LP.Core.Services;
 using LP.Plugin.Acad;
 using LP.Plugin.Drawing.ProtectionAreas.Helpers;
 
@@ -18,9 +17,9 @@ public static class BuildingLayerRename
     /// Fails, renaming nothing, when a new name is already taken by another layer. Returns the renames made.
     /// The caller commits the transaction on success.
     /// </summary>
-    public static OperationResult<IReadOnlyList<LayerRename>> Rename(Transaction tr, Database db, IReadOnlyList<LayerRename> renames)
+    public static OperationResult<IReadOnlyList<LayerRename>> Rename(Transaction tr, Database db, IReadOnlyList<LayerRename> renames, string protectorBlockName)
     {
-        var used = GetUsedLayerIds(tr, db);
+        var used = GetUsedLayerIds(tr, db, protectorBlockName);
         var toRename = new List<(LayerRename Rename, ObjectId LayerId)>();
 
         foreach (LayerRename rename in renames)
@@ -56,10 +55,10 @@ public static class BuildingLayerRename
         return OperationResult<IReadOnlyList<LayerRename>>.Ok(toRename.Select(r => r.Rename).ToList());
     }
 
-    private static Dictionary<BuildingLayer, HashSet<ObjectId>> GetUsedLayerIds(Transaction tr, Database db)
+    private static Dictionary<BuildingLayer, HashSet<ObjectId>> GetUsedLayerIds(Transaction tr, Database db, string protectorBlockName)
     {
         var protectorLayerIds = new HashSet<ObjectId>(
-            BlockHelper.FindBlockReferences(tr, db, LightningProtectorBlockService.BlockName)
+            BlockHelper.FindBlockReferences(tr, db, protectorBlockName)
                 .Select(id => ((Entity)tr.GetObject(id, OpenMode.ForRead)).LayerId));
 
         return new Dictionary<BuildingLayer, HashSet<ObjectId>>

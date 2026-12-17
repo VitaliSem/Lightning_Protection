@@ -25,6 +25,9 @@ public interface IDialogService
     /// <summary>Asks for an existing SQLite database file; returns the chosen path, or null when the user cancels.</summary>
     string? AskDatabaseOpenPath(string currentPath);
 
+    /// <summary>Asks for an existing drawing file; returns the chosen path, or null when the user cancels.</summary>
+    string? AskDrawingOpenPath(string currentPath);
+
     /// <summary>
     /// Shows the catalog of the database records; when the user chooses to insert, places the protectors on the drawing
     /// with the window hidden. Returns true when the placement ran.

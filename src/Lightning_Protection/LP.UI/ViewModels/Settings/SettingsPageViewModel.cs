@@ -35,7 +35,7 @@ public class SettingsPageViewModel : PageViewModel
         General = new GeneralSettingsViewModel(OnDraftChanged);
         Drawing = new DrawingSettingsViewModel(drawingSettings, OnDraftChanged);
         Database = new DatabaseSettingsViewModel(dialogService, database, records, OnDraftChanged);
-        Building = new BuildingSettingsViewModel(drawingSettings, OnDraftChanged);
+        Building = new BuildingSettingsViewModel(drawingSettings, dialogService, OnDraftChanged);
 
         _saved = Load(_store.Load).Result ?? ApplicationSettings.CreateDefault();
         General.Show(_saved);
@@ -189,7 +189,7 @@ public class SettingsPageViewModel : PageViewModel
     }
 
     // A value of some tab that cannot be applied.
-    private bool HasError => Drawing.HasPrecisionError || Database.HasDatabaseError || Building.HasLayerError;
+    private bool HasError => Drawing.HasPrecisionError || Database.HasDatabaseError || Building.HasError;
 
     private bool IsApplicationDirty => !Draft.Equals(_saved);
 
@@ -232,11 +232,7 @@ public class SettingsPageViewModel : PageViewModel
             LanguageApplied?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// Renames the drawing layers of the changed layer names, then saves the settings; when the save fails the layers
-    /// are renamed back, so the drawing and the settings stay in step. A failure keeps the saved settings and the
-    /// active language.
-    /// </summary>
+    /// <summary>Renames the layers, changes the protector block and saves the settings, undoing the earlier steps on a failure.</summary>
     private bool ApplyApplication(out bool languageChanged)
     {
         languageChanged = false;
@@ -256,11 +252,20 @@ public class SettingsPageViewModel : PageViewModel
             return false;
         }
 
+        OperationResult<ProtectorBlockChange?> blockChanged = Building.Block.ChangeDrawingBlock(_saved);
+
+        if (!blockChanged.IsSuccess)
+        {
+            Fail(Building.RenameBack(renamed.Result ?? [], blockChanged.Message ?? ""));
+            return false;
+        }
+
         OperationResult<ApplicationSettings> saved = _store.Save(draft);
 
         if (!saved.IsSuccess || saved.Result is null)
         {
-            Fail(Building.RenameBack(renamed.Result ?? [], saved.Message ?? ""));
+            var message = Building.Block.ChangeDrawingBlockBack(blockChanged.Result, saved.Message ?? "");
+            Fail(Building.RenameBack(renamed.Result ?? [], message));
             return false;
         }
 

@@ -39,6 +39,25 @@ namespace LP.Core.Models.Settings
 
         [DataMember(Name = "protectionAreaLabelsLayer", Order = 3, EmitDefaultValue = false)]
         public string ProtectionAreaLabelsLayer { get; set; }
+
+        [DataMember(Name = "protectorBlockName", Order = 4, EmitDefaultValue = false)]
+        public string ProtectorBlockName { get; set; }
+
+        [DataMember(Name = "blockSource", Order = 5, EmitDefaultValue = false)]
+        public BlockSourceDto BlockSource { get; set; }
+    }
+
+    [DataContract]
+    public class BlockSourceDto
+    {
+        [DataMember(Name = "drawingPath", Order = 0, EmitDefaultValue = false)]
+        public string DrawingPath { get; set; }
+
+        [DataMember(Name = "blockName", Order = 1, EmitDefaultValue = false)]
+        public string BlockName { get; set; }
+
+        [DataMember(Name = "handle", Order = 2, EmitDefaultValue = false)]
+        public string Handle { get; set; }
     }
 
     [DataContract]

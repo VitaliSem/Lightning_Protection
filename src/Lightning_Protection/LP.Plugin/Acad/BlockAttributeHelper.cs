@@ -35,6 +35,17 @@ public static class BlockAttributeHelper
         return ad;
     }
 
+    /// <summary>Creates an attribute definition on layer 0 with ByLayer properties, so it takes the look of its reference's layer.</summary>
+    public static AttributeDefinition NewByLayerAttributeDefinition(Database db, AttributeDefinitionDto attribute)
+    {
+        var ad = NewAttributeDefinition(db, attribute);
+
+        ad.Layer = LayerConstants.DefaultLayerName;
+        LayerHelper.SetByLayer(ad);
+
+        return ad;
+    }
+
     /// <summary>Creates the attribute references of a new block reference from its block definition.</summary>
     public static void AddAttributeReferences(Transaction tr, BlockReference br, BlockInsertDto insert)
     {
@@ -52,27 +63,72 @@ public static class BlockAttributeHelper
             if (tr.GetObject(id, OpenMode.ForRead) is not AttributeDefinition ad || ad.Constant)
                 continue;
 
-            var ar = new AttributeReference();
-
-            ar.SetAttributeFromBlock(ad, br.BlockTransform);
-
-            if (string.Equals(ad.Layer, LayerConstants.DefaultLayerName, StringComparison.OrdinalIgnoreCase))
-                ar.LayerId = br.LayerId;
-
-            ar.Position = ad.Position.TransformBy(br.BlockTransform);
-            ar.TextString = TryGetIgnoreCase(values, ad.Tag, out var value) ? value ?? "" : ad.TextString;
-
-            if (ar.IsMTextAttribute)
-                ar.UpdateMTextAttribute();
-            else if (ar.Justify != AttachmentPoint.BaseLeft)
-                ar.AdjustAlignment(db);
-
-            br.AttributeCollection.AppendAttribute(ar);
-            tr.AddNewlyCreatedDBObject(ar, true);
-
-            if (annotationScale is not null && ar.Annotative == AnnotativeStates.True)
-                ScaleHelper.SetSingleObjectScale(db, ar, annotationScale);
+            AddAttributeReference(tr, db, br, ad, TryGetIgnoreCase(values, ad.Tag, out var value) ? value ?? "" : ad.TextString, annotationScale);
         }
+    }
+
+    /// <summary>Synchronises the attribute references of a block reference with its definition, keeping their values.</summary>
+    public static bool SyncAttributeReferences(Transaction tr, BlockReference br)
+    {
+        var db = br.Database;
+        var btr = (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
+        var definitions = new List<AttributeDefinition>();
+
+        foreach (ObjectId id in btr)
+        {
+            if (tr.GetObject(id, OpenMode.ForRead) is AttributeDefinition ad && !ad.Constant)
+                definitions.Add(ad);
+        }
+
+        var definedTags = new HashSet<string>(definitions.Select(ad => ad.Tag), StringComparer.OrdinalIgnoreCase);
+        var presentTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var changed = false;
+
+        foreach (ObjectId attId in br.AttributeCollection)
+        {
+            if (attId.IsErased || tr.GetObject(attId, OpenMode.ForRead) is not AttributeReference ar)
+                continue;
+
+            if (definedTags.Contains(ar.Tag) && presentTags.Add(ar.Tag))
+                continue;
+
+            tr.GetObject(attId, OpenMode.ForWrite, false, true).Erase();
+            changed = true;
+        }
+
+        var annotationScale = ScaleHelper.GetObjectScales(db, br).FirstOrDefault();
+
+        foreach (AttributeDefinition ad in definitions.Where(ad => !presentTags.Contains(ad.Tag)))
+        {
+            AddAttributeReference(tr, db, br, ad, ad.TextString, annotationScale);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static void AddAttributeReference(Transaction tr, Database db, BlockReference br, AttributeDefinition ad, string value, string? annotationScale)
+    {
+        var ar = new AttributeReference();
+
+        ar.SetAttributeFromBlock(ad, br.BlockTransform);
+
+        if (string.Equals(ad.Layer, LayerConstants.DefaultLayerName, StringComparison.OrdinalIgnoreCase))
+            ar.LayerId = br.LayerId;
+
+        ar.Position = ad.Position.TransformBy(br.BlockTransform);
+        ar.TextString = value;
+
+        if (ar.IsMTextAttribute)
+            ar.UpdateMTextAttribute();
+        else if (ar.Justify != AttachmentPoint.BaseLeft)
+            ar.AdjustAlignment(db);
+
+        br.AttributeCollection.AppendAttribute(ar);
+        tr.AddNewlyCreatedDBObject(ar, true);
+
+        if (annotationScale is not null && ar.Annotative == AnnotativeStates.True)
+            ScaleHelper.SetSingleObjectScale(db, ar, annotationScale);
     }
 
     public static Dictionary<string, string> GetAttributeValues(Transaction tr, BlockReference br)

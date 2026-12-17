@@ -66,6 +66,10 @@ public class LightningProtectorCommands
             }
 
             tr.Commit();
+
+            if (result.Message is not null)
+                ed.WriteMessage("\n" + result.Message);
+
             ed.WriteMessage(string.Format(PromptConstants.LightningProtectors.Inserted, result.Result.Number));
         }
         catch (AcException ex)

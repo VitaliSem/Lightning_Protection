@@ -647,4 +647,32 @@ public class LightningProtectorBlockServiceTests
 
         Assert.Equal(expected, LightningProtectorBlockService.GetProtectorHeight(data), 9);
     }
+
+    // -------------------------------------------------------------------------
+    // FindConflictingTags
+    // -------------------------------------------------------------------------
+
+    [Fact]
+    public void FindConflictingTags_TagsOfTheApplication_AreReturnedIgnoringCaseWithoutRepeats()
+    {
+        var conflicts = LightningProtectorBlockService.FindConflictingTags(["MARK", "name", "NAME", "Db_Identifier"]);
+
+        Assert.Equal(["name", "Db_Identifier"], conflicts);
+    }
+
+    [Fact]
+    public void FindConflictingTags_OtherTagsOrNone_ReturnsNothing()
+    {
+        Assert.Empty(LightningProtectorBlockService.FindConflictingTags(["MARK", "LABEL"]));
+        Assert.Empty(LightningProtectorBlockService.FindConflictingTags([]));
+        Assert.Empty(LightningProtectorBlockService.FindConflictingTags(null!));
+    }
+
+    [Fact]
+    public void AllTags_HoldEveryAttributeOfTheApplication()
+    {
+        Assert.Equal(9, LightningProtectorAttributes.AllTags.Count);
+        Assert.Contains(LightningProtectorAttributes.DbIdentifier, LightningProtectorAttributes.AllTags);
+        Assert.All(LightningProtectorAttributes.EditableTags, tag => Assert.Contains(tag, LightningProtectorAttributes.AllTags));
+    }
 }

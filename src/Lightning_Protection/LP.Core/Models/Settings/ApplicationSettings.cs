@@ -12,6 +12,8 @@ namespace LP.Core.Models.Settings
         public string InactiveProtectorsLayer { get; set; } = LayerConstants.InactiveProtectors;
         public string ProtectionAreasLayer { get; set; } = LayerConstants.ProtectionAreas;
         public string ProtectionAreaLabelsLayer { get; set; } = LayerConstants.ProtectionAreaLabels;
+        public string ProtectorBlockName { get; set; } = LightningProtectorBlockConstants.DefaultName;
+        public BlockSource BlockSource { get; set; }
         public string DatabasePath { get; set; }
 
         public static ApplicationSettings CreateDefault()
@@ -24,7 +26,9 @@ namespace LP.Core.Models.Settings
 
         public ApplicationSettings Clone()
         {
-            return (ApplicationSettings)MemberwiseClone();
+            var clone = (ApplicationSettings)MemberwiseClone();
+            clone.BlockSource = BlockSource?.Clone();
+            return clone;
         }
 
         public string GetLayer(BuildingLayer layer)
@@ -69,6 +73,8 @@ namespace LP.Core.Models.Settings
                 && string.Equals(InactiveProtectorsLayer, other.InactiveProtectorsLayer)
                 && string.Equals(ProtectionAreasLayer, other.ProtectionAreasLayer)
                 && string.Equals(ProtectionAreaLabelsLayer, other.ProtectionAreaLabelsLayer)
+                && string.Equals(ProtectorBlockName, other.ProtectorBlockName)
+                && Equals(BlockSource, other.BlockSource)
                 && string.Equals(DatabasePath, other.DatabasePath, StringComparison.OrdinalIgnoreCase);
         }
 
@@ -84,9 +90,12 @@ namespace LP.Core.Models.Settings
                     ActiveProtectorsLayer,
                     InactiveProtectorsLayer,
                     ProtectionAreasLayer,
-                    ProtectionAreaLabelsLayer
+                    ProtectionAreaLabelsLayer,
+                    ProtectorBlockName
                 })
                     hash = hash * 31 + (value == null ? 0 : value.GetHashCode());
+
+                hash = hash * 31 + (BlockSource == null ? 0 : BlockSource.GetHashCode());
 
                 hash = hash * 31 + (DatabasePath == null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(DatabasePath));
 
